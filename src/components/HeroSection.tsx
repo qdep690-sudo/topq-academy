@@ -1,171 +1,189 @@
 /**
  * @license
  * SPDX-License-Identifier: Apache-2.0
- * 
+ *
  * TopQ Academy - HeroSection Component
- * Accessible hero with WCAG AA compliant typography, soft readability backing,
- * verified placement footnote, and floating tech nodes.
+ * Full-bleed editorial hero over the 3D mountain scene:
+ * - Word-by-word headline reveal, staggered supporting content
+ * - Value pillars, dual CTAs, verified placement footnote
+ * - Certificate callout re-imagined as an inverted "credential strip"
  */
 
-import React, { useState } from 'react';
+import React from 'react';
 import { ArrowRight, Sparkles, CheckCircle2, ChevronDown, Cpu, Layers } from 'lucide-react';
+import { Reveal, SplitWords } from '../lib/anim';
 
 interface HeroSectionProps {
   onOpenGuidance: () => void;
   onExploreTracks: () => void;
 }
 
-interface HeroSectionProps {
-  onOpenGuidance: () => void;
-  onExploreTracks: () => void;
-}
+const PILLARS = [
+  {
+    icon: Cpu,
+    title: 'Agentic-first depth',
+    desc: 'Multi-agent loops, reflection & tool orchestration.',
+  },
+  {
+    icon: Layers,
+    title: 'Workflow orchestration',
+    desc: 'State graphs, human-in-the-loop & checkpointing.',
+  },
+  {
+    icon: Sparkles,
+    title: 'Active industry experts',
+    desc: 'Mentors actively deploying Gen AI in tier-1 companies.',
+  },
+  {
+    icon: CheckCircle2,
+    title: 'Production-style Capstone',
+    desc: 'End-to-end multi-agent enterprise Copilot portfolio.',
+  },
+];
 
 export const HeroSection: React.FC<HeroSectionProps> = ({
   onOpenGuidance,
   onExploreTracks,
 }) => {
   return (
-    <section id="hero" className="relative pt-4 pb-12 md:pt-8 md:pb-16" aria-label="Hero Introduction">
+    <section
+      id="hero"
+      className="relative pt-8 pb-14 md:pt-16 md:pb-20"
+      aria-label="Hero Introduction"
+    >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Main Hero Layout - Clean & Open with 3D Mountain View */}
-        <div className="max-w-3xl space-y-6 text-left relative z-10 py-2 sm:py-3">
-          {/* Cohort Kicker with Translucent Glass */}
-          <div className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-white/70 dark:bg-slate-900/60 backdrop-blur-md border border-emerald-500/40 text-xs font-bold tracking-wider text-emerald-800 dark:text-emerald-300 shadow-sm">
-            <span className="w-2 h-2 rounded-full bg-emerald-600 dark:bg-emerald-400 animate-pulse shrink-0" />
-            <span>TopQ-Inverse'26</span>
-            <span aria-hidden="true" className="text-emerald-500/60">·</span>
-            <span>Gen AI &amp; Multi-Agent Engineering Cohorts</span>
-          </div>
+        <div className="max-w-4xl relative z-10">
+          {/* Soft readability backing over the 3D scene */}
+          <div className="absolute -inset-8 heading-scrim blur-2xl -z-10 pointer-events-none rounded-[3rem]" />
 
-          {/* Main Headline (Open, Transparent Backing, Perfectly Crisp) */}
-          <div className="relative">
-            <div className="absolute -inset-4 bg-white/20 dark:bg-slate-950/30 rounded-3xl blur-xl -z-10 pointer-events-none" />
-            <h1
-              className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.12] text-slate-950 dark:text-white drop-shadow-sm dark:drop-shadow-[0_2px_12px_rgba(0,0,0,0.8)]"
-              style={{ textWrap: 'balance' }}
-            >
-              Learn{' '}
-              <span className="bg-gradient-to-r from-emerald-600 to-teal-500 dark:from-emerald-400 dark:to-teal-300 bg-clip-text text-transparent">
-                In–Demand Skills
+          {/* Cohort kicker */}
+          <Reveal y={16}>
+            <div className="inline-flex items-center gap-2.5 px-4 py-2 rounded-full surface-raised text-[11px] font-mono font-semibold tracking-wider text-ink uppercase">
+              <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent)] animate-pulse shrink-0" />
+              <span>TopQ-Inverse'26</span>
+              <span aria-hidden="true" className="text-ink-faint">/</span>
+              <span className="text-ink-muted normal-case tracking-normal font-sans">
+                Gen AI &amp; Multi-Agent Engineering Cohorts
               </span>
-              . Build Your Tech Career.
-            </h1>
-          </div>
-
-          {/* Subtitle with High-Contrast Atmosphere */}
-          <p className="text-base sm:text-lg text-slate-800 dark:text-slate-100 font-medium leading-relaxed max-w-2xl drop-shadow-sm dark:drop-shadow-[0_1px_4px_rgba(0,0,0,0.8)]">
-            Build production-grade Gen AI systems, RAG pipelines, autonomous multi-agent swarms with LangGraph, and prepare for your next career with industry certification in Mysore &amp; Online.
-          </p>
-
-          {/* Value Pillars with Glass Badges */}
-          <div className="flex flex-wrap items-center gap-2.5 pt-1 text-xs sm:text-sm font-semibold text-slate-900 dark:text-slate-100">
-            <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white/75 dark:bg-slate-900/60 backdrop-blur-md border border-slate-200/80 dark:border-slate-800/80 shadow-sm">
-              <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
-              <span>100% Placement Assistance*</span>
             </div>
-            <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white/75 dark:bg-slate-900/60 backdrop-blur-md border border-slate-200/80 dark:border-slate-800/80 shadow-sm">
-              <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
-              <span>Hands-on Experience</span>
-            </div>
-            <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white/75 dark:bg-slate-900/60 backdrop-blur-md border border-slate-200/80 dark:border-slate-800/80 shadow-sm">
-              <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
-              <span>Internship Opportunities</span>
-            </div>
-          </div>
+          </Reveal>
 
-          {/* Primary Action Buttons */}
-          <div className="flex flex-wrap items-center gap-3.5 pt-2">
-            <button
-              onClick={onExploreTracks}
-              className="inline-flex items-center gap-2 px-6 py-3.5 text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-500 dark:bg-emerald-500 dark:hover:bg-emerald-400 rounded-xl shadow-lg shadow-emerald-600/30 transition-all hover:scale-[1.02] active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 cursor-pointer"
-            >
+          {/* Headline */}
+          <h1
+            className="font-display mt-6 text-[2.6rem] leading-[1.04] sm:text-6xl lg:text-7xl font-bold tracking-tight text-ink"
+            style={{ textWrap: 'balance' }}
+          >
+            <SplitWords text="Learn In–Demand Skills." wordClassName={(w) =>
+              w === 'In–Demand' || w === 'Skills.' ? 'text-aurora' : undefined
+            } />
+            <br />
+            <SplitWords text="Build Your Tech Career." delay={0.2} />
+          </h1>
+
+          {/* Subtitle */}
+          <Reveal delay={0.45} y={20}>
+            <p className="mt-6 text-base sm:text-lg text-ink-muted font-medium leading-relaxed max-w-2xl">
+              Build production-grade Gen AI systems, RAG pipelines, autonomous
+              multi-agent swarms with LangGraph, and prepare for your next career
+              with industry certification in Mysore &amp; Online.
+            </p>
+          </Reveal>
+
+          {/* Value checklist */}
+          <Reveal delay={0.55} stagger={0.08} className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2.5 text-[0.8125rem] font-semibold text-ink">
+            {['100% Placement Assistance*', 'Hands-on Experience', 'Internship Opportunities'].map(
+              (label) => (
+                <span key={label} className="inline-flex items-center gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-accent-2 shrink-0" />
+                  <span>{label}</span>
+                </span>
+              )
+            )}
+          </Reveal>
+
+          {/* CTAs */}
+          <Reveal delay={0.65} y={18} className="mt-8 flex flex-wrap items-center gap-3.5">
+            <button onClick={onExploreTracks} className="btn btn-accent btn-lg">
               <span>Explore Programs</span>
               <ArrowRight className="w-4 h-4" />
             </button>
 
-            <button
-              onClick={onOpenGuidance}
-              className="inline-flex items-center gap-2 px-6 py-3.5 text-sm font-bold text-slate-900 dark:text-white bg-white/80 dark:bg-slate-900/70 hover:bg-white dark:hover:bg-slate-800 backdrop-blur-md border border-slate-300 dark:border-slate-700 rounded-xl transition-all hover:scale-[1.02] active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 cursor-pointer shadow-sm"
-            >
+            <button onClick={onOpenGuidance} className="btn btn-ghost btn-lg surface-raised !border-0">
               <span>Our Journey</span>
-              <ArrowRight className="w-3.5 h-3.5 opacity-70" />
+              <ArrowRight className="w-3.5 h-3.5 opacity-60" />
             </button>
-          </div>
+          </Reveal>
 
-          {/* Required Footnote for Verification */}
-          <p className="text-[11px] text-slate-600 dark:text-slate-300 pt-1">
-            * Placement assistance includes unlimited 1:1 resume audits, portfolio reviews, and direct referral interview rounds with partner tech firms until placement.
-          </p>
+          {/* Footnote */}
+          <Reveal delay={0.8} y={10}>
+            <p className="mt-5 text-[11px] text-ink-muted max-w-xl leading-relaxed">
+              * Placement assistance includes unlimited 1:1 resume audits, portfolio
+              reviews, and direct referral interview rounds with partner tech firms
+              until placement.
+            </p>
+          </Reveal>
         </div>
 
-        {/* Certificate Callout Banner with AA Contrast */}
-        <div className="mt-14 glass-card rounded-2xl p-6 sm:p-8 border shadow-xl">
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
-            <div className="md:col-span-5 text-left space-y-2">
-              <span className="text-xs font-bold uppercase tracking-wider text-emerald-800 dark:text-emerald-300">
-                Industry Accredited
-              </span>
-              <h2 className="text-xl sm:text-2xl font-bold text-slate-950 dark:text-white">
-                Professional Certificate in Generative &amp; Agentic AI
-              </h2>
-              <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
-                Co-designed with principal architects from top tech firms to transition engineers into high-value AI roles.
-              </p>
-            </div>
+        {/* Credential strip — inverted panel */}
+        <Reveal y={44} className="mt-16 sm:mt-20">
+          <div className="panel-invert grain relative rounded-[1.75rem] p-7 sm:p-10 overflow-hidden">
+            {/* Aurora wash ornament */}
+            <div
+              aria-hidden="true"
+              className="absolute -top-32 -right-24 w-96 h-96 rounded-full opacity-25 blur-3xl pointer-events-none"
+              style={{ background: 'radial-gradient(circle, var(--accent) 0%, transparent 65%)' }}
+            />
+            <div
+              aria-hidden="true"
+              className="absolute -bottom-40 -left-24 w-96 h-96 rounded-full opacity-20 blur-3xl pointer-events-none"
+              style={{ background: 'radial-gradient(circle, var(--accent-2) 0%, transparent 65%)' }}
+            />
 
-            {/* 4 Core Pillars */}
-            <div className="md:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-3 text-left">
-              <div className="p-3.5 rounded-xl bg-white/70 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
-                <div className="text-xs font-bold text-slate-950 dark:text-white flex items-center gap-1.5">
-                  <Cpu className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-                  <span>Agentic-first depth</span>
-                </div>
-                <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">
-                  Multi-agent loops, reflection &amp; tool orchestration.
+            <div className="relative grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+              <div className="lg:col-span-5 space-y-3">
+                <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.22em] opacity-70">
+                  Industry Accredited
+                </span>
+                <h2 className="font-display text-2xl sm:text-3xl font-bold leading-tight">
+                  Professional Certificate in Generative &amp; Agentic AI
+                </h2>
+                <p className="text-[0.8125rem] opacity-75 leading-relaxed">
+                  Co-designed with principal architects from top tech firms to
+                  transition engineers into high-value AI roles.
                 </p>
               </div>
 
-              <div className="p-3.5 rounded-xl bg-white/70 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
-                <div className="text-xs font-bold text-slate-950 dark:text-white flex items-center gap-1.5">
-                  <Layers className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-                  <span>Workflow orchestration</span>
-                </div>
-                <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">
-                  State graphs, human-in-the-loop &amp; checkpointing.
-                </p>
-              </div>
-
-              <div className="p-3.5 rounded-xl bg-white/70 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
-                <div className="text-xs font-bold text-slate-950 dark:text-white flex items-center gap-1.5">
-                  <Sparkles className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-                  <span>Active industry experts</span>
-                </div>
-                <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">
-                  Mentors actively deploying Gen AI in tier-1 companies.
-                </p>
-              </div>
-
-              <div className="p-3.5 rounded-xl bg-white/70 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
-                <div className="text-xs font-bold text-slate-950 dark:text-white flex items-center gap-1.5">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-                  <span>Production-style Capstone</span>
-                </div>
-                <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">
-                  End-to-end multi-agent enterprise Copilot portfolio.
-                </p>
+              <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-px rounded-2xl overflow-hidden bg-white/10">
+                {PILLARS.map((pillar) => {
+                  const Icon = pillar.icon;
+                  return (
+                    <div
+                      key={pillar.title}
+                      className="p-5 invert-cell"
+                    >
+                      <div className="text-[0.8125rem] font-bold flex items-center gap-2">
+                        <Icon className="w-4 h-4 opacity-80" />
+                        <span>{pillar.title}</span>
+                      </div>
+                      <p className="text-xs opacity-65 mt-1.5 leading-relaxed">
+                        {pillar.desc}
+                      </p>
+                    </div>
+                  );
+                })}
               </div>
             </div>
           </div>
-        </div>
+        </Reveal>
 
-        {/* Scroll To Explore Cue */}
-        <div className="pt-8 flex flex-col items-center justify-center text-center">
+        {/* Scroll cue */}
+        <div className="pt-10 flex items-center justify-center">
           <a
             href="#tracks"
-            className="group inline-flex flex-col items-center gap-1 text-xs font-bold tracking-widest uppercase text-slate-600 dark:text-slate-400 hover:text-emerald-700 dark:hover:text-emerald-300 transition-colors"
+            className="group inline-flex flex-col items-center gap-1.5 font-mono text-[10px] font-semibold tracking-[0.3em] uppercase text-ink-muted hover:text-accent transition-colors"
           >
             <span>Scroll to Explore Mountain Journey</span>
-            <ChevronDown className="w-4 h-4 animate-bounce text-emerald-600 dark:text-emerald-400 group-hover:translate-y-1 transition-transform" />
+            <ChevronDown className="w-4 h-4 animate-bounce text-accent group-hover:translate-y-1 transition-transform" />
           </a>
         </div>
       </div>

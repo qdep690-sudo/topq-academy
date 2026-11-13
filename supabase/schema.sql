@@ -128,3 +128,24 @@ on public.insights for select to anon, authenticated
 using (true);
 
 create index if not exists idx_insights_created_at on public.insights (created_at desc);
+
+
+-- 6. NEWSLETTER SUBSCRIBERS TABLE (NewsletterSection)
+-- Insert-only for the public site: subscriber emails are not publicly readable.
+-- Read them from the Supabase dashboard (or add a role-restricted select policy).
+create table if not exists public.newsletter_subscribers (
+    id uuid primary key default gen_random_uuid(),
+    email text not null unique,
+    name text,
+    interests text[] not null default '{}',
+    source text not null default 'website',
+    created_at timestamptz not null default now()
+);
+
+alter table public.newsletter_subscribers enable row level security;
+drop policy if exists "Allow public newsletter signups" on public.newsletter_subscribers;
+create policy "Allow public newsletter signups"
+on public.newsletter_subscribers for insert to anon, authenticated
+with check (true);
+
+create index if not exists idx_newsletter_created_at on public.newsletter_subscribers (created_at desc);

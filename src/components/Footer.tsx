@@ -1,130 +1,156 @@
 /**
  * @license
  * SPDX-License-Identifier: Apache-2.0
+ *
+ * TopQ Academy - Footer Component
+ * Inverted editorial footer: CTA banner, four link columns, giant
+ * watermark wordmark, preserved contact details and legal links.
  */
 
 import React from 'react';
-import { ArrowRight, MapPin, Phone, Mail, Heart } from 'lucide-react';
+import { ArrowRight, MapPin, Phone, Mail } from 'lucide-react';
+import { Reveal } from '../lib/anim';
+import { BrandLogo } from './BrandLogo';
 
 interface FooterProps {
   onOpenGuidance: () => void;
   onExploreTracks: () => void;
 }
 
+const LINK_COLUMNS: { title: string; links: { label: string; href: string }[] }[] = [
+  {
+    title: 'Programs',
+    links: [
+      { label: 'Gen AI & Large Language Models', href: '#tracks' },
+      { label: 'Autonomous Multi-Agent Systems', href: '#tracks' },
+      { label: 'Enterprise RAG & Vector Databases', href: '#tracks' },
+      { label: 'Full-Stack Cloud Engineering', href: '#tracks' },
+      { label: 'Applied Data Science & ML', href: '#tracks' },
+    ],
+  },
+  {
+    title: 'Resources',
+    links: [
+      { label: 'Curriculum Syllabus', href: '#curriculum' },
+      { label: 'Placement Desk & Salaried Roles', href: '#placement' },
+      { label: 'AI Research Reports & Surveys', href: '#ai-impact' },
+      { label: 'Mysore Campus Tour', href: '#contact' },
+      { label: 'Student FAQs', href: '#faq' },
+    ],
+  },
+  {
+    title: 'Legal & Policy',
+    links: [
+      { label: 'Privacy Policy', href: '#' },
+      { label: 'Terms of Enrollment', href: '#' },
+      { label: 'Placement Guarantee Terms', href: '#' },
+      { label: 'Student Code of Conduct', href: '#' },
+      { label: 'Refund & Deferral Policy', href: '#' },
+    ],
+  },
+];
+
 export const Footer: React.FC<FooterProps> = ({ onOpenGuidance, onExploreTracks }) => {
   return (
-    <footer className="relative border-t border-slate-200/50 dark:border-slate-800/50 pt-16 pb-12 glass-nav">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
-        {/* Banner CTA inside Footer */}
-        <div className="glass-card rounded-2xl p-6 sm:p-8 border shadow-xl flex flex-col sm:flex-row items-center justify-between gap-6 text-center sm:text-left">
-          <div>
-            <h3 className="text-xl sm:text-2xl font-bold bg-gradient-to-r from-slate-950 via-slate-800 to-slate-950 dark:from-white dark:via-slate-100 dark:to-slate-200 bg-clip-text text-transparent">
-              Elevate Your Career with TopQ Academy
+    <footer
+      className="relative z-10 panel-invert grain overflow-hidden mt-20"
+      style={{ background: 'color-mix(in srgb, var(--invert-bg) 88%, transparent)' }}
+    >
+      {/* Aurora ornaments */}
+      <div
+        aria-hidden="true"
+        className="absolute -top-40 right-0 w-[32rem] h-[32rem] rounded-full opacity-15 blur-3xl pointer-events-none"
+        style={{ background: 'radial-gradient(circle, var(--accent) 0%, transparent 60%)' }}
+      />
+
+      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 sm:pt-20 pb-28 sm:pb-10 space-y-14">
+        {/* CTA banner */}
+        <Reveal className="flex flex-col lg:flex-row items-start lg:items-end justify-between gap-8 border-b border-white/10 pb-14">
+          <div className="space-y-3 text-left max-w-xl">
+            <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.22em] opacity-60">
+              Next Cohort · Mysore &amp; Online
+            </span>
+            <h3 className="font-display text-3xl sm:text-5xl font-bold leading-[1.08] tracking-tight">
+              Elevate Your Career with{' '}
+              <span className="text-aurora">TopQ Academy</span>
             </h3>
-            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-1">
-              Join the next cohort in Mysore or Online. Scholarships and corporate fee waivers open now.
+            <p className="text-[0.8125rem] sm:text-sm opacity-70 leading-relaxed">
+              Join the next cohort in Mysore or Online. Scholarships and
+              corporate fee waivers open now.
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-3 shrink-0">
             <button
               onClick={onExploreTracks}
-              className="px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+              className="btn border border-white/25 text-[color:inherit] hover:border-white/60 hover:-translate-y-0.5"
             >
               Explore All Tracks
             </button>
-            <button
-              onClick={onOpenGuidance}
-              className="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 dark:bg-emerald-500 dark:hover:bg-emerald-400 text-white text-xs font-bold shadow-md shadow-emerald-600/20 transition-all flex items-center gap-1.5"
-            >
+            <button onClick={onOpenGuidance} className="btn btn-accent">
               <span>Get Guidance</span>
-              <ArrowRight className="w-3.5 h-3.5" />
+              <ArrowRight className="w-4 h-4" />
             </button>
           </div>
-        </div>
+        </Reveal>
 
-        {/* 4 Footer Columns */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-8 text-left text-xs text-slate-600 dark:text-slate-400">
+        {/* Columns */}
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-10 text-left text-xs">
           {/* Brand info */}
-          <div className="space-y-3">
-            <div className="flex items-center gap-2">
-              <div className="w-7 h-7 rounded-lg bg-emerald-500 flex items-center justify-center text-white font-bold text-sm">
-                Q
-              </div>
-              <span className="text-base font-extrabold text-slate-900 dark:text-white uppercase tracking-tight">
-                TopQ <span className="text-emerald-600 dark:text-emerald-400">Academy</span>
-              </span>
-            </div>
-            <p className="leading-relaxed">
-              Building production-grade Generative AI, autonomous agents, and modern software skills since 2022.
+          <div className="space-y-4">
+            <BrandLogo size={38} />
+            <p className="leading-relaxed opacity-65">
+              Building production-grade Generative AI, autonomous agents, and
+              modern software skills since 2022.
             </p>
-            <div className="space-y-1 pt-1 text-[11px]">
-              <div className="flex items-center gap-2 text-slate-700 dark:text-slate-300">
-                <MapPin className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
+            <div className="space-y-2 pt-1 text-[11px]">
+              <div className="flex items-center gap-2 opacity-80">
+                <MapPin className="w-3.5 h-3.5 text-[var(--accent-2)] shrink-0" />
                 <span>Saraswathipuram, Mysore, KA 570009</span>
               </div>
-              <div className="flex items-center gap-2 text-slate-700 dark:text-slate-300">
-                <Phone className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
+              <div className="flex items-center gap-2 opacity-80">
+                <Phone className="w-3.5 h-3.5 text-[var(--accent-2)] shrink-0" />
                 <span>+91 99845042209</span>
               </div>
-              <div className="flex items-center gap-2 text-slate-700 dark:text-slate-300">
-                <Mail className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
+              <div className="flex items-center gap-2 opacity-80">
+                <Mail className="w-3.5 h-3.5 text-[var(--accent-2)] shrink-0" />
                 <span>admissions@topqacademy.com</span>
               </div>
             </div>
           </div>
 
-          {/* Programs */}
-          <div className="space-y-2">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-white">
-              Programs
-            </h4>
-            <ul className="space-y-1.5">
-              <li><a href="#tracks" className="hover:text-emerald-500 transition-colors">Gen AI &amp; Large Language Models</a></li>
-              <li><a href="#tracks" className="hover:text-emerald-500 transition-colors">Autonomous Multi-Agent Systems</a></li>
-              <li><a href="#tracks" className="hover:text-emerald-500 transition-colors">Enterprise RAG &amp; Vector Databases</a></li>
-              <li><a href="#tracks" className="hover:text-emerald-500 transition-colors">Full-Stack Cloud Engineering</a></li>
-              <li><a href="#tracks" className="hover:text-emerald-500 transition-colors">Applied Data Science &amp; ML</a></li>
-            </ul>
-          </div>
+          {LINK_COLUMNS.map((col) => (
+            <div key={col.title} className="space-y-3">
+              <h4 className="font-mono text-[10px] font-bold uppercase tracking-[0.22em] opacity-50">
+                {col.title}
+              </h4>
+              <ul className="space-y-2">
+                {col.links.map((link) => (
+                  <li key={link.label}>
+                    <a
+                      href={link.href}
+                      className="opacity-75 hover:opacity-100 hover:text-[var(--accent-2)] transition-all"
+                    >
+                      {link.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
 
-          {/* Resources */}
-          <div className="space-y-2">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-white">
-              Resources
-            </h4>
-            <ul className="space-y-1.5">
-              <li><a href="#curriculum" className="hover:text-emerald-500 transition-colors">Curriculum Syllabus</a></li>
-              <li><a href="#placement" className="hover:text-emerald-500 transition-colors">Placement Desk &amp; Salaried Roles</a></li>
-              <li><a href="#ai-impact" className="hover:text-emerald-500 transition-colors">AI Research Reports &amp; Surveys</a></li>
-              <li><a href="#contact" className="hover:text-emerald-500 transition-colors">Mysore Campus Tour</a></li>
-              <li><a href="#faq" className="hover:text-emerald-500 transition-colors">Student FAQs</a></li>
-            </ul>
-          </div>
-
-          {/* Legal & Trust */}
-          <div className="space-y-2">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-white">
-              Legal &amp; Policy
-            </h4>
-            <ul className="space-y-1.5">
-              <li><a href="#" className="hover:text-emerald-500 transition-colors">Privacy Policy</a></li>
-              <li><a href="#" className="hover:text-emerald-500 transition-colors">Terms of Enrollment</a></li>
-              <li><a href="#" className="hover:text-emerald-500 transition-colors">Placement Guarantee Terms</a></li>
-              <li><a href="#" className="hover:text-emerald-500 transition-colors">Student Code of Conduct</a></li>
-              <li><a href="#" className="hover:text-emerald-500 transition-colors">Refund &amp; Deferral Policy</a></li>
-            </ul>
+        {/* Giant watermark wordmark */}
+        <div aria-hidden="true" className="select-none pointer-events-none overflow-hidden -mb-6 sm:-mb-10">
+          <div className="font-brand font-bold tracking-tight leading-none text-center whitespace-nowrap opacity-[0.07] text-[18vw] sm:text-[13rem]">
+            TOP<span className="text-[#FF6A13]">q</span>
           </div>
         </div>
 
-        {/* Bottom copyright line */}
-        <div className="pt-8 border-t border-slate-200/40 dark:border-slate-800/40 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-slate-500 dark:text-slate-400">
-          <div>
-            © {new Date().getFullYear()} TopQ Academy. All rights reserved.
-          </div>
-          <div className="flex items-center gap-1">
-            <span>Built with precision for modern AI engineers.</span>
-          </div>
+        {/* Bottom line */}
+        <div className="pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] opacity-55 sm:pr-48">
+          <div>© {new Date().getFullYear()} TopQ Academy. All rights reserved.</div>
+          <div>Built with precision for modern AI engineers.</div>
         </div>
       </div>
     </footer>

@@ -1,13 +1,14 @@
 /**
  * @license
  * SPDX-License-Identifier: Apache-2.0
- * 
+ *
  * TopQ Academy - AlumniMarquee Component
- * Displays the enterprise tech ecosystem where TopQ alumni and faculty have engineered systems.
- * Includes clear disclaimer footnote to prevent false endorsement impressions.
+ * Enterprise tech ecosystem rendered as an infinite editorial ticker,
+ * with the required non-endorsement disclaimer preserved.
  */
 
 import React from 'react';
+import { Reveal } from '../lib/anim';
 
 const COMPANIES = [
   { name: 'Infosys', division: 'Applied AI Labs' },
@@ -22,43 +23,59 @@ const COMPANIES = [
   { name: 'IBM', division: 'Enterprise AI' },
 ];
 
+const TickerRow: React.FC = () => (
+  <>
+    {COMPANIES.map((company) => (
+      <div
+        key={company.name}
+        className="flex items-baseline gap-3 px-8 sm:px-10 shrink-0 group"
+      >
+        <span className="font-display text-2xl sm:text-4xl font-bold text-ink-faint group-hover:text-ink transition-colors duration-300 whitespace-nowrap">
+          {company.name}
+        </span>
+        <span className="font-mono text-[10px] sm:text-[11px] uppercase tracking-wider text-ink-faint/70 whitespace-nowrap">
+          {company.division}
+        </span>
+        <span aria-hidden="true" className="text-accent text-lg pl-6 sm:pl-8 select-none">✦</span>
+      </div>
+    ))}
+  </>
+);
+
 export const AlumniMarquee: React.FC = () => {
   return (
-    <section className="py-12 border-y border-slate-200/80 dark:border-slate-800 glass-card">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-4">
-        {/* Editorial Subtitle with WCAG AA Green */}
-        <div className="text-xs font-bold uppercase tracking-wider text-emerald-800 dark:text-emerald-300">
-          Career Pathways &amp; Outcomes
+    <section className="py-16 sm:py-20 relative overflow-hidden">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <Reveal className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-10">
+          <div className="space-y-3 text-left">
+            <div className="eyebrow">Career Pathways &amp; Outcomes</div>
+            <h2 className="font-display text-3xl sm:text-4xl font-bold text-ink tracking-tight">
+              Enterprise Ecosystem We Prepare You For
+            </h2>
+          </div>
+          <p className="text-sm text-ink-muted font-medium max-w-sm leading-relaxed sm:text-right">
+            Where TopQ graduates and mentors have architected production
+            Generative AI, RAG pipelines, and multi-agent solutions.
+          </p>
+        </Reveal>
+      </div>
+
+      {/* Infinite ticker */}
+      <Reveal y={16}>
+        <div className="marquee mask-fade-x border-y hairline py-7 sm:py-9 select-none" aria-label="Enterprise companies where TopQ alumni and mentors have worked">
+          <div className="marquee-track items-baseline" style={{ ['--marquee-duration' as string]: '44s' }}>
+            <TickerRow />
+            <TickerRow />
+          </div>
         </div>
+      </Reveal>
 
-        <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-950 dark:text-white">
-          Enterprise Ecosystem We Prepare You For
-        </h2>
-
-        <p className="text-sm text-slate-700 dark:text-slate-300 font-medium max-w-2xl mx-auto leading-relaxed">
-          Where TopQ graduates and mentors have architected production Generative AI, RAG pipelines, and multi-agent solutions.
-        </p>
-
-        {/* Company Cards Grid */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3.5 pt-4">
-          {COMPANIES.map((company) => (
-            <div
-              key={company.name}
-              className="p-4 rounded-xl bg-white/86 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 flex flex-col items-center justify-center hover:scale-105 transition-all shadow-sm group hover:border-emerald-500/50"
-            >
-              <span className="text-sm sm:text-base font-bold text-slate-950 dark:text-white group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
-                {company.name}
-              </span>
-              <span className="text-xs font-semibold text-slate-600 dark:text-slate-400 tracking-tight mt-0.5">
-                {company.division}
-              </span>
-            </div>
-          ))}
-        </div>
-
-        {/* Required Disclaimer Footnote */}
-        <p className="text-[11px] text-slate-500 dark:text-slate-400 italic pt-2 max-w-3xl mx-auto">
-          * Company names reflect enterprise organizations where TopQ alumni, mentors, or advisors have engineered production systems or alumni have secured roles. Not an endorsement or official corporate sponsorship.
+      {/* Required disclaimer footnote */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <p className="text-[11px] text-ink-faint italic pt-6 max-w-3xl">
+          * Company names reflect enterprise organizations where TopQ alumni,
+          mentors, or advisors have engineered production systems or alumni have
+          secured roles. Not an endorsement or official corporate sponsorship.
         </p>
       </div>
     </section>

@@ -19,6 +19,7 @@ import { SideDockNavigation } from './components/SideDockNavigation';
 // Routing & Auth Providers
 import { RouterProvider, useRouter } from './lib/router';
 import { AuthProvider } from './context/AuthContext';
+import { refreshScrollTriggers } from './lib/anim';
 
 // Pages
 import { HomePage } from './pages/HomePage';
@@ -76,6 +77,9 @@ function AppContent() {
 
     const elements = document.querySelectorAll('.reveal-on-scroll');
     elements.forEach((el) => observer.observe(el));
+
+    // Recalculate GSAP ScrollTrigger positions after the new route renders
+    refreshScrollTriggers();
 
     return () => observer.disconnect();
   }, [currentPath]);
@@ -145,14 +149,14 @@ function AppContent() {
   };
 
   return (
-    <div className={`relative min-h-screen ${isAuthPage ? 'text-white' : 'text-slate-900 dark:text-slate-100'} selection:bg-emerald-500/30 selection:text-emerald-900 dark:selection:text-emerald-100`}>
+    <div className={`relative min-h-screen ${isAuthPage ? 'text-white' : 'text-slate-900 dark:text-slate-100'} selection:bg-orange-500/30 selection:text-orange-950 dark:selection:text-orange-50`}>
       {/* Mountain Ascent Scroll Progress Bar (Visible across content pages) */}
       <MountainScrollProgress />
 
       {/* Side-Docked Mountain Curriculum Navigation Dots (Only on Home Page) */}
       {isHome && <SideDockNavigation />}
 
-      {/* 3D Mountain Background Engine (Active across ALL pages: /genai, /curriculum, /login, /register, /aiimpact, /placementdesk) */}
+      {/* Site-wide mountain: climber ascends with whole-page scroll, behind all content */}
       <MountainBackground isDark={isAuthPage ? true : isDark} />
 
       {/* Sticky Top Navigation Bar */}
@@ -162,8 +166,10 @@ function AppContent() {
         onOpenGuidance={openGuidance}
       />
 
-      {/* Main Routed Page Content */}
-      <main className="relative z-10">{renderCurrentPage()}</main>
+      {/* Main Routed Page Content (keyed for enter transition) */}
+      <main key={currentPath} className="relative z-10 page-enter">
+        {renderCurrentPage()}
+      </main>
 
       {/* Footer */}
       <Footer

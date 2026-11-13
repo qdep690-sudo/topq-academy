@@ -3,8 +3,71 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-brand: 'Poppins', 'Inter', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+/* ==========================================================================
+   TopQ "Ascent" Design System
+   Ink & Paper surfaces · Iris + Glacier accent pair · Editorial typography
+   ========================================================================== */
+
+/* Palette derived from the TOPq logo: logo black (#111111) + signal orange
+   (#FF6A13), warmed with cream paper and an amber secondary.
+   --brand    : the logo orange, for fills (always paired with black text)
+   --accent   : orange tuned for legible text/lines on the current surface */
+:root {
+  --brand: #ff6a13;
+  --brand-ink: #111111;
+  --paper: #faf6f0;
+  --surface: #ffffff;
+  --surface-trans: rgba(255, 255, 255, 0.8);
+  --ink: #111111;
+  --ink-muted: #57524b;
+  --ink-faint: #8f8880;
+  --line: rgba(17, 17, 17, 0.1);
+  --line-strong: rgba(17, 17, 17, 0.18);
+  --accent: #c94a0a;
+  --accent-soft: rgba(255, 106, 19, 0.1);
+  --accent-2: #b8650b;
+  --accent-2-soft: rgba(217, 119, 6, 0.1);
+  --gold: #a15c07;
+  --red: #c8102e;
+  --gold-soft: rgba(245, 158, 11, 0.13);
+  --shadow-band: 0 24px 60px -24px rgba(17, 17, 17, 0.2);
+  --shadow-card: 0 10px 32px -14px rgba(17, 17, 17, 0.16);
+  --invert-bg: #111111;
+  --invert-fg: #faf6f0;
+  --invert-cell: #1b1a19;
+  --invert-cell-hover: #2a1c13;
+}
+
+.dark {
+  --brand: #ff6a13;
+  --brand-ink: #111111;
+  --paper: #0d0c0b;
+  --surface: #171513;
+  --surface-trans: rgba(23, 21, 19, 0.76);
+  --ink: #f5f1ea;
+  --ink-muted: #aba49b;
+  --ink-faint: #6f6962;
+  --line: rgba(245, 241, 234, 0.09);
+  --line-strong: rgba(245, 241, 234, 0.18);
+  --accent: #ff8a3d;
+  --accent-soft: rgba(255, 122, 45, 0.13);
+  --accent-2: #ffc24b;
+  --accent-2-soft: rgba(255, 194, 75, 0.1);
+  --gold: #f5c04e;
+  --red: #f0483e;
+  --gold-soft: rgba(245, 192, 78, 0.12);
+  --shadow-band: 0 24px 70px -22px rgba(0, 0, 0, 0.7);
+  --shadow-card: 0 12px 36px -16px rgba(0, 0, 0, 0.6);
+  --invert-bg: #1f1915;
+  --invert-fg: #f5f1ea;
+  --invert-cell: #27201b;
+  --invert-cell-hover: #3a2617;
 }
 
 @layer base {
@@ -15,16 +78,12 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
-  
+
   body {
     overflow-x: hidden;
     background-color: transparent;
-    color: #0f172a;
-    line-height: 1.5;
-  }
-
-  .dark body {
-    color: #f8fafc;
+    color: var(--ink);
+    line-height: 1.55;
   }
 
   code, kbd, samp, pre {
@@ -35,90 +94,449 @@
   button, a, input, select, textarea, [role="button"], summary {
     touch-action: manipulation;
   }
+
+  ::selection {
+    background: color-mix(in srgb, var(--accent) 28%, transparent);
+    color: var(--ink);
+  }
 }
 
-/* Exact WCAG AA Card & Panel Opacities (86% White in Light, 80% Slate-900 in Dark) */
-.glass-panel {
-  background: rgba(255, 255, 255, 0.86);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(226, 232, 240, 0.9);
-  box-shadow: 0 10px 30px -8px rgba(15, 23, 42, 0.08);
+/* Display headings: heavy, tightly tracked Inter ExtraBold.
+   Unlayered on purpose so it wins over the `font-bold` utility headings carry. */
+.font-display {
+  font-weight: 800;
+  letter-spacing: -0.035em;
 }
 
-.dark .glass-panel {
-  background: rgba(15, 23, 42, 0.80);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(51, 65, 85, 0.6);
-  box-shadow: 0 10px 30px -8px rgba(0, 0, 0, 0.5);
+/* Component classes live in the components layer so Tailwind utilities
+   (hidden, lg:inline-flex, w-full…) can still override them. */
+@layer components {
+
+/* --------------------------------------------------------------------------
+   Typography helpers
+   -------------------------------------------------------------------------- */
+.font-display {
+  font-family: var(--font-display);
 }
 
+.font-brand {
+  font-family: var(--font-brand);
+  letter-spacing: -0.01em;
+}
+
+.text-ink { color: var(--ink); }
+.text-ink-muted { color: var(--ink-muted); }
+.text-ink-faint { color: var(--ink-faint); }
+.text-accent { color: var(--accent); }
+.text-accent-2 { color: var(--accent-2); }
+.text-gold { color: var(--gold); }
+
+/* Micro label: mono uppercase eyebrow with accent tick */
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.22em;
+  color: var(--ink-muted);
+}
+.eyebrow::before {
+  content: '';
+  width: 1.4rem;
+  height: 1px;
+  background: var(--accent);
+  flex-shrink: 0;
+}
+.eyebrow--center::after {
+  content: '';
+  width: 1.4rem;
+  height: 1px;
+  background: var(--accent);
+  flex-shrink: 0;
+}
+
+/* Gradient text for emphasized headline fragments */
+:root { --aurora-a: #e3530a; --aurora-b: #d98306; }
+.dark { --aurora-a: #ff7a2d; --aurora-b: #ffc24b; }
+
+.text-aurora {
+  background: linear-gradient(100deg, var(--aurora-a) 10%, var(--aurora-b) 90%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* --------------------------------------------------------------------------
+   Surfaces: full-width "bands" that float above the 3D mountain scene,
+   cards and raised chips that live inside bands.
+   -------------------------------------------------------------------------- */
+.band {
+  position: relative;
+  background: var(--paper);
+  box-shadow: var(--shadow-band);
+}
+
+.band--round {
+  border-radius: 2.5rem;
+}
+@media (max-width: 640px) {
+  .band--round { border-radius: 1.5rem; }
+}
+
+/* Page content panels: the site-wide mountain shows faintly through them.
+   No backdrop blur on purpose: the background redraws on every scroll frame,
+   and blurring full-width panels against it is expensive on phones. */
+.band-glass {
+  position: relative;
+  background: color-mix(in srgb, var(--paper) 86%, transparent);
+  box-shadow: var(--shadow-band);
+}
+.dark .band-glass {
+  background: color-mix(in srgb, var(--paper) 84%, transparent);
+}
+/* Slightly airier variant for the final panels near the summit */
+.band-glass.band--trans {
+  background: color-mix(in srgb, var(--paper) 80%, transparent);
+}
+
+.surface-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-card);
+}
+
+.surface-tint {
+  background: color-mix(in srgb, var(--ink) 4%, transparent);
+  border: 1px solid var(--line);
+}
+
+.surface-raised {
+  background: var(--surface-trans);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid var(--line-strong);
+}
+
+.hairline { border-color: var(--line); }
+.hairline-strong { border-color: var(--line-strong); }
+
+/* Inverted panel: deep ink in light mode, elevated indigo in dark mode */
+.panel-invert {
+  background: var(--invert-bg);
+  color: var(--invert-fg);
+  --accent-2: #ffb547;
+}
+.panel-invert .text-aurora {
+  background-image: linear-gradient(100deg, #ff6a13 10%, #ffb547 90%);
+}
+.invert-cell {
+  background: var(--invert-cell);
+  transition: background-color 0.3s;
+}
+.invert-cell:hover {
+  background: var(--invert-cell-hover);
+}
+.btn-on-invert {
+  background: var(--invert-fg);
+  color: var(--invert-bg);
+}
+.btn-on-invert:hover {
+  transform: translateY(-2px);
+}
+
+/* Subtle film grain to kill flat gradients */
+.grain::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.35;
+  border-radius: inherit;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.92' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.045'/%3E%3C/svg%3E");
+}
+
+/* --------------------------------------------------------------------------
+   Buttons
+   -------------------------------------------------------------------------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  font-weight: 700;
+  font-size: 0.8125rem;
+  line-height: 1;
+  border-radius: 9999px;
+  padding: 0.95rem 1.6rem;
+  cursor: pointer;
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s, background-color 0.25s, color 0.25s, border-color 0.25s, opacity 0.25s;
+  white-space: nowrap;
+}
+.btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.btn:active { transform: scale(0.97); }
+
+.btn-primary {
+  background: var(--ink);
+  color: var(--paper);
+  box-shadow: 0 10px 26px -10px color-mix(in srgb, var(--ink) 55%, transparent);
+}
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 16px 34px -12px color-mix(in srgb, var(--ink) 60%, transparent);
+}
+
+/* Logo orange fill with logo-black text (≈7:1 contrast, on-brand) */
+.btn-accent {
+  background: linear-gradient(120deg, #ff6a13 0%, #ff8a2b 100%);
+  color: var(--brand-ink);
+  box-shadow: 0 12px 30px -10px rgba(255, 106, 19, 0.55);
+}
+.btn-accent:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 18px 40px -12px rgba(255, 106, 19, 0.65);
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--ink);
+  border: 1px solid var(--line-strong);
+}
+.btn-ghost:hover {
+  border-color: var(--ink);
+  transform: translateY(-2px);
+}
+
+.btn-sm { padding: 0.65rem 1.15rem; font-size: 0.75rem; }
+.btn-lg { padding: 1.1rem 2rem; font-size: 0.875rem; }
+
+/* --------------------------------------------------------------------------
+   Form fields
+   -------------------------------------------------------------------------- */
+.field {
+  width: 100%;
+  padding: 0.8rem 1.05rem;
+  border-radius: 0.9rem;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  color: var(--ink);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.field::placeholder { color: var(--ink-faint); }
+.field:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.field-label {
+  display: block;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--ink-muted);
+  margin-bottom: 0.35rem;
+  text-transform: uppercase;
+}
+
+/* Selectable pill option (experience / mode toggles) */
+.choice {
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--ink-muted);
+  border-radius: 0.9rem;
+  transition: all 0.2s;
+  cursor: pointer;
+}
+.choice:hover { border-color: var(--ink-faint); }
+.choice.is-selected {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--ink);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+/* --------------------------------------------------------------------------
+   Legacy glass classes — remapped to the new system so any screen still
+   using them (admin console, dashboard, export modal) inherits the redesign.
+   -------------------------------------------------------------------------- */
+.glass-panel,
 .glass-card {
-  background: rgba(255, 255, 255, 0.86);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(226, 232, 240, 0.85);
-  box-shadow: 0 8px 24px -4px rgba(15, 23, 42, 0.06);
-}
-
-.dark .glass-card {
-  background: rgba(15, 23, 42, 0.80);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(51, 65, 85, 0.6);
-  box-shadow: 0 8px 24px -4px rgba(0, 0, 0, 0.5);
+  background: var(--surface-trans);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-card);
 }
 
 .glass-nav {
-  background: rgba(255, 255, 255, 0.88);
+  background: color-mix(in srgb, var(--paper) 82%, transparent);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
-  border-bottom: 1px solid rgba(226, 232, 240, 0.8);
-  box-shadow: 0 4px 20px -4px rgba(15, 23, 42, 0.05);
+  border-bottom: 1px solid var(--line);
 }
 
-.dark .glass-nav {
-  background: rgba(10, 15, 30, 0.85);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border-bottom: 1px solid rgba(30, 41, 59, 0.8);
-  box-shadow: 0 4px 20px -4px rgba(0, 0, 0, 0.4);
-}
-
-/* Heading soft backing scrim for guaranteed AA contrast */
+/* Heading soft backing scrim for guaranteed AA contrast over the 3D scene */
 .heading-scrim {
-  background: radial-gradient(ellipse at center, rgba(255, 255, 255, 0.82) 0%, rgba(255, 255, 255, 0.45) 80%, transparent 100%);
+  background: radial-gradient(ellipse at center, color-mix(in srgb, var(--paper) 82%, transparent) 0%, color-mix(in srgb, var(--paper) 45%, transparent) 80%, transparent 100%);
 }
 
-.dark .heading-scrim {
-  background: radial-gradient(ellipse at center, rgba(15, 23, 42, 0.85) 0%, rgba(15, 23, 42, 0.45) 80%, transparent 100%);
-}
+/* --------------------------------------------------------------------------
+   Motion utilities
+   -------------------------------------------------------------------------- */
 
-/* Scroll Reveal Animations (Fade + 12px rise) */
+/* IntersectionObserver reveal (kept for lightweight usage) */
 .reveal-on-scroll {
   opacity: 0;
-  transform: translateY(12px);
-  transition: opacity 0.55s cubic-bezier(0.16, 1, 0.3, 1), transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+  transform: translateY(16px);
+  transition: opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1), transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
   will-change: opacity, transform;
 }
-
 .reveal-on-scroll.is-revealed {
   opacity: 1;
   transform: translateY(0);
 }
 
-/* Floating animation for ecosystem nodes */
-@keyframes float {
-  0% {
-    transform: translateY(0px);
-  }
-  100% {
-    transform: translateY(-8px);
-  }
+/* Page enter transition between routes.
+   Fill-mode must be `backwards`: a lingering transform would become the
+   containing block for position:fixed and break ScrollTrigger pinning. */
+@keyframes page-enter {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+.page-enter {
+  animation: page-enter 0.55s cubic-bezier(0.16, 1, 0.3, 1) backwards;
 }
 
-/* Reduced motion preference */
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.animate-fade-in {
+  animation: fade-in 0.35s ease both;
+}
+
+/* Infinite marquee ticker */
+@keyframes marquee-x {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee-x var(--marquee-duration, 36s) linear infinite;
+}
+.marquee:hover .marquee-track { animation-play-state: paused; }
+
+/* Edge fade masks for overflow rows */
+.mask-fade-x {
+  mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
+  -webkit-mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
+}
+
+/* Floating ornament */
+@keyframes float {
+  0% { transform: translateY(0px); }
+  100% { transform: translateY(-10px); }
+}
+.float-slow { animation: float 3.6s ease-in-out infinite alternate; }
+
+/* Shimmer sweep (scroll progress) */
+@keyframes shimmer {
+  from { transform: translateX(-120%); }
+  to { transform: translateX(520%); }
+}
+
+/* Slow spin for orbital ornaments */
+@keyframes spin-slow {
+  to { transform: rotate(360deg); }
+}
+.spin-slow { animation: spin-slow 26s linear infinite; }
+
+/* Stroke draw-in (used by the Gen AI pipeline diagram) */
+@keyframes draw-in {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+
+/* Gen AI agent pipeline diagram */
+.flow-track {
+  stroke: rgba(255, 255, 255, 0.14);
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+.flow-stage.is-live .flow-track {
+  animation: draw-in 1.1s cubic-bezier(0.65, 0, 0.35, 1) forwards;
+}
+.flow-hot {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: draw-in 0.9s cubic-bezier(0.65, 0, 0.35, 1) forwards;
+}
+.flow-stage:not(.is-live) .flow-hot { animation: none; }
+
+.flow-node-box {
+  fill: rgba(255, 255, 255, 0.05);
+  stroke: rgba(255, 255, 255, 0.16);
+  stroke-width: 1.2;
+  transition: fill 0.4s, stroke 0.4s, stroke-width 0.4s;
+}
+.flow-node.is-route .flow-node-box { stroke: rgba(255, 150, 80, 0.55); }
+.flow-node.is-focus .flow-node-box {
+  fill: rgba(255, 106, 19, 0.16);
+  stroke: #ff6a13;
+  stroke-width: 1.8;
+}
+.flow-node-label {
+  fill: var(--invert-fg);
+  font-family: var(--font-sans);
+  font-weight: 700;
+}
+.flow-node-sub {
+  fill: rgba(255, 255, 255, 0.5);
+  font-family: var(--font-mono);
+  transition: fill 0.4s;
+}
+.flow-node.is-focus .flow-node-sub { fill: #ffb547; }
+.flow-node.is-clickable { cursor: pointer; outline: none; }
+.flow-node.is-clickable:hover .flow-node-box { stroke: rgba(255, 255, 255, 0.45); }
+.flow-node.is-focus.is-clickable:hover .flow-node-box { stroke: #ff8a3d; }
+.flow-node:focus-visible .flow-node-box { stroke: #ffb547; stroke-width: 2.5; }
+
+@keyframes node-pulse {
+  0% { opacity: 0.75; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1.14); }
+}
+.flow-node-pulse {
+  stroke: #ff6a13;
+  stroke-width: 1.2;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: node-pulse 2.4s ease-out infinite;
+}
+.flow-caption {
+  fill: rgba(255, 255, 255, 0.38);
+  font-family: var(--font-mono);
+  letter-spacing: 0.2em;
+}
+
+/* Hide scrollbars on horizontal scroll rails while keeping scrollability */
+.no-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
+} /* end @layer components */
+
+/* --------------------------------------------------------------------------
+   Reduced motion
+   -------------------------------------------------------------------------- */
 @media (prefers-reduced-motion: reduce) {
   * {
     animation-duration: 0.01ms !important;
@@ -130,4 +548,6 @@
     opacity: 1 !important;
     transform: none !important;
   }
+  .marquee-track { animation: none; }
+  .flow-track, .flow-hot { stroke-dashoffset: 0 !important; animation: none !important; }
 }

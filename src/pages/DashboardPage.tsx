@@ -68,7 +68,7 @@ export const DashboardPage: React.FC = () => {
       <div className="glass-panel rounded-3xl p-6 sm:p-8 border border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-900/80 shadow-xl relative overflow-hidden">
         <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="space-y-2">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-orange-500/10 text-orange-600 dark:text-orange-400 border border-orange-500/20">
               <Sparkles className="w-3.5 h-3.5" />
               <span>Student Portal</span>
             </div>
@@ -83,7 +83,7 @@ export const DashboardPage: React.FC = () => {
           <div className="flex flex-wrap items-center gap-3">
             <button
               onClick={() => setIsEnrollOpen(true)}
-              className="py-2.5 px-5 rounded-xl font-bold bg-emerald-600 hover:bg-emerald-500 text-white transition-all shadow-lg shadow-emerald-600/20 text-xs flex items-center gap-2 cursor-pointer"
+              className="py-2.5 px-5 rounded-xl font-bold bg-[#FF6A13] hover:bg-[#FF8A3D] text-[#111111] transition-all shadow-lg shadow-orange-600/20 text-xs flex items-center gap-2 cursor-pointer"
             >
               <GraduationCap className="w-4 h-4" />
               <span>Enroll in Pathway</span>
@@ -105,7 +105,7 @@ export const DashboardPage: React.FC = () => {
         <div className="lg:col-span-2 space-y-6">
           <div className="flex items-center justify-between">
             <h2 className="text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
-              <GraduationCap className="w-5 h-5 text-emerald-500" />
+              <GraduationCap className="w-5 h-5 text-orange-500" />
               <span>My Enrolled Cohorts</span>
             </h2>
             <span className="text-xs font-mono font-bold text-slate-500">
@@ -115,7 +115,7 @@ export const DashboardPage: React.FC = () => {
 
           {myEnrollments.length === 0 ? (
             <div className="p-8 rounded-3xl border border-dashed border-slate-300 dark:border-slate-700 text-center space-y-4 bg-white/40 dark:bg-slate-900/40">
-              <div className="w-12 h-12 rounded-2xl bg-emerald-500/10 text-emerald-500 mx-auto flex items-center justify-center">
+              <div className="w-12 h-12 rounded-2xl bg-orange-500/10 text-orange-500 mx-auto flex items-center justify-center">
                 <BookOpen className="w-6 h-6" />
               </div>
               <h3 className="text-base font-bold text-slate-900 dark:text-white">
@@ -126,7 +126,7 @@ export const DashboardPage: React.FC = () => {
               </p>
               <button
                 onClick={() => setIsEnrollOpen(true)}
-                className="py-2.5 px-5 rounded-xl font-bold bg-emerald-600 text-white text-xs hover:bg-emerald-500 transition-all shadow-md cursor-pointer"
+                className="py-2.5 px-5 rounded-xl font-bold bg-[#FF6A13] text-[#111111] text-xs hover:bg-[#FF8A3D] transition-all shadow-md cursor-pointer"
               >
                 Browse &amp; Enroll Now
               </button>
@@ -136,11 +136,11 @@ export const DashboardPage: React.FC = () => {
               {myEnrollments.map((en, idx) => (
                 <div
                   key={en.id || idx}
-                  className="p-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-md space-y-4 hover:border-emerald-500/40 transition-all"
+                  className="p-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-md space-y-4 hover:border-orange-500/40 transition-all"
                 >
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-3">
                     <div>
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-orange-600 dark:text-orange-400">
                         Cohort #{idx + 1}
                       </span>
                       <h3 className="text-lg font-bold text-slate-900 dark:text-white">
@@ -149,7 +149,7 @@ export const DashboardPage: React.FC = () => {
                     </div>
 
                     <div className="flex items-center gap-2">
-                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 capitalize">
+                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-orange-500/10 text-orange-600 dark:text-orange-400 border border-orange-500/20 capitalize">
                         <CheckCircle2 className="w-3 h-3" />
                         <span>{en.status || 'Confirmed'}</span>
                       </span>
@@ -157,7 +157,7 @@ export const DashboardPage: React.FC = () => {
                       <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 capitalize">
                         {en.learning_mode === 'offline' ? (
                           <>
-                            <MapPin className="w-3 h-3 text-emerald-500" />
+                            <MapPin className="w-3 h-3 text-orange-500" />
                             <span>Mysore Campus</span>
                           </>
                         ) : (
@@ -174,10 +174,10 @@ export const DashboardPage: React.FC = () => {
                   <div className="space-y-1.5">
                     <div className="flex items-center justify-between text-xs font-semibold">
                       <span className="text-slate-500">Curriculum Progress</span>
-                      <span className="text-emerald-600 dark:text-emerald-400 font-mono">25% (Week 4 of 16)</span>
+                      <span className="text-orange-600 dark:text-orange-400 font-mono">25% (Week 4 of 16)</span>
                     </div>
                     <div className="w-full h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
-                      <div className="h-full bg-gradient-to-r from-emerald-500 to-teal-400 rounded-full w-1/4" />
+                      <div className="h-full bg-gradient-to-r from-orange-500 to-teal-400 rounded-full w-1/4" />
                     </div>
                   </div>
 
@@ -187,7 +187,7 @@ export const DashboardPage: React.FC = () => {
                     </span>
                     <button
                       onClick={() => navigate('/curriculum')}
-                      className="font-bold text-emerald-600 dark:text-emerald-400 hover:underline flex items-center gap-1"
+                      className="font-bold text-orange-600 dark:text-orange-400 hover:underline flex items-center gap-1"
                     >
                       <span>Access Lab Modules</span>
                       <ArrowRight className="w-3.5 h-3.5" />
@@ -201,13 +201,13 @@ export const DashboardPage: React.FC = () => {
           {/* 16-Week Roadmap Milestone Steps */}
           <div className="p-6 rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 space-y-4">
             <h3 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
-              <Layers className="w-4 h-4 text-emerald-500" />
+              <Layers className="w-4 h-4 text-orange-500" />
               <span>16-Week Cohort Milestones</span>
             </h3>
 
             <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs">
-              <div className="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20 space-y-1">
-                <div className="font-bold text-emerald-700 dark:text-emerald-400">Phase 1: Weeks 1-4</div>
+              <div className="p-3.5 rounded-xl bg-orange-500/10 border border-orange-500/20 space-y-1">
+                <div className="font-bold text-orange-700 dark:text-orange-400">Phase 1: Weeks 1-4</div>
                 <div className="font-bold text-slate-900 dark:text-white text-xs">Transformers &amp; vLLM</div>
                 <div className="text-[11px] text-slate-500">Tokens, attention, local model serving</div>
               </div>
@@ -238,12 +238,12 @@ export const DashboardPage: React.FC = () => {
           {/* Student Card */}
           <div className="p-6 rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 space-y-4">
             <h3 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
-              <User className="w-4 h-4 text-emerald-500" />
+              <User className="w-4 h-4 text-orange-500" />
               <span>Student Profile</span>
             </h3>
 
             <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-2xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-bold flex items-center justify-center text-lg">
+              <div className="w-12 h-12 rounded-2xl bg-orange-500/10 text-orange-600 dark:text-orange-400 font-bold flex items-center justify-center text-lg">
                 {(profile?.name || 'S')[0]?.toUpperCase()}
               </div>
               <div>
@@ -259,7 +259,7 @@ export const DashboardPage: React.FC = () => {
             <div className="pt-2 border-t border-slate-100 dark:border-slate-800 space-y-2 text-xs">
               <div className="flex justify-between py-1">
                 <span className="text-slate-500">Status:</span>
-                <span className="font-bold text-emerald-600 dark:text-emerald-400">Active Scholar</span>
+                <span className="font-bold text-orange-600 dark:text-orange-400">Active Scholar</span>
               </div>
               <div className="flex justify-between py-1">
                 <span className="text-slate-500">Placement Desk:</span>
@@ -294,7 +294,7 @@ export const DashboardPage: React.FC = () => {
               className="flex items-center justify-between p-3 rounded-xl border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
             >
               <div className="flex items-center gap-2.5">
-                <Download className="w-4 h-4 text-emerald-500" />
+                <Download className="w-4 h-4 text-orange-500" />
                 <span className="font-semibold text-slate-700 dark:text-slate-300">Download 16-Week Syllabus</span>
               </div>
               <ArrowRight className="w-4 h-4 text-slate-400" />
@@ -307,7 +307,7 @@ export const DashboardPage: React.FC = () => {
               className="flex items-center justify-between p-3 rounded-xl border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
             >
               <div className="flex items-center gap-2.5">
-                <Clock className="w-4 h-4 text-emerald-500" />
+                <Clock className="w-4 h-4 text-orange-500" />
                 <span className="font-semibold text-slate-700 dark:text-slate-300">1:1 Academic Advisor Chat</span>
               </div>
               <ExternalLink className="w-4 h-4 text-slate-400" />

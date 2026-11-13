@@ -1,910 +1,850 @@
 /**
  * @license
  * SPDX-License-Identifier: Apache-2.0
- * 
+ *
  * TopQ Academy - MountainBackground Component
- * Scroll-driven 3D WebGL Mountain Ascent Engine with Three.js.
- * Features:
- * - Persistent WebGL context with live theme-aware palette transitions (NO reload/recreation on theme toggle)
- * - 6-Zone environmental system with smooth day-to-dusk and summit sunrise lighting
- * - Stylized 3D Climber with backpack, trekking pole, walk cycle and slope tilt
- * - 5 Parallax mountain layers, faceted rock crags, snowy peaks, river, drifting mist & snow particles
- * - Trail routed along side gutter to ensure center cards & headings remain completely unblocked
- * - Damped camera dolly & smooth ±8px mouse parallax tilt
- * - Full prefers-reduced-motion and tab visibility pause support
+ * The site-wide, fixed mountain environment that sits behind all page content.
+ *
+ * One master GSAP timeline is scrubbed by a single document-level ScrollTrigger
+ * (start: 0 → end: 'max'). 0% page scroll = base camp, 100% = summit:
+ *  - the climber follows the trail <path> via MotionPathPlugin
+ *  - the walked trail lights up via stroke-dashoffset on that same path
+ *  - the camera (SVG viewBox) follows keyframes sampled from that same path:
+ *    wide establishing shot → follows the climber → panorama at the summit
+ *  - walk cycle, facing, milestones, sky, sun, clouds and parallax are timeline-driven
+ * Nothing autoplays; scrolling up plays the identical timeline in reverse.
+ * Progress is published to the shared journey store for the top progress bar.
  */
 
-import React, { useEffect, useRef, useState, useCallback } from 'react';
-import * as THREE from 'three';
+import React, { useLayoutEffect, useMemo, useRef, useState, useEffect } from 'react';
+import { gsap, ScrollTrigger, prefersReducedMotion } from '../lib/anim';
+import { JOURNEY_ZONES } from '../data/journey';
+import { setJourneyState } from '../lib/journeyProgress';
 
-// ==========================================
-// 1. TUNING CONSTANTS (Engine Config)
-// ==========================================
-export const SCROLL_LERP_FACTOR = 0.08;      // Camera and climber scroll smoothing factor
-export const CLIMBER_WALK_SPEED = 1.0;       // Walk cycle animation speed multiplier
-export const MOUSE_TILT_MAX_PX = 8;          // Maximum 3D parallax tilt (±8px)
-export const ALTITUDE_BASE = 1200;           // Starting elevation in meters
-export const ALTITUDE_SUMMIT = 4800;         // Summit elevation in meters
+/* ------------------------------------------------------------------ */
+/* World geometry (SVG user units)                                     */
+/* ------------------------------------------------------------------ */
 
-// TopQ Brand Color Tokens
-export const BRAND_GREEN = '#10b981';        // Primary brand green for buttons, flags, trail
-export const BRAND_GREEN_DARK = '#047857';   // WCAG AA green for light mode small text/eyebrows (4.7:1)
-export const BRAND_GREEN_LIGHT = '#34d399';  // WCAG AA green for dark mode small text/eyebrows (7.2:1)
+const WORLD_W = 1200;
+const GROUND_TOP = 1985;
+const GROUND_BOTTOM = 3600;
 
-// Zone Boundaries along scroll progress (0.0 to 1.0)
-export const ZONE_BOUNDARIES = [0.0, 0.14, 0.32, 0.50, 0.66, 0.84, 1.0] as const;
+type Pt = [number, number];
 
-// Particle & Geometry Counts (Optimized for smooth 60fps rendering)
-export const STAR_COUNT_DESKTOP = 400;
-export const STAR_COUNT_MOBILE = 150;
-export const SNOW_COUNT_DESKTOP = 120;
-export const SNOW_COUNT_MOBILE = 50;
-export const TREE_COUNT_DESKTOP = 80;
-export const TREE_COUNT_MOBILE = 40;
+const LEFT_RIDGE: Pt[] = [
+  [-140, 2000], [60, 1750], [160, 1560], [230, 1420], [300, 1180], [380, 1000],
+  [440, 820], [520, 560], [580, 380], [640, 190],
+];
+const RIGHT_RIDGE: Pt[] = [
+  [640, 190], [700, 330], [760, 470], [830, 640], [900, 830], [980, 1040],
+  [1060, 1290], [1140, 1560], [1250, 1800], [1340, 2000],
+];
 
-// ==========================================
-// 2. THEME PALETTES & 6-ZONE DEFINITIONS
-// ==========================================
-export interface ThemePalette {
-  skyColor: string;
-  fogColor: string;
-  fogDensity: number;
-  hemiSky: string;
-  hemiGround: string;
-  hemiIntensity: number;
-  sunColor: string;
-  sunIntensity: number;
-  rimColor: string;
-  rimIntensity: number;
-  ambientColor: string;
-  ambientIntensity: number;
-  colorSnow: string;
-  colorRock: string;
-  colorGrass: string;
-  colorRiver: string;
-  colorRiverBed: string;
-  colorTree: string;
-  starOpacity: number;
-  cloudOpacity: number;
-  snowParticleOpacity: number;
-}
+// Switchback trail anchor points, base camp → summit
+const TRAIL_POINTS: Pt[] = [
+  [600, 1960], [900, 1800], [360, 1640], [880, 1450], [420, 1260], [860, 1080],
+  [490, 900], [780, 720], [570, 560], [700, 420], [620, 300], [640, 205],
+];
+// Trail anchor index of each of the six zone cairns
+const ZONE_POINT_INDEX = [0, 2, 4, 6, 8, 11];
 
-export const THEME_PALETTES = {
+const WALK_STEPS = 150;
+const CAM_SAMPLES = 120;
+
+interface Segment { p1: Pt; c1: Pt; c2: Pt; p2: Pt }
+
+/** Catmull-Rom spline through the points, as cubic Béziers. */
+const toSegments = (pts: Pt[]): Segment[] => {
+  const segs: Segment[] = [];
+  for (let i = 0; i < pts.length - 1; i++) {
+    const p0 = pts[i - 1] ?? pts[i];
+    const p1 = pts[i];
+    const p2 = pts[i + 1];
+    const p3 = pts[i + 2] ?? p2;
+    segs.push({
+      p1,
+      c1: [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6],
+      c2: [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6],
+      p2,
+    });
+  }
+  return segs;
+};
+
+const segmentsToPath = (segs: Segment[]) =>
+  `M ${segs[0].p1[0]} ${segs[0].p1[1]} ` +
+  segs.map((s) => `C ${s.c1[0]} ${s.c1[1]}, ${s.c2[0]} ${s.c2[1]}, ${s.p2[0]} ${s.p2[1]}`).join(' ');
+
+const bezierPoint = (s: Segment, t: number): Pt => {
+  const u = 1 - t;
+  const a = u * u * u, b = 3 * u * u * t, c = 3 * u * t * t, d = t * t * t;
+  return [
+    a * s.p1[0] + b * s.c1[0] + c * s.c2[0] + d * s.p2[0],
+    a * s.p1[1] + b * s.c1[1] + c * s.c2[1] + d * s.p2[1],
+  ];
+};
+
+const segmentLength = (s: Segment, steps = 48) => {
+  let len = 0;
+  let prev = s.p1;
+  for (let i = 1; i <= steps; i++) {
+    const p = bezierPoint(s, i / steps);
+    len += Math.hypot(p[0] - prev[0], p[1] - prev[1]);
+    prev = p;
+  }
+  return len;
+};
+
+const ridgeX = (ridge: Pt[], y: number) => {
+  const pts = [...ridge].sort((a, b) => b[1] - a[1]);
+  for (let i = 0; i < pts.length - 1; i++) {
+    const [x1, y1] = pts[i];
+    const [x2, y2] = pts[i + 1];
+    if (y <= y1 && y >= y2) return x1 + ((y - y1) / (y2 - y1)) * (x2 - x1);
+  }
+  return pts[pts.length - 1][0];
+};
+
+/** Deterministic PRNG so scenery is identical on every render. */
+const mulberry32 = (seed: number) => () => {
+  let t = (seed += 0x6d2b79f5);
+  t = Math.imul(t ^ (t >>> 15), t | 1);
+  t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+};
+
+const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
+const smoothstep = (e0: number, e1: number, x: number) => {
+  const t = clamp((x - e0) / (e1 - e0), 0, 1);
+  return t * t * (3 - 2 * t);
+};
+
+/* Precomputed static geometry --------------------------------------- */
+
+const SEGMENTS = toSegments(TRAIL_POINTS);
+const TRAIL_D = segmentsToPath(SEGMENTS);
+const SEG_LENGTHS = SEGMENTS.map((s) => segmentLength(s));
+const TRAIL_TOTAL = SEG_LENGTHS.reduce((a, b) => a + b, 0);
+const CUMULATIVE = SEG_LENGTHS.reduce<number[]>((acc, l) => [...acc, acc[acc.length - 1] + l], [0]);
+/** Page progress at which the climber reaches each zone cairn. */
+const ZONE_FRACTIONS = ZONE_POINT_INDEX.map((i) => CUMULATIVE[i] / TRAIL_TOTAL);
+
+/** Altitude and zone for a given climb progress (piecewise between cairns). */
+const altitudeAt = (p: number) => {
+  let alt = JOURNEY_ZONES[0].altitude;
+  for (let i = 0; i < ZONE_FRACTIONS.length - 1; i++) {
+    const f0 = ZONE_FRACTIONS[i];
+    const f1 = ZONE_FRACTIONS[i + 1];
+    if (p >= f0) {
+      const t = clamp((p - f0) / (f1 - f0), 0, 1);
+      alt = lerp(JOURNEY_ZONES[i].altitude, JOURNEY_ZONES[i + 1].altitude, t);
+    }
+  }
+  const altitude = Math.round(alt / 10) * 10;
+  // Zone = last cairn reached; the epsilon matches the 10 m altitude rounding so
+  // the name switches exactly when the altitude reads the cairn's height.
+  let zoneIdx = 0;
+  ZONE_FRACTIONS.forEach((f, i) => {
+    if (p + 0.003 >= f) zoneIdx = i;
+  });
+  if (altitude >= JOURNEY_ZONES[JOURNEY_ZONES.length - 1].altitude) zoneIdx = JOURNEY_ZONES.length - 1;
+  return { altitude, zone: JOURNEY_ZONES[zoneIdx].name };
+};
+
+const MOUNTAIN_D =
+  `M ${LEFT_RIDGE.map((p) => p.join(' ')).join(' L ')} L ${RIGHT_RIDGE.slice(1).map((p) => p.join(' ')).join(' L ')} L 1340 2100 L -140 2100 Z`;
+
+const LIT_FACE_D =
+  'M 640 190 L 700 330 L 760 470 L 830 640 L 900 830 L 980 1040 L 1060 1290 L 1140 1560 L 1250 1800 L 1340 2000 L 1340 2100 L 900 2100 L 940 1720 L 850 1330 L 800 960 L 730 640 L 690 420 Z';
+
+const SHADOW_FACETS = [
+  'M 380 1000 L 440 820 L 470 940 L 430 1120 Z',
+  'M 230 1420 L 300 1180 L 330 1330 L 290 1520 Z',
+  'M 520 560 L 580 380 L 590 520 L 560 660 Z',
+  'M 60 1750 L 160 1560 L 200 1700 L 140 1880 Z',
+];
+
+const SNOW_D = (() => {
+  const lx = ridgeX(LEFT_RIDGE, 540);
+  const rx = ridgeX(RIGHT_RIDGE, 600);
+  return `M ${lx} 540 L 520 560 L 580 380 L 640 190 L 700 330 L 760 470 L ${rx} 600 L 790 560 L 750 610 L 712 548 L 668 615 L 628 552 L 590 604 L 552 548 Z`;
+})();
+
+// Secondary peaks flanking the main massif (world space, behind it)
+const FLANK_PEAKS_D =
+  'M -1400 2000 L -900 1250 L -700 1420 L -420 980 L -180 1300 L 40 1500 L 200 2000 Z ' +
+  'M 1100 2000 L 1300 1380 L 1520 1120 L 1760 1380 L 1980 1020 L 2300 1500 L 2600 2000 Z';
+
+const FAR_RANGE_A =
+  'M0 600 L0 380 L120 300 L210 340 L330 230 L450 320 L560 260 L700 350 L820 210 L960 330 L1080 270 L1200 340 L1330 240 L1460 320 L1600 280 L1600 600 Z';
+const FAR_RANGE_B =
+  'M0 600 L0 430 L150 360 L260 420 L400 330 L520 410 L640 370 L780 450 L900 360 L1040 430 L1160 350 L1300 440 L1440 380 L1600 430 L1600 600 Z';
+
+interface Tree { x: number; y: number; h: number; tone: number }
+interface Rock { x: number; y: number; s: number }
+interface StarDot { x: number; y: number; r: number; o: number }
+
+/* Theme palettes ---------------------------------------------------- */
+
+const PALETTE = {
   light: {
-    skyColor: '#cbe3f7',
-    fogColor: '#cbe3f7',
-    fogDensity: 0.011,
-    hemiSky: '#e0f2fe',
-    hemiGround: '#1e3a2f',
-    hemiIntensity: 1.0,
-    sunColor: '#fff5df',
-    sunIntensity: 2.2,
-    rimColor: '#93c5fd',
-    rimIntensity: 0.7,
-    ambientColor: '#d6e9f8',
-    ambientIntensity: 0.35,
-    colorSnow: '#ffffff',
-    colorRock: '#526173',
-    colorGrass: '#2e5540',
-    colorRiver: '#38bdf8',
-    colorRiverBed: '#334155',
-    colorTree: '#143828',
-    starOpacity: 0.0,
+    skyBase: 'linear-gradient(to bottom, #b9cfe6 0%, #d6e2ee 45%, #efe6dc 80%, #f6dcc4 100%)',
+    skyDay: 'linear-gradient(to bottom, #6f9fd3 0%, #a9c7e6 45%, #dfe9f2 80%, #f3e3cf 100%)',
+    skyGold: 'linear-gradient(to bottom, #7f9ccc 0%, #c7b3c6 34%, #f0b48a 66%, #ffd49a 100%)',
+    rock: ['#8d9bb6', '#64728f', '#3f4a61'],
+    farA: ['#9fb0cf', '#d3dbea'],
+    farB: ['#7486a9', '#b1bdd4'],
+    flank: '#7a89a6',
+    trees: ['#2c5244', '#356150'],
+    ground: ['#3b6150', '#284638', '#1b3128'],
+    cloud: '#ffffff',
   },
   dark: {
-    skyColor: '#070d1e',
-    fogColor: '#091329',
-    fogDensity: 0.007,
-    hemiSky: '#38bdf8',
-    hemiGround: '#0f172a',
-    hemiIntensity: 1.4,
-    sunColor: '#e0e7ff', // Moonbeam
-    sunIntensity: 2.6,
-    rimColor: '#06b6d4', // Moonlit cyan rim
-    rimIntensity: 1.2,
-    ambientColor: '#1e293b',
-    ambientIntensity: 0.55,
-    colorSnow: '#e2e8f0', // Crisp moonlit snow
-    colorRock: '#3a4b6e', // Moonlit indigo slate
-    colorGrass: '#1e4435', // Deep alpine forest
-    colorRiver: '#06b6d4', // Glowing moonlit river
-    colorRiverBed: '#1e293b',
-    colorTree: '#173c2a',
-    starOpacity: 0.95,
+    skyBase: 'linear-gradient(to bottom, #070d1d 0%, #13213f 42%, #33406a 78%, #6f6080 100%)',
+    skyDay: 'linear-gradient(to bottom, #12264a 0%, #2b4676 48%, #59678f 82%, #8f7a8e 100%)',
+    skyGold: 'linear-gradient(to bottom, #1a2850 0%, #574f80 36%, #c97a59 70%, #f2a65e 100%)',
+    rock: ['#4d5b77', '#323d53', '#1d2534'],
+    farA: ['#5b6b8e', '#8592b0'],
+    farB: ['#3c4a68', '#66749a'],
+    flank: '#3a4762',
+    trees: ['#14302a', '#1b3b32'],
+    ground: ['#1d362f', '#11231e', '#0a1512'],
+    cloud: '#dfe3ee',
   },
 };
 
-export interface MountainZone {
-  id: string;
-  name: string;
-  altitude: number;
-  progressStart: number;
-  progressEnd: number;
-  lightSky: string;
-  darkSky: string;
-  lightFog: string;
-  darkFog: string;
-  lightSun: string;
-  darkSun: string;
+/* ------------------------------------------------------------------ */
+/* Component                                                           */
+/* ------------------------------------------------------------------ */
+
+interface MountainBackgroundProps {
+  isDark: boolean;
 }
 
-export const MOUNTAIN_ZONES: MountainZone[] = [
-  {
-    id: 'base',
-    name: 'Alpine Valley Stream',
-    altitude: 1200,
-    progressStart: 0.0,
-    progressEnd: 0.14,
-    lightSky: '#cbe3f7',
-    darkSky: '#070d1e',
-    lightFog: '#cbe3f7',
-    darkFog: '#081024',
-    lightSun: '#fff4d6',
-    darkSun: '#e0e7ff',
-  },
-  {
-    id: 'pathways',
-    name: 'Misty Pine Ridge',
-    altitude: 1990,
-    progressStart: 0.14,
-    progressEnd: 0.32,
-    lightSky: '#dbeafe',
-    darkSky: '#091328',
-    lightFog: '#e2e8f0',
-    darkFog: '#0a1630',
-    lightSun: '#fed7aa',
-    darkSun: '#c7d2fe',
-  },
-  {
-    id: 'features',
-    name: 'Steel Crag Pass',
-    altitude: 2710,
-    progressStart: 0.32,
-    progressEnd: 0.50,
-    lightSky: '#cbd5e1',
-    darkSky: '#0b1632',
-    lightFog: '#94a3b8',
-    darkFog: '#0d1a38',
-    lightSun: '#fde68a',
-    darkSun: '#a5b4fc',
-  },
-  {
-    id: 'experts',
-    name: 'High Altitude Plateau',
-    altitude: 3360,
-    progressStart: 0.50,
-    progressEnd: 0.66,
-    lightSky: '#e0f2fe',
-    darkSky: '#0c1836',
-    lightFog: '#bfdbfe',
-    darkFog: '#0e1c3c',
-    lightSun: '#fef08a',
-    darkSun: '#818cf8',
-  },
-  {
-    id: 'curriculum',
-    name: 'Glacier Cirque',
-    altitude: 4010,
-    progressStart: 0.66,
-    progressEnd: 0.84,
-    lightSky: '#f0f9ff',
-    darkSky: '#0d1a38',
-    lightFog: '#dbeafe',
-    darkFog: '#101e40',
-    lightSun: '#fed7aa',
-    darkSun: '#a78bfa',
-  },
-  {
-    id: 'summit',
-    name: 'TopQ Summit Pinnacle',
-    altitude: 4800,
-    progressStart: 0.84,
-    progressEnd: 1.0,
-    lightSky: '#fed7aa', // Golden sunrise glow at summit!
-    darkSky: '#1e1b4b', // Cosmic twilight starlight
-    lightFog: '#fdba74',
-    darkFog: '#1e1b4b',
-    lightSun: '#f97316',
-    darkSun: '#c084fc',
-  },
-];
+export const MountainBackground: React.FC<MountainBackgroundProps> = ({ isDark }) => {
+  const [reduced] = useState(() => prefersReducedMotion());
+  const [buildKey, setBuildKey] = useState(0);
+  const pal = isDark ? PALETTE.dark : PALETTE.light;
 
-export const CHECKPOINTS = MOUNTAIN_ZONES.map((zone) => ({
-  id: zone.id,
-  progress: zone.progressStart,
-  label: zone.name,
-  altitude: zone.altitude,
-}));
+  const rootRef = useRef<HTMLDivElement | null>(null);
+  const worldRef = useRef<SVGSVGElement | null>(null);
+  const trailRef = useRef<SVGPathElement | null>(null);
+  const trailWalkRef = useRef<SVGPathElement | null>(null);
+  const trailShadowRef = useRef<SVGPathElement | null>(null);
+  const climberRef = useRef<SVGGElement | null>(null);
+  const climberScaleRef = useRef<SVGGElement | null>(null);
+  const climberFlipRef = useRef<SVGGElement | null>(null);
+  const legFrontRef = useRef<SVGGElement | null>(null);
+  const legBackRef = useRef<SVGGElement | null>(null);
+  const armRef = useRef<SVGGElement | null>(null);
+  const raiseArmRef = useRef<SVGGElement | null>(null);
+  const flagSwingRef = useRef<SVGGElement | null>(null);
+  const bodyRef = useRef<SVGGElement | null>(null);
+  const flagRef = useRef<SVGGElement | null>(null);
+  const nightRef = useRef<SVGPathElement | null>(null);
+  const warmRef = useRef<SVGPathElement | null>(null);
+  const baseFogRef = useRef<SVGGElement | null>(null);
+  const worldCloudsRef = useRef<SVGGElement | null>(null);
+  const labelsRef = useRef<SVGGElement | null>(null);
+  const markerDotRefs = useRef<(SVGCircleElement | null)[]>([]);
+  const markerFlagRefs = useRef<(SVGPathElement | null)[]>([]);
 
-export interface MountainBackgroundProps {
-  isDark?: boolean;
-  onProgressChange?: (progress: number, altitude: number, activeZoneIndex: number) => void;
-}
+  const skyDayRef = useRef<HTMLDivElement | null>(null);
+  const skyGoldRef = useRef<HTMLDivElement | null>(null);
+  const starsRef = useRef<HTMLDivElement | null>(null);
+  const sunRef = useRef<HTMLDivElement | null>(null);
+  const farARef = useRef<HTMLDivElement | null>(null);
+  const farBRef = useRef<HTMLDivElement | null>(null);
+  const cloudSeaRef = useRef<HTMLDivElement | null>(null);
+  const nightTintRef = useRef<HTMLDivElement | null>(null);
+  const veilRef = useRef<HTMLDivElement | null>(null);
 
-export const MountainBackground: React.FC<MountainBackgroundProps> = ({
-  isDark = false,
-  onProgressChange,
-}) => {
-  const mountRef = useRef<HTMLDivElement | null>(null);
+  /* Deterministic scenery ------------------------------------------ */
+  const { trees, rocks, stars } = useMemo(() => {
+    const rnd = mulberry32(20260611);
+    const trees: Tree[] = [];
+    for (let i = 0; i < 150; i++) {
+      const y = 1330 + rnd() * 690;
+      const lx = ridgeX(LEFT_RIDGE, Math.min(y, 1999)) + 24;
+      const rx = ridgeX(RIGHT_RIDGE, Math.min(y, 1999)) - 24;
+      trees.push({ x: lerp(lx, rx, rnd()), y, h: 22 + ((y - 1330) / 690) * 34 + rnd() * 10, tone: rnd() });
+    }
+    // Valley forest across the wide establishing shot (kept clear of base camp)
+    for (let i = 0; i < 220; i++) {
+      const y = 2030 + rnd() * 1000;
+      const x = -1800 + rnd() * 4800;
+      if (Math.abs(x - 540) < 150 && y < 2130) continue;
+      trees.push({ x, y, h: 46 + rnd() * 40 + ((y - 2030) / 1000) * 50, tone: rnd() });
+    }
+    trees.sort((a, b) => a.y - b.y);
+    const rocks: Rock[] = [];
+    for (let i = 0; i < 46; i++) {
+      const y = 640 + rnd() * 760;
+      const lx = ridgeX(LEFT_RIDGE, y) + 30;
+      const rx = ridgeX(RIGHT_RIDGE, y) - 30;
+      rocks.push({ x: lerp(lx, rx, rnd()), y, s: 6 + rnd() * 14 });
+    }
+    const stars: StarDot[] = Array.from({ length: 90 }, () => ({
+      x: rnd() * 100,
+      y: rnd() * 60,
+      r: 0.6 + rnd() * 1.3,
+      o: 0.35 + rnd() * 0.65,
+    }));
+    return { trees, rocks, stars };
+  }, []);
 
-  // Scroll and camera targets
-  const targetProgressRef = useRef(0);
-  const currentProgressRef = useRef(0);
-  const tiltRef = useRef({ x: 0, y: 0, targetX: 0, targetY: 0 });
-
-  // Theme target tracker for live smooth transition without re-mounting
-  const isDarkRef = useRef(isDark);
+  /* Rebuild the timeline when the viewport changes shape ----------- */
   useEffect(() => {
-    isDarkRef.current = isDark;
-  }, [isDark]);
-
-  // Main Three.js Scene Setup (Mounts ONCE for lifetime of page)
-  useEffect(() => {
-    const container = mountRef.current;
-    if (!container) return;
-
-    // Detect software WebGL
-    const isSoftwareGl = (() => {
-      const gl = document.createElement('canvas').getContext('webgl2');
-      if (!gl) return true;
-      const ext = gl.getExtension('WEBGL_debug_renderer_info');
-      const param = ext ? ext.UNMASKED_RENDERER_WEBGL : gl.RENDERER;
-      const gpu = String(gl.getParameter(param));
-      gl.getExtension('WEBGL_lose_context')?.loseContext();
-      return /SwiftShader|llvmpipe|softpipe|Software|Basic Render/i.test(gpu);
-    })();
-
-    const isMobile = window.innerWidth < 768;
-
-    // 1. Renderer Setup
-    const width = container.clientWidth || window.innerWidth;
-    const height = container.clientHeight || window.innerHeight;
-
-    const renderer = new THREE.WebGLRenderer({
-      antialias: !isSoftwareGl && !isMobile,
-      powerPreference: 'high-performance',
-      alpha: true,
-    });
-    renderer.setSize(width, height);
-    renderer.setPixelRatio(isMobile ? 1 : Math.min(window.devicePixelRatio, 1.25));
-    renderer.outputColorSpace = THREE.SRGBColorSpace;
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.15;
-    renderer.shadowMap.enabled = false;
-
-    container.replaceChildren(renderer.domElement);
-    renderer.domElement.style.width = '100%';
-    renderer.domElement.style.height = '100%';
-    renderer.domElement.style.display = 'block';
-
-    // 2. Scene & Fog Setup
-    const scene = new THREE.Scene();
-    const activeFogColor = new THREE.Color(isDark ? THEME_PALETTES.dark.fogColor : THEME_PALETTES.light.fogColor);
-    const activeFog = new THREE.FogExp2(
-      activeFogColor,
-      isDark ? THEME_PALETTES.dark.fogDensity : THEME_PALETTES.light.fogDensity
-    );
-    scene.fog = activeFog;
-
-    // 3. Camera Setup
-    const camera = new THREE.PerspectiveCamera(45, width / height, 0.5, 320);
-    camera.position.set(0, 3.8, 28);
-    camera.lookAt(0, 8, 0);
-
-    // 4. Lighting Rig
-    const hemiLight = new THREE.HemisphereLight(
-      THEME_PALETTES.light.hemiSky,
-      THEME_PALETTES.light.hemiGround,
-      THEME_PALETTES.light.hemiIntensity
-    );
-    scene.add(hemiLight);
-
-    const sunLight = new THREE.DirectionalLight(
-      THEME_PALETTES.light.sunColor,
-      THEME_PALETTES.light.sunIntensity
-    );
-    sunLight.position.set(25, 45, 20);
-    sunLight.castShadow = false;
-    scene.add(sunLight);
-
-    const rimLight = new THREE.DirectionalLight(
-      THEME_PALETTES.light.rimColor,
-      THEME_PALETTES.light.rimIntensity
-    );
-    rimLight.position.set(-20, 25, -20);
-    scene.add(rimLight);
-
-    // 5. Procedural Mountain Mesh with 5 Layer Depth & Striations (Continuous Horizon, NO Gaps)
-    const terrainWidth = 180;
-    const terrainDepth = 190;
-    const terrainSegments = isMobile ? 35 : 50;
-    const terrainGeometry = new THREE.PlaneGeometry(terrainWidth, terrainDepth, terrainSegments, terrainSegments);
-    terrainGeometry.rotateX(-Math.PI / 2);
-
-    const posAttr = terrainGeometry.attributes.position;
-    const colors: number[] = [];
-
-    const calculateHeight = (x: number, z: number) => {
-      let h = 0;
-
-      // 1. Natural multi-frequency mountain undulation
-      h += Math.sin(x * 0.06 + z * 0.04) * 2.2;
-      h += Math.cos(x * 0.10 - z * 0.06) * 1.5;
-
-      // 2. Continuous elevation climbing toward rear (-z direction)
-      const distBack = Math.max(0, 18 - z);
-      h += distBack * 0.16;
-
-      // 3. Left Mountain Massif & Ridge
-      const leftMassif = Math.exp(-Math.pow((x + 22) * 0.05, 2)) * (Math.max(0, 35 - z) * 0.36 + 4);
-      h += leftMassif * 1.1;
-
-      // 4. Right Mountain Massif & Crag Ridge
-      const rightMassif = Math.exp(-Math.pow((x - 22) * 0.05, 2)) * (Math.max(0, 35 - z) * 0.36 + 4);
-      h += rightMassif * 1.1;
-
-      // 5. Center Alpine Mountain Peaks (prominent in mid-to-rear distance)
-      if (z < 10) {
-        const rearT = (10 - z);
-        const centerPeak1 = Math.exp(-Math.pow(x * 0.07, 2)) * Math.min(16, rearT * 0.35);
-        const centerPeak2 = Math.exp(-Math.pow((x - 6) * 0.06, 2)) * Math.min(18, rearT * 0.40);
-        const centerPeak3 = Math.exp(-Math.pow((x + 6) * 0.06, 2)) * Math.min(18, rearT * 0.40);
-        h += centerPeak1 * 0.5 + centerPeak2 * 0.35 + centerPeak3 * 0.35;
-      }
-
-      // 6. Horizon Mountain Wall (Continuous skyline across all X)
-      if (z < -5) {
-        const rearDist = Math.abs(z + 5);
-        const horizonRidge = Math.min(18, rearDist * 0.35) + Math.sin(x * 0.08) * 3 + Math.cos(x * 0.16) * 1.8;
-        h += Math.max(0, horizonRidge);
-      }
-
-      // 7. Valley Floor Open Channel (keeps foreground valley floor low, clear and open for river)
-      if (z > -6) {
-        const valleyFactor = Math.exp(-Math.pow(x * 0.16, 2));
-        h *= (1 - valleyFactor * 0.82);
-        h = Math.max(0.3, h);
-      }
-
-      // 8. Hiking trail leveling on right gutter
-      if (x > 9 && x < 17 && z > -35) {
-        h = Math.max(h * 0.88, 1.2);
-      }
-
-      return Math.max(0.2, h);
-    };
-
-    const initialPalette = isDark ? THEME_PALETTES.dark : THEME_PALETTES.light;
-    const colSnow = new THREE.Color(initialPalette.colorSnow);
-    const colRock = new THREE.Color(initialPalette.colorRock);
-    const colGrass = new THREE.Color(initialPalette.colorGrass);
-    const colRiverBed = new THREE.Color(initialPalette.colorRiverBed);
-
-    for (let i = 0; i < posAttr.count; i++) {
-      const vx = posAttr.getX(i);
-      const vz = posAttr.getZ(i);
-      const vy = calculateHeight(vx, vz);
-      posAttr.setY(i, vy);
-
-      const vertexColor = new THREE.Color();
-      if (vy > 24) {
-        vertexColor.copy(colSnow);
-      } else if (vy > 12) {
-        const t = (vy - 12) / 12;
-        vertexColor.copy(colRock).lerp(colSnow, t * 0.75);
-      } else if (vy < 0.8 && vz > -10 && Math.abs(vx) < 6) {
-        vertexColor.copy(colRiverBed);
-      } else {
-        const t = Math.max(0, (vy - 0.5) / 11.5);
-        vertexColor.copy(colGrass).lerp(colRock, t);
-      }
-      colors.push(vertexColor.r, vertexColor.g, vertexColor.b);
-    }
-
-    terrainGeometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
-    terrainGeometry.computeVertexNormals();
-
-    const terrainMaterial = new THREE.MeshStandardMaterial({
-      vertexColors: true,
-      roughness: 0.82,
-      metalness: 0.12,
-      flatShading: true,
-    });
-
-    const terrainMesh = new THREE.Mesh(terrainGeometry, terrainMaterial);
-    terrainMesh.receiveShadow = !isSoftwareGl;
-    scene.add(terrainMesh);
-
-    // 6. Alpine River Mesh
-    const riverGeometry = new THREE.PlaneGeometry(10, 80, 16, 80);
-    riverGeometry.rotateX(-Math.PI / 2);
-    const riverPos = riverGeometry.attributes.position;
-    for (let i = 0; i < riverPos.count; i++) {
-      const rz = riverPos.getZ(i);
-      const rx = riverPos.getX(i) + Math.sin(rz * 0.1) * 3;
-      riverPos.setX(i, rx);
-      riverPos.setY(i, 0.2);
-    }
-    riverGeometry.computeVertexNormals();
-
-    const riverMaterial = new THREE.MeshStandardMaterial({
-      color: initialPalette.colorRiver,
-      emissive: isDark ? new THREE.Color('#083344') : new THREE.Color(0),
-      emissiveIntensity: isDark ? 0.6 : 0,
-      roughness: 0.15,
-      metalness: 0.85,
-      transparent: true,
-      opacity: 0.9,
-    });
-    const riverMesh = new THREE.Mesh(riverGeometry, riverMaterial);
-    scene.add(riverMesh);
-
-    // 7. Instanced Pine Trees with Varied Scales & Cluster Distribution
-    const treeCount = isMobile ? TREE_COUNT_MOBILE : TREE_COUNT_DESKTOP;
-    const treeGroupGeom = new THREE.ConeGeometry(0.8, 2.5, 5);
-    treeGroupGeom.translate(0, 1.25, 0);
-    const treeMaterial = new THREE.MeshStandardMaterial({
-      color: initialPalette.colorTree,
-      roughness: 0.85,
-      metalness: 0.05,
-      flatShading: true,
-    });
-
-    const treeInstanced = new THREE.InstancedMesh(treeGroupGeom, treeMaterial, treeCount);
-    const dummy = new THREE.Object3D();
-    let validTreeIndex = 0;
-
-    for (let i = 0; i < treeCount * 3 && validTreeIndex < treeCount; i++) {
-      const tx = (Math.random() - 0.5) * 88;
-      const tz = (Math.random() - 0.5) * 80 + 10;
-      const ty = calculateHeight(tx, tz);
-
-      // Keep trees away from river center and right trail gutter
-      const inRiver = Math.abs(tx - Math.sin(tz * 0.1) * 3) < 6 && tz > -10;
-      const inTrailGutter = tx > 9 && tx < 17 && tz > -35;
-
-      if (!inRiver && !inTrailGutter && ty > 0.8 && ty < 17) {
-        dummy.position.set(tx, ty, tz);
-        const scaleVar = 0.6 + Math.random() * 0.7; // 0.6x to 1.3x variation
-        dummy.scale.set(scaleVar, scaleVar * (0.9 + Math.random() * 0.3), scaleVar);
-        dummy.rotation.y = Math.random() * Math.PI * 2;
-        dummy.updateMatrix();
-        treeInstanced.setMatrixAt(validTreeIndex, dummy.matrix);
-        validTreeIndex++;
-      }
-    }
-    treeInstanced.count = validTreeIndex;
-    treeInstanced.instanceMatrix.needsUpdate = true;
-    scene.add(treeInstanced);
-
-    // 8. Winding 3D Mountain Trail Routed along Right Gutter (Never overlaps center content)
-    const trailPoints = [
-      new THREE.Vector3(12.0, calculateHeight(12.0, 30) + 0.3, 30.0),
-      new THREE.Vector3(13.5, calculateHeight(13.5, 18) + 0.3, 18.0),
-      new THREE.Vector3(14.2, calculateHeight(14.2, 6) + 0.3, 6.0),
-      new THREE.Vector3(12.8, calculateHeight(12.8, -8) + 0.3, -8.0),
-      new THREE.Vector3(10.5, calculateHeight(10.5, -20) + 0.3, -20.0),
-      new THREE.Vector3(6.5, calculateHeight(6.5, -30) + 0.3, -30.0),
-      new THREE.Vector3(0.0, calculateHeight(0.0, -38) + 0.3, -38.0), // Summit Pinnacle
-    ];
-
-    const trailCurve = new THREE.CatmullRomCurve3(trailPoints);
-    const trailGeom = new THREE.TubeGeometry(trailCurve, 120, 0.22, 6, false);
-    const trailMat = new THREE.MeshStandardMaterial({
-      color: BRAND_GREEN,
-      emissive: new THREE.Color(BRAND_GREEN),
-      emissiveIntensity: 0.75,
-      roughness: 0.3,
-    });
-    const trailMesh = new THREE.Mesh(trailGeom, trailMat);
-    scene.add(trailMesh);
-
-    // 9. Checkpoint Flagposts along the Trail (Animated Alpine Flutter & Checkpoint Flares)
-    const flagGroup = new THREE.Group();
-    const flagCloths: THREE.Mesh[] = [];
-    trailPoints.forEach((pt, idx) => {
-      const flagPole = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.05, 0.05, 2.0, 6),
-        new THREE.MeshStandardMaterial({ color: '#94a3b8', metalness: 0.8 })
-      );
-      flagPole.position.set(pt.x + 0.6, pt.y + 1.0, pt.z);
-
-      const flagCloth = new THREE.Mesh(
-        new THREE.PlaneGeometry(0.8, 0.5),
-        new THREE.MeshStandardMaterial({
-          color: idx === trailPoints.length - 1 ? '#f59e0b' : BRAND_GREEN,
-          side: THREE.DoubleSide,
-          emissive: idx === trailPoints.length - 1 ? new THREE.Color('#d97706') : new THREE.Color(BRAND_GREEN),
-          emissiveIntensity: 0.45,
-          roughness: 0.35,
-        })
-      );
-      flagCloth.position.set(pt.x + 1.0, pt.y + 1.7, pt.z);
-      flagGroup.add(flagPole);
-      flagGroup.add(flagCloth);
-      flagCloths.push(flagCloth);
-    });
-    scene.add(flagGroup);
-
-    // 10. Stylized 3D Climber Character
-    const climberGroup = new THREE.Group();
-
-    // Torso: Brand-Green Jacket
-    const torsoMat = new THREE.MeshStandardMaterial({
-      color: BRAND_GREEN,
-      roughness: 0.4,
-      metalness: 0.1,
-    });
-    const torso = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.9, 0.45), torsoMat);
-    torso.position.y = 1.1;
-    climberGroup.add(torso);
-
-    // Head with Mountaineering Cap
-    const head = new THREE.Mesh(
-      new THREE.SphereGeometry(0.3, 12, 12),
-      new THREE.MeshStandardMaterial({ color: '#fbcfe8', roughness: 0.6 })
-    );
-    head.position.y = 1.8;
-    climberGroup.add(head);
-
-    const cap = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.34, 0.34, 0.16, 12),
-      new THREE.MeshStandardMaterial({ color: '#0f172a', roughness: 0.7 })
-    );
-    cap.position.y = 2.0;
-    climberGroup.add(cap);
-
-    // Backpack
-    const backpack = new THREE.Mesh(
-      new THREE.BoxGeometry(0.55, 0.75, 0.35),
-      new THREE.MeshStandardMaterial({ color: '#334155', roughness: 0.8 })
-    );
-    backpack.position.set(0, 1.15, -0.35);
-    climberGroup.add(backpack);
-
-    const sleepingRoll = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.12, 0.12, 0.6, 8),
-      new THREE.MeshStandardMaterial({ color: '#0284c7' })
-    );
-    sleepingRoll.rotation.z = Math.PI / 2;
-    sleepingRoll.position.set(0, 1.6, -0.35);
-    climberGroup.add(sleepingRoll);
-
-    // Articulated Arms for Walk Cycle & Pole Handling
-    const armGeom = new THREE.BoxGeometry(0.18, 0.65, 0.18);
-    const armMat = new THREE.MeshStandardMaterial({ color: BRAND_GREEN, roughness: 0.5 });
-
-    const leftArm = new THREE.Mesh(armGeom, armMat);
-    leftArm.position.set(-0.48, 1.1, 0);
-    climberGroup.add(leftArm);
-
-    const rightArm = new THREE.Mesh(armGeom, armMat);
-    rightArm.position.set(0.48, 1.1, 0);
-    climberGroup.add(rightArm);
-
-    // Articulated Legs for Walk Cycle
-    const legGeom = new THREE.BoxGeometry(0.24, 0.7, 0.24);
-    const legMat = new THREE.MeshStandardMaterial({ color: '#1e293b', roughness: 0.8 });
-
-    const leftLeg = new THREE.Mesh(legGeom, legMat);
-    leftLeg.position.set(-0.2, 0.4, 0);
-    climberGroup.add(leftLeg);
-
-    const rightLeg = new THREE.Mesh(legGeom, legMat);
-    rightLeg.position.set(0.2, 0.4, 0);
-    climberGroup.add(rightLeg);
-
-    // Trekking Pole
-    const poleGeom = new THREE.CylinderGeometry(0.03, 0.03, 1.5, 6);
-    const poleMat = new THREE.MeshStandardMaterial({ color: '#e2e8f0', metalness: 0.7 });
-    const trekkingPole = new THREE.Mesh(poleGeom, poleMat);
-    trekkingPole.position.set(0.55, 0.75, 0.2);
-    trekkingPole.rotation.x = 0.2;
-    climberGroup.add(trekkingPole);
-
-    climberGroup.scale.set(0.9, 0.9, 0.9);
-    scene.add(climberGroup);
-
-    // 11. Soft Circular Star Texture (Round, perfectly smooth stars for Night Theme with ZERO square cuts)
-    const starCanvas = document.createElement('canvas');
-    starCanvas.width = 32;
-    starCanvas.height = 32;
-    const starCtx = starCanvas.getContext('2d');
-    if (starCtx) {
-      const grad = starCtx.createRadialGradient(16, 16, 0, 16, 16, 16);
-      grad.addColorStop(0, 'rgba(255,255,255,1)');
-      grad.addColorStop(0.3, 'rgba(255,255,255,0.85)');
-      grad.addColorStop(0.8, 'rgba(255,255,255,0.15)');
-      grad.addColorStop(1, 'rgba(255,255,255,0)');
-      starCtx.fillStyle = grad;
-      starCtx.beginPath();
-      starCtx.arc(16, 16, 16, 0, Math.PI * 2);
-      starCtx.fill();
-    }
-    const starTexture = new THREE.CanvasTexture(starCanvas);
-
-    // 12. Star Particles for Night Theme (Only high altitude in night sky)
-    const starCount = isMobile ? STAR_COUNT_MOBILE : STAR_COUNT_DESKTOP;
-    const starGeom = new THREE.BufferGeometry();
-    const starCoords: number[] = [];
-    for (let i = 0; i < starCount; i++) {
-      starCoords.push(
-        (Math.random() - 0.5) * 220,
-        Math.random() * 85 + 28,
-        (Math.random() - 0.5) * 220
-      );
-    }
-    starGeom.setAttribute('position', new THREE.Float32BufferAttribute(starCoords, 3));
-    const starMat = new THREE.PointsMaterial({
-      color: '#ffffff',
-      size: 1.4,
-      map: starTexture,
-      transparent: true,
-      opacity: isDark ? THEME_PALETTES.dark.starOpacity : THEME_PALETTES.light.starOpacity,
-      blending: THREE.AdditiveBlending,
-      depthWrite: false,
-    });
-    const starParticles = new THREE.Points(starGeom, starMat);
-    scene.add(starParticles);
-
-    // 14. Passive Scroll & Mouse / Gyroscope Listeners
-    const onScroll = () => {
-      const scrollTop = window.scrollY || document.documentElement.scrollTop;
-      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-      targetProgressRef.current = docHeight > 0 ? Math.min(1, Math.max(0, scrollTop / docHeight)) : 0;
-    };
-    window.addEventListener('scroll', onScroll, { passive: true });
-    onScroll();
-
-    // Mouse pointer tilt (Desktop)
-    const onPointerMove = (e: MouseEvent | PointerEvent) => {
-      const nx = (e.clientX / window.innerWidth - 0.5) * 2;
-      const ny = (e.clientY / window.innerHeight - 0.5) * 2;
-      tiltRef.current.targetX = nx * MOUSE_TILT_MAX_PX;
-      tiltRef.current.targetY = ny * MOUSE_TILT_MAX_PX;
-    };
-    window.addEventListener('pointermove', onPointerMove, { passive: true });
-
-    // Gyroscope tilt (Mobile)
-    const onDeviceOrientation = (e: DeviceOrientationEvent) => {
-      if (e.gamma !== null && e.beta !== null) {
-        const nx = Math.max(-1, Math.min(1, e.gamma / 28));
-        const ny = Math.max(-1, Math.min(1, (e.beta - 45) / 28));
-        tiltRef.current.targetX = nx * MOUSE_TILT_MAX_PX;
-        tiltRef.current.targetY = ny * MOUSE_TILT_MAX_PX;
-      }
-    };
-    if (typeof window !== 'undefined' && 'DeviceOrientationEvent' in window) {
-      window.addEventListener('deviceorientation', onDeviceOrientation, { passive: true });
-    }
-
-    // Resize handler
+    let lastW = window.innerWidth;
+    let lastH = window.innerHeight;
+    const coarse = window.matchMedia('(pointer: coarse)').matches;
+    let t = 0;
     const onResize = () => {
-      if (!container) return;
-      const w = container.clientWidth || window.innerWidth;
-      const h = container.clientHeight || window.innerHeight;
-      camera.aspect = w / h;
-      camera.updateProjectionMatrix();
-      renderer.setSize(w, h);
+      window.clearTimeout(t);
+      t = window.setTimeout(() => {
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        // Touch devices: ignore URL-bar height changes; rebuild on width/orientation only
+        if (w !== lastW || (!coarse && Math.abs(h - lastH) > 80)) {
+          lastW = w;
+          lastH = h;
+          setBuildKey((k) => k + 1);
+        }
+      }, 200);
     };
     window.addEventListener('resize', onResize);
-
-    // 15. Animation Loop with Live Theme-Aware Palette Interpolation
-    let frameId = 0;
-    let isTabVisible = true;
-    const onVisibilityChange = () => {
-      isTabVisible = document.visibilityState === 'visible';
+    return () => {
+      window.clearTimeout(t);
+      window.removeEventListener('resize', onResize);
     };
-    document.addEventListener('visibilitychange', onVisibilityChange);
+  }, []);
 
-    // Working color & vector objects for zero-allocation rAF lerping (smooth 60fps)
-    const targetFogColor = new THREE.Color();
-    const targetSunColor = new THREE.Color();
-    const targetHemiSky = new THREE.Color();
-    const targetHemiGround = new THREE.Color();
-    const targetRimColor = new THREE.Color();
-    const targetBgColor = new THREE.Color();
-
-    const camStart = new THREE.Vector3(0, 4.8, 28);
-    const camMid = new THREE.Vector3(2.5, 20.0, 10);
-    const camSummit = new THREE.Vector3(-1.5, 58.0, -26);
-    const targetLookStart = new THREE.Vector3(0, 6.5, 4);
-    const targetLookSummit = new THREE.Vector3(0, 54, -40);
-    const currentCamPos = new THREE.Vector3();
-    const currentLook = new THREE.Vector3();
-    const unitZ = new THREE.Vector3(0, 0, 1);
-
-    let walkCyclePhase = 0;
-    let lastRenderTime = 0;
-
-    const tick = (time: number) => {
-      frameId = requestAnimationFrame(tick);
-      if (!isTabVisible) return;
-
-      // Dynamic frame pacing: 60fps while moving, 30fps when idle to keep main thread free for <50ms INP
-      const dp = targetProgressRef.current - currentProgressRef.current;
-      const isMotionActive = Math.abs(dp) > 0.0004 || Math.abs(tiltRef.current.targetX - tiltRef.current.x) > 0.04;
-      const targetInterval = isMotionActive ? (1000 / 60) : (1000 / 30);
-      const elapsed = time - lastRenderTime;
-
-      if (elapsed < targetInterval) return;
-      lastRenderTime = time - (elapsed % targetInterval);
-
-      // 1. Smooth progress lerp
-      currentProgressRef.current += dp * SCROLL_LERP_FACTOR;
-      const p = currentProgressRef.current;
-
-      // 2. Active Zone Calculation
-      let activeZoneIdx = 0;
-      for (let i = 0; i < MOUNTAIN_ZONES.length; i++) {
-        if (p >= MOUNTAIN_ZONES[i].progressStart) {
-          activeZoneIdx = i;
+  /* Keep the document-level trigger's 'max' end in sync with content height
+     (accordions, async data, route changes) */
+  useEffect(() => {
+    let lastHeight = document.documentElement.scrollHeight;
+    let t = 0;
+    const ro = new ResizeObserver(() => {
+      window.clearTimeout(t);
+      t = window.setTimeout(() => {
+        const hgt = document.documentElement.scrollHeight;
+        if (Math.abs(hgt - lastHeight) > 2) {
+          lastHeight = hgt;
+          ScrollTrigger.refresh();
         }
+      }, 250);
+    });
+    ro.observe(document.body);
+    return () => {
+      window.clearTimeout(t);
+      ro.disconnect();
+    };
+  }, []);
+
+  /* Build the master timeline ---------------------------------------- */
+  useLayoutEffect(() => {
+    const root = rootRef.current;
+    const world = worldRef.current;
+    const trail = trailRef.current;
+    if (!root || !world || !trail) return;
+
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    const aspect = w / h;
+    const portrait = h > w;
+    const isMobile = w < 640;
+    const isTablet = w < 1024;
+
+    // Composition: on landscape screens the mountain sits right of the content's
+    // reading line; on portrait it is centred.
+    const anchorX = portrait ? 0.5 : isTablet ? 0.62 : 0.7;
+    const followK = isMobile ? 0.6 : 0.35;
+    const followAnchorY = portrait ? 0.42 : 0.55;
+    const spanWide = portrait ? 2450 : 2350; // establishing shot: whole massif
+    const spanFollow = isMobile ? 1600 : isTablet ? 1500 : 1350;
+    const spanSummit = portrait ? 2150 : 2000;
+    const climberScale = isMobile ? 1.9 : isTablet ? 1.6 : 1.35;
+    const labelsVisible = !isMobile;
+
+    const L = trail.getTotalLength();
+
+    /** Camera rectangle for a climb progress p, derived from the trail point at p. */
+    const cameraAt = (p: number) => {
+      const pt = trail.getPointAtLength(L * p);
+      const follow = smoothstep(0, 0.16, p) * (1 - smoothstep(0.84, 1, p));
+      const span = lerp(p < 0.5 ? spanWide : spanSummit, spanFollow, follow);
+      // Wide framing centres the massif; summit framing keeps the peak high on screen
+      const wideCx = WORLD_W / 2;
+      // Summit panorama: peak sits about a third down the screen, in the open window above the footer
+      const wideCy = p < 0.5 ? 1060 : 520;
+      const wideAy = 0.5;
+      const cx = lerp(wideCx, WORLD_W / 2 + (pt.x - WORLD_W / 2) * followK, follow);
+      const cy = lerp(wideCy, pt.y, follow);
+      const ay = lerp(wideAy, followAnchorY, follow);
+      const vw = span * aspect;
+      const x = cx - vw * anchorX;
+      const y = clamp(cy - span * ay, -400, GROUND_BOTTOM - span);
+      return { x, y, w: vw, h: span };
+    };
+
+    const cam = { ...cameraAt(0) };
+    let lastPub = -1;
+
+    const publish = (p: number) => {
+      const r = Math.round(p * 1000) / 1000;
+      if (r === lastPub) return;
+      lastPub = r;
+      const { altitude, zone } = altitudeAt(p);
+      setJourneyState({ progress: r, altitude, zone });
+    };
+
+    const ctx = gsap.context(() => {
+      /* Static per-layout setup */
+      const pxPerUnitMid = h / spanFollow;
+      const px = (v: number) => v / pxPerUnitMid;
+      gsap.set(trailRef.current, { attr: { 'stroke-width': px(1.8) } });
+      gsap.set(trailShadowRef.current, { attr: { 'stroke-width': px(6) } });
+      gsap.set(trailWalkRef.current, {
+        attr: { 'stroke-width': px(3.4), 'stroke-dasharray': L, 'stroke-dashoffset': L },
+      });
+      if (labelsRef.current) labelsRef.current.style.display = labelsVisible ? '' : 'none';
+      gsap.set(climberScaleRef.current, { scale: climberScale, svgOrigin: '0 0' });
+      gsap.set(flagSwingRef.current, { svgOrigin: '5 -92' });
+      gsap.set(raiseArmRef.current, { svgOrigin: '1 -31' });
+      gsap.set(legFrontRef.current, { svgOrigin: '0 -17' });
+      gsap.set(legBackRef.current, { svgOrigin: '0 -17' });
+      gsap.set(armRef.current, { svgOrigin: '1 -31' });
+      markerDotRefs.current.forEach((el, i) =>
+        gsap.set(el, { attr: { r: i === 0 ? 7 : 5, fill: i === 0 ? '#FF6A13' : '#e8ecf3' } })
+      );
+      markerFlagRefs.current.forEach((el, i) => gsap.set(el, { attr: { fill: i === 0 ? '#FF6A13' : '#9aa6bb' } }));
+
+      const p0 = trail.getPointAtLength(0);
+      const pA = trail.getPointAtLength(L * 0.01);
+      let facing = pA.x >= p0.x ? 1 : -1;
+      gsap.set(climberFlipRef.current, { scaleX: facing, svgOrigin: '0 0' });
+      // A scrubbed timeline doesn't render until the first scroll: place the climber
+      // at base camp explicitly so the first frame is already correct.
+      gsap.set(climberRef.current, { x: p0.x, y: p0.y });
+      // Zone labels are only legible once the camera moves in on the climber
+      gsap.set(labelsRef.current, { opacity: 0 });
+
+      if (reduced) {
+        // Static establishing shot; the climber waits at base camp. Progress is
+        // still published (instantly, no scrub) for the top progress bar.
+        gsap.set([skyDayRef.current, skyGoldRef.current, sunRef.current, flagRef.current], { opacity: 0 });
+        world.setAttribute('viewBox', `${cam.x} ${cam.y} ${cam.w} ${cam.h}`);
+        ScrollTrigger.create({ start: 0, end: 'max', onUpdate: (self) => publish(self.progress), onRefresh: (self) => publish(self.progress) });
+        return;
       }
-      const activeZone = MOUNTAIN_ZONES[activeZoneIdx];
 
-      // 3. Live Theme-Aware Palette Interpolation (WITHOUT RELOADING SCENE)
-      const isNight = isDarkRef.current;
-      const currentPalette = isNight ? THEME_PALETTES.dark : THEME_PALETTES.light;
+      gsap.set(sunRef.current, { yPercent: 170, opacity: 0 });
+      gsap.set([skyDayRef.current, skyGoldRef.current], { opacity: 0 });
+      gsap.set(warmRef.current, { opacity: 0 });
+      gsap.set(veilRef.current, { opacity: 1 });
 
-      // Zone-blended lighting & fog targets
-      targetFogColor.set(isNight ? activeZone.darkFog : activeZone.lightFog);
-      targetSunColor.set(isNight ? activeZone.darkSun : activeZone.lightSun);
-      targetHemiSky.set(currentPalette.hemiSky);
-      targetHemiGround.set(currentPalette.hemiGround);
-      targetRimColor.set(currentPalette.rimColor);
-      targetBgColor.set(isNight ? activeZone.darkSky : activeZone.lightSky);
-
-      // Smoothly lerp lights, fog and background color
-      activeFog.color.lerp(targetFogColor, 0.05);
-      activeFog.density += (currentPalette.fogDensity - activeFog.density) * 0.05;
-
-      sunLight.color.lerp(targetSunColor, 0.05);
-      sunLight.intensity += (currentPalette.sunIntensity - sunLight.intensity) * 0.05;
-
-      hemiLight.color.lerp(targetHemiSky, 0.05);
-      hemiLight.groundColor.lerp(targetHemiGround, 0.05);
-      hemiLight.intensity += (currentPalette.hemiIntensity - hemiLight.intensity) * 0.05;
-
-      rimLight.color.lerp(targetRimColor, 0.05);
-      rimLight.intensity += (currentPalette.rimIntensity - rimLight.intensity) * 0.05;
-
-      starMat.opacity += (currentPalette.starOpacity - starMat.opacity) * 0.06;
-
-      // Synchronize container background smoothly
-      if (mountRef.current) {
-        mountRef.current.style.backgroundColor = isNight ? activeZone.darkSky : activeZone.lightSky;
-      }
-
-      // 4. Smooth ±8px mouse/gyro parallax tilt
-      tiltRef.current.x += (tiltRef.current.targetX - tiltRef.current.x) * 0.08;
-      tiltRef.current.y += (tiltRef.current.targetY - tiltRef.current.y) * 0.08;
-
-      const idleTime = time * 0.0012;
-      const idleSwayX = Math.sin(idleTime * 0.8) * 1.4;
-      const idleSwayY = Math.cos(idleTime * 0.6) * 1.0;
-
-      const totalTiltX = tiltRef.current.x + idleSwayX;
-      const totalTiltY = tiltRef.current.y + idleSwayY;
-
-      // 5. Camera ascent coordinates (Perched above valley floor with unobstructed mountain view)
-      if (p < 0.5) {
-        const t = p * 2;
-        currentCamPos.lerpVectors(camStart, camMid, t);
-      } else {
-        const t = (p - 0.5) * 2;
-        currentCamPos.lerpVectors(camMid, camSummit, t);
-      }
-      currentLook.lerpVectors(targetLookStart, targetLookSummit, p);
-
-      camera.position.x = currentCamPos.x + totalTiltX * 0.35;
-      camera.position.y = currentCamPos.y - totalTiltY * 0.25;
-      camera.position.z = currentCamPos.z;
-      camera.lookAt(currentLook);
-      camera.rotation.z = -totalTiltX * 0.0035;
-
-      // 6. Climber Animation along 3D Trail
-      const climberDist = Math.min(0.999, Math.max(0.001, p));
-      const climberPoint = trailCurve.getPointAt(climberDist);
-      const climberTangent = trailCurve.getTangentAt(climberDist);
-
-      climberGroup.position.copy(climberPoint);
-      climberGroup.quaternion.setFromUnitVectors(unitZ, climberTangent);
-
-      // Leaning to match path slope
-      const slopeAngle = Math.atan2(climberTangent.y, Math.sqrt(climberTangent.x * climberTangent.x + climberTangent.z * climberTangent.z));
-      climberGroup.rotateX(slopeAngle * 0.6);
-
-      // Walk cycle when scrolling vs natural idle breathing stance when stationary
-      const isMoving = Math.abs(dp) > 0.0004;
-      if (isMoving) {
-        walkCyclePhase += Math.abs(dp) * 45 * CLIMBER_WALK_SPEED;
-        const swing = Math.sin(walkCyclePhase);
-        leftLeg.rotation.x = swing * 0.55;
-        rightLeg.rotation.x = -swing * 0.55;
-        leftArm.rotation.x = -swing * 0.45;
-        rightArm.rotation.x = swing * 0.45;
-        trekkingPole.rotation.x = 0.2 + swing * 0.25;
-        torso.position.y = 1.1 + Math.abs(Math.sin(walkCyclePhase * 2)) * 0.08;
-      } else {
-        // Smoothly settle into idle stance with gentle breathing
-        leftLeg.rotation.x *= 0.85;
-        rightLeg.rotation.x *= 0.85;
-        leftArm.rotation.x *= 0.85;
-        rightArm.rotation.x *= 0.85;
-        const breath = Math.sin(time * 0.003) * 0.02;
-        torso.position.y = 1.1 + breath;
-        head.rotation.y = Math.sin(time * 0.001) * 0.12;
-      }
-
-      // 7. Fluttering Checkpoint Flags in Alpine Wind
-      flagCloths.forEach((cloth, idx) => {
-        cloth.rotation.y = Math.sin(time * 0.005 + idx * 1.3) * 0.35;
-        const isPassed = p >= idx / Math.max(1, flagCloths.length - 1);
-        const clothMat = cloth.material as THREE.MeshStandardMaterial;
-        if (isPassed) {
-          clothMat.emissiveIntensity = 0.85 + Math.sin(time * 0.005 + idx) * 0.25;
-        } else {
-          clothMat.emissiveIntensity = 0.35;
+      const render = () => {
+        const p = tl.progress();
+        world.setAttribute('viewBox', `${cam.x.toFixed(2)} ${cam.y.toFixed(2)} ${cam.w.toFixed(2)} ${cam.h.toFixed(2)}`);
+        // Parallax: distant layers sink slowly as we gain height
+        if (farARef.current) farARef.current.style.transform = `translate3d(0, ${(p * h * 0.1).toFixed(1)}px, 0)`;
+        if (farBRef.current) farBRef.current.style.transform = `translate3d(0, ${(p * h * 0.18).toFixed(1)}px, 0)`;
+        if (cloudSeaRef.current) {
+          cloudSeaRef.current.style.transform = `translate3d(${(-p * w * 0.06).toFixed(1)}px, ${(p * h * 0.04).toFixed(1)}px, 0)`;
         }
+        worldCloudsRef.current?.setAttribute('transform', `translate(${(p * 180).toFixed(1)} 0)`);
+        publish(p);
+      };
+
+      /* Master timeline: one document-level trigger. The climb completes as the
+         footer comes into view (so the summit arrival happens in the open window
+         above it) and then holds at the summit through the footer. Without a
+         footer (e.g. admin) it spans the full document. Re-evaluated on refresh. */
+      const climbEnd = () => {
+        const max = ScrollTrigger.maxScroll(window);
+        const footer = document.querySelector('footer');
+        if (!footer) return max;
+        const footerTop = footer.getBoundingClientRect().top + window.scrollY;
+        return clamp(footerTop - window.innerHeight * 0.6, window.innerHeight, max);
+      };
+
+      const tl = gsap.timeline({
+        defaults: { ease: 'none' },
+        onUpdate: render,
+        scrollTrigger: {
+          start: 0,
+          end: climbEnd,
+          scrub: 0.6,
+          // A refresh (route change, content resize) can interrupt the scrub's
+          // catch-up tween mid-way; snap straight to the true scroll progress.
+          onRefresh: (self) => {
+            self.animation?.progress(self.progress);
+          },
+        },
       });
 
-      // 8. Dynamic River Wave Ripples & Shimmer (optimized zero-allocation)
-      riverMesh.position.y = Math.sin(time * 0.002) * 0.05;
-      riverMaterial.opacity = 0.88 + Math.sin(time * 0.002) * 0.06;
+      /* 1. Climber follows the trail path */
+      tl.to(climberRef.current, { motionPath: { path: trail, autoRotate: false }, duration: 1 }, 0);
 
-      // 9. Soft Night Starlight Twinkle
-      if (isNight) {
-        starMat.size = 1.4 + Math.sin(time * 0.0025) * 0.25;
+      /* 2. Walked trail lights up behind the climber (same path, same progress) */
+      tl.to(trailWalkRef.current, { attr: { 'stroke-dashoffset': 0 }, duration: 1 }, 0);
+
+      /* 3. Camera keyframes sampled from the same path */
+      for (let i = 1; i <= CAM_SAMPLES; i++) {
+        const c = cameraAt(i / CAM_SAMPLES);
+        tl.to(cam, { x: c.x, y: c.y, w: c.w, h: c.h, duration: 1 / CAM_SAMPLES }, (i - 1) / CAM_SAMPLES);
       }
 
-      // 10. Inform parent HUD
-      const currentAlt = Math.round(ALTITUDE_BASE + p * (ALTITUDE_SUMMIT - ALTITUDE_BASE));
-      if (onProgressChange) {
-        onProgressChange(p, currentAlt, activeZoneIdx);
+      /* 4. Facing flips at each switchback (derived from the path) */
+      const FACE_SAMPLES = 240;
+      let prev = trail.getPointAtLength(0);
+      for (let i = 1; i <= FACE_SAMPLES; i++) {
+        const p = trail.getPointAtLength((L * i) / FACE_SAMPLES);
+        const dx = p.x - prev.x;
+        prev = p;
+        if (Math.abs(dx) < 1) continue;
+        const dir = dx > 0 ? 1 : -1;
+        if (dir !== facing) {
+          tl.set(climberFlipRef.current, { scaleX: dir }, (i - 1) / FACE_SAMPLES);
+          facing = dir;
+        }
       }
 
-      renderer.render(scene, camera);
-    };
+      /* 5. Walk cycle: repeats inside the timeline → scrubbed, never autoplayed */
+      // The walk stops at 0.95 so the climber stands still at the summit
+      const WALK_END = 0.95;
+      const step = WALK_END / WALK_STEPS;
+      tl.fromTo(legFrontRef.current, { rotation: -24 }, { rotation: 24, duration: step, repeat: WALK_STEPS - 1, yoyo: true, ease: 'sine.inOut', immediateRender: false }, 0);
+      tl.fromTo(legBackRef.current, { rotation: 24 }, { rotation: -24, duration: step, repeat: WALK_STEPS - 1, yoyo: true, ease: 'sine.inOut', immediateRender: false }, 0);
+      tl.fromTo(armRef.current, { rotation: 14 }, { rotation: -10, duration: step, repeat: WALK_STEPS - 1, yoyo: true, ease: 'sine.inOut', immediateRender: false }, 0);
+      tl.fromTo(bodyRef.current, { y: 0 }, { y: -1.4, duration: step / 2, repeat: WALK_STEPS * 2 - 1, yoyo: true, ease: 'sine.inOut', immediateRender: false }, 0);
 
-    frameId = requestAnimationFrame(tick);
+      /* 6. Zone cairns light up as the climber passes them */
+      ZONE_FRACTIONS.forEach((f, i) => {
+        if (i === 0) return;
+        tl.to(markerDotRefs.current[i], { attr: { r: 7, fill: '#FF6A13' }, duration: 0.008 }, f - 0.004);
+        tl.to(markerFlagRefs.current[i], { attr: { fill: '#FF6A13' }, duration: 0.008 }, f - 0.004);
+      });
 
-    // Cleanup on unmount
+      /* 7. On arrival the climber stops, raises an arm and the flag rises */
+      tl.to(legFrontRef.current, { rotation: 0, duration: 0.01 }, WALK_END);
+      tl.to(legBackRef.current, { rotation: 0, duration: 0.01 }, WALK_END);
+      tl.to(bodyRef.current, { y: 0, duration: 0.01 }, WALK_END);
+      tl.set(climberFlipRef.current, { scaleX: 1 }, WALK_END);
+      tl.to(armRef.current, { opacity: 0, duration: 0.01 }, WALK_END);
+      /* The arm appears holding the flag low, lifts it up, then swings it */
+      tl.to(raiseArmRef.current, { opacity: 1, duration: 0.005 }, WALK_END);
+      tl.fromTo(raiseArmRef.current, { rotation: 70 }, { rotation: -12, duration: 0.015, ease: 'power2.inOut', immediateRender: false }, WALK_END);
+      tl.fromTo(raiseArmRef.current, { rotation: -12 }, { rotation: 12, duration: 0.0035, repeat: 9, yoyo: true, ease: 'sine.inOut', immediateRender: false }, 0.965);
+      tl.fromTo(flagSwingRef.current, { skewY: -7 }, { skewY: 7, duration: 0.004, repeat: 9, yoyo: true, ease: 'sine.inOut', immediateRender: false }, 0.96);
+
+      /* 7b. Zone labels fade in once zoomed in on the climber, out for the panorama */
+      tl.to(labelsRef.current, { opacity: 1, duration: 0.08 }, 0.06);
+      tl.to(labelsRef.current, { opacity: 0, duration: 0.06 }, 0.9);
+
+      /* 8. Atmosphere: dawn → day → sunrise gold at the summit */
+      tl.to(veilRef.current, { opacity: 0, duration: 0.06 }, 0.01);
+      tl.to(starsRef.current, { opacity: 0, duration: 0.3 }, 0.05);
+      tl.to(nightTintRef.current, { opacity: 0, duration: 0.4 }, 0);
+      tl.to(nightRef.current, { opacity: 0, duration: 0.4 }, 0);
+      tl.to(skyDayRef.current, { opacity: 1, duration: 0.3 }, 0.12);
+      tl.to(skyGoldRef.current, { opacity: 1, duration: 0.35 }, 0.62);
+      tl.to(sunRef.current, { yPercent: -4, opacity: 1, duration: 0.45 }, 0.55);
+      tl.to(warmRef.current, { opacity: 0.5, duration: 0.45 }, 0.52);
+      tl.to(baseFogRef.current, { opacity: 0, duration: 0.14 }, 0.03);
+
+      render();
+    }, root);
+
+    ScrollTrigger.refresh();
+    // Re-measure once the route's enter transition has settled
+    const settle = window.setTimeout(() => ScrollTrigger.refresh(), 700);
+
     return () => {
-      window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('pointermove', onPointerMove);
-      if (typeof window !== 'undefined' && 'DeviceOrientationEvent' in window) {
-        window.removeEventListener('deviceorientation', onDeviceOrientation);
-      }
-      window.removeEventListener('resize', onResize);
-      document.removeEventListener('visibilitychange', onVisibilityChange);
-      cancelAnimationFrame(frameId);
-
-      // Dispose geometries and materials
-      terrainGeometry.dispose();
-      terrainMaterial.dispose();
-      riverGeometry.dispose();
-      riverMaterial.dispose();
-      treeGroupGeom.dispose();
-      treeMaterial.dispose();
-      trailGeom.dispose();
-      trailMat.dispose();
-      starTexture.dispose();
-      starGeom.dispose();
-      starMat.dispose();
-      renderer.dispose();
+      window.clearTimeout(settle);
+      ctx.revert();
     };
-  }, []); // Mounted once: live theme updates handled via rAF loop!
+  }, [reduced, buildKey]);
+
+  /* ------------------------------------------------------------------ */
+  /* Scene                                                               */
+  /* ------------------------------------------------------------------ */
+
+  const summit = TRAIL_POINTS[TRAIL_POINTS.length - 1];
+  const cairns = ZONE_POINT_INDEX.map((i) => TRAIL_POINTS[i]);
 
   return (
     <div
-      ref={mountRef}
-      className="fixed inset-0 w-full h-full pointer-events-none select-none overflow-hidden z-[-1] transition-colors duration-700"
-      style={{
-        backgroundColor: isDark ? THEME_PALETTES.dark.skyColor : THEME_PALETTES.light.skyColor,
-      }}
+      ref={rootRef}
       aria-hidden="true"
-    />
+      className="fixed inset-x-0 top-0 h-[100lvh] z-0 pointer-events-none overflow-hidden select-none"
+    >
+      {/* Sky (cross-faded by the timeline; colours follow the site theme) */}
+      <div className="absolute inset-0 transition-[background] duration-500" style={{ background: pal.skyBase }} />
+      <div ref={skyDayRef} className="absolute inset-0" style={{ background: pal.skyDay }} />
+      <div ref={skyGoldRef} className="absolute inset-0" style={{ background: pal.skyGold }} />
+
+      {/* Stars (night theme only) */}
+      <div ref={starsRef} className="absolute inset-0" style={{ display: isDark ? undefined : 'none' }}>
+        <svg className="w-full h-full">
+          {stars.map((s, i) => (
+            <circle key={i} cx={`${s.x}%`} cy={`${s.y}%`} r={s.r} fill="#fff" opacity={s.o} />
+          ))}
+        </svg>
+      </div>
+
+      {/* Rising sun */}
+      <div
+        ref={sunRef}
+        className="absolute left-[62%] top-[6%] w-[36vmin] h-[36vmin] -translate-x-1/2 rounded-full"
+        style={{
+          background:
+            'radial-gradient(circle, rgba(255,244,214,1) 0%, rgba(255,196,110,0.95) 22%, rgba(255,140,60,0.45) 46%, rgba(255,120,40,0) 70%)',
+        }}
+      />
+
+      {/* Distant ranges */}
+      <div ref={farARef} className="absolute -left-[10%] w-[120%] bottom-[16%] h-[42%] will-change-transform">
+        <svg viewBox="0 0 1600 600" preserveAspectRatio="none" className="w-full h-full">
+          <defs>
+            <linearGradient id="mb-farA" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor={pal.farA[0]} />
+              <stop offset="100%" stopColor={pal.farA[1]} />
+            </linearGradient>
+          </defs>
+          <path d={FAR_RANGE_A} fill="url(#mb-farA)" opacity="0.85" />
+        </svg>
+      </div>
+      <div ref={farBRef} className="absolute -left-[10%] w-[120%] bottom-[6%] h-[40%] will-change-transform">
+        <svg viewBox="0 0 1600 600" preserveAspectRatio="none" className="w-full h-full">
+          <defs>
+            <linearGradient id="mb-farB" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor={pal.farB[0]} />
+              <stop offset="100%" stopColor={pal.farB[1]} />
+            </linearGradient>
+          </defs>
+          <path d={FAR_RANGE_B} fill="url(#mb-farB)" />
+        </svg>
+      </div>
+
+      {/* Sea of clouds (static raster, moved only by transform) */}
+      <div ref={cloudSeaRef} className="absolute -left-[20%] w-[140%] -bottom-[8%] h-[38%] will-change-transform">
+        <svg viewBox="0 0 1600 400" preserveAspectRatio="none" className="w-full h-full">
+          <defs>
+            <filter id="mb-soft" x="-20%" y="-50%" width="140%" height="200%">
+              <feGaussianBlur stdDeviation="14" />
+            </filter>
+          </defs>
+          <g filter="url(#mb-soft)" fill={pal.cloud} opacity="0.9">
+            <ellipse cx="160" cy="250" rx="260" ry="90" />
+            <ellipse cx="480" cy="270" rx="300" ry="100" />
+            <ellipse cx="820" cy="240" rx="320" ry="95" />
+            <ellipse cx="1160" cy="265" rx="300" ry="105" />
+            <ellipse cx="1470" cy="245" rx="260" ry="90" />
+            <rect x="0" y="280" width="1600" height="140" />
+          </g>
+        </svg>
+      </div>
+
+      {/* Night tint over the distant backdrop (dark theme only) */}
+      <div
+        ref={nightTintRef}
+        className="absolute inset-0 bg-[#0a1226]"
+        style={{ opacity: 0.45, display: isDark ? undefined : 'none' }}
+      />
+
+      {/* World: the climbable mountain (camera = viewBox) */}
+      <svg
+        ref={worldRef}
+        className="absolute inset-0 w-full h-full"
+        viewBox="-1300 -100 4100 2350"
+        preserveAspectRatio="xMidYMid slice"
+      >
+        <defs>
+          <linearGradient id="mb-rock" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor={pal.rock[0]} />
+            <stop offset="55%" stopColor={pal.rock[1]} />
+            <stop offset="100%" stopColor={pal.rock[2]} />
+          </linearGradient>
+          <linearGradient id="mb-lit" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="#c3cee2" stopOpacity="0.45" />
+            <stop offset="100%" stopColor="#5a6884" stopOpacity="0.15" />
+          </linearGradient>
+          <linearGradient id="mb-warm" x1="0" y1="0" x2="1" y2="0.4">
+            <stop offset="0%" stopColor="#ffb36b" stopOpacity="0" />
+            <stop offset="70%" stopColor="#ffa257" stopOpacity="0.55" />
+            <stop offset="100%" stopColor="#ffc98a" stopOpacity="0.85" />
+          </linearGradient>
+          <linearGradient id="mb-snow" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#ffffff" />
+            <stop offset="100%" stopColor="#d7e0ee" />
+          </linearGradient>
+          <linearGradient id="mb-ground" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor={pal.ground[0]} />
+            <stop offset="30%" stopColor={pal.ground[1]} />
+            <stop offset="100%" stopColor={pal.ground[2]} />
+          </linearGradient>
+          <linearGradient id="mb-walk" gradientUnits="userSpaceOnUse" x1="0" y1="2000" x2="0" y2="200">
+            <stop offset="0%" stopColor="#FF6A13" />
+            <stop offset="100%" stopColor="#FFC24B" />
+          </linearGradient>
+          {/* Soft-edged clouds without filters: cheap to redraw while the camera moves */}
+          <radialGradient id="mb-puff">
+            <stop offset="0%" stopColor={pal.cloud} stopOpacity="0.9" />
+            <stop offset="60%" stopColor={pal.cloud} stopOpacity="0.45" />
+            <stop offset="100%" stopColor={pal.cloud} stopOpacity="0" />
+          </radialGradient>
+        </defs>
+
+        {/* Flanking peaks */}
+        <path d={FLANK_PEAKS_D} fill={pal.flank} opacity="0.85" />
+
+        {/* Massif */}
+        <path d={MOUNTAIN_D} fill="url(#mb-rock)" />
+        <path d={LIT_FACE_D} fill="url(#mb-lit)" />
+        {SHADOW_FACETS.map((d, i) => (
+          <path key={i} d={d} fill="#161d2b" opacity="0.3" />
+        ))}
+        <path d="M 640 190 L 690 420 L 730 640 L 800 960 L 850 1330 L 940 1720" fill="none" stroke="rgba(255,255,255,0.12)" strokeWidth="2" />
+        <path d={SNOW_D} fill="url(#mb-snow)" />
+        <path d="M 640 190 L 668 615 L 700 330 Z" fill="#c4d0e2" opacity="0.6" />
+
+        {/* Sunrise light, and pre-dawn shade in the night theme */}
+        <path ref={warmRef} d={MOUNTAIN_D} fill="url(#mb-warm)" style={{ mixBlendMode: 'soft-light' }} />
+        <path ref={nightRef} d={MOUNTAIN_D} fill="#070c18" style={{ opacity: 0.4, display: isDark ? undefined : 'none' }} />
+
+        {/* Valley floor */}
+        <path d={`M -5000 ${GROUND_TOP} Q 600 1925 6200 ${GROUND_TOP} L 6200 ${GROUND_BOTTOM} L -5000 ${GROUND_BOTTOM} Z`} fill="url(#mb-ground)" />
+
+        {/* Rocks and forest */}
+        {rocks.map((r, i) => (
+          <path
+            key={`r${i}`}
+            d={`M ${r.x - r.s} ${r.y} L ${r.x - r.s * 0.6} ${r.y - r.s * 0.7} L ${r.x + r.s * 0.2} ${r.y - r.s * 0.9} L ${r.x + r.s} ${r.y - r.s * 0.2} L ${r.x + r.s * 0.8} ${r.y} Z`}
+            fill="#8592ab"
+            opacity="0.5"
+          />
+        ))}
+        {trees.map((t, i) => {
+          const { x, y, h: th } = t;
+          return (
+            <path
+              key={`t${i}`}
+              d={`M ${x} ${y - th} L ${x + th * 0.3} ${y - th * 0.42} L ${x + th * 0.17} ${y - th * 0.42} L ${x + th * 0.4} ${y} L ${x - th * 0.4} ${y} L ${x - th * 0.17} ${y - th * 0.42} L ${x - th * 0.3} ${y - th * 0.42} Z`}
+              fill={t.tone > 0.5 ? pal.trees[0] : pal.trees[1]}
+            />
+          );
+        })}
+
+        {/* Base camp */}
+        <g transform="translate(500 1968)">
+          <path d="M -34 0 L 0 -40 L 34 0 Z" fill="#c2410c" />
+          <path d="M -8 0 L 0 -14 L 8 0 Z" fill="#431407" />
+        </g>
+
+        {/* Trail */}
+        <path ref={trailShadowRef} d={TRAIL_D} fill="none" stroke="rgba(10,14,24,0.3)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="6" />
+        <path ref={trailRef} d={TRAIL_D} fill="none" stroke="rgba(255,255,255,0.6)" strokeDasharray="7 9" strokeLinecap="round" strokeWidth="2" />
+        <path ref={trailWalkRef} d={TRAIL_D} fill="none" stroke="url(#mb-walk)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="3.4" />
+
+        {/* Zone cairns */}
+        {cairns.map(([x, y], i) => (
+          <g key={`m${i}`}>
+            <line x1={x} y1={y} x2={x} y2={y - 34} stroke="#e8ecf3" strokeWidth="2" />
+            <path ref={(el) => { markerFlagRefs.current[i] = el; }} d={`M ${x} ${y - 34} L ${x + 20} ${y - 28} L ${x} ${y - 22} Z`} fill="#9aa6bb" />
+            <circle ref={(el) => { markerDotRefs.current[i] = el; }} cx={x} cy={y} r={5} fill="#e8ecf3" stroke="rgba(10,14,24,0.5)" strokeWidth="2" />
+          </g>
+        ))}
+        <g ref={labelsRef}>
+          {cairns.map(([x, y], i) => {
+            const left = x < WORLD_W / 2;
+            const zone = JOURNEY_ZONES[i];
+            return (
+              <g key={`l${i}`} transform={`translate(${left ? x - 18 : x + 26} ${y - 24})`} textAnchor={left ? 'end' : 'start'}>
+                <text fontSize="17" fontFamily="JetBrains Mono, monospace" letterSpacing="2.5" fill="rgba(255,255,255,0.9)" fontWeight="600" paintOrder="stroke" stroke="rgba(10,14,24,0.45)" strokeWidth="3">
+                  {zone.name.toUpperCase()}
+                </text>
+                <text y="21" fontSize="15" fontFamily="JetBrains Mono, monospace" fill="#FFB547" paintOrder="stroke" stroke="rgba(10,14,24,0.45)" strokeWidth="3">
+                  {zone.altitude.toLocaleString('en-IN')} M
+                </text>
+              </g>
+            );
+          })}
+        </g>
+
+        {/* Climber (feet at local 0,0; moved along the trail by MotionPath) */}
+        <g ref={climberRef}>
+          <g ref={climberScaleRef}>
+            <g ref={climberFlipRef}>
+              <ellipse cx="0" cy="0" rx="9" ry="2.2" fill="rgba(0,0,0,0.35)" />
+              <g ref={legBackRef}>
+                <line x1="0" y1="-17" x2="-1" y2="0" stroke="#272c38" strokeWidth="4.2" strokeLinecap="round" />
+              </g>
+              <g ref={bodyRef}>
+                <rect x="-11" y="-39" width="9" height="4" rx="2" fill="#8a6a4a" />
+                <rect x="-10.5" y="-36" width="8" height="15" rx="2.5" fill="#3b2a20" />
+                <rect x="-4.5" y="-35" width="10" height="19" rx="4" fill="#FF6A13" />
+                <circle cx="1.5" cy="-41" r="5.4" fill="#f1c7a3" />
+                <path d="M -4 -42 A 5.6 5.6 0 0 1 7 -42 Z" fill="#111" />
+                <g ref={armRef}>
+                  <line x1="1" y1="-31" x2="7" y2="-23" stroke="#d9530b" strokeWidth="3.4" strokeLinecap="round" />
+                  <line x1="7" y1="-25" x2="12" y2="0" stroke="#d6dbe4" strokeWidth="1.6" strokeLinecap="round" />
+                </g>
+                {/* Flag-holding arm: lifts the flag at the summit; the flag is held in the hand */}
+                <g ref={raiseArmRef} opacity="0">
+                  <line x1="1" y1="-31" x2="5" y2="-66" stroke="#d9530b" strokeWidth="3.4" strokeLinecap="round" />
+                  <circle cx="5" cy="-67.5" r="2" fill="#f1c7a3" />
+                  <g ref={flagRef}>
+                    <g ref={flagSwingRef}>
+                      <line x1="5" y1="-67" x2="5" y2="-112" stroke="#f1f3f7" strokeWidth="1.6" strokeLinecap="round" />
+                      <path d="M 5 -112 Q 50 -120 95 -108 L 95 -88 Q 50 -96 5 -92 Z" fill="#FF6A13" />
+                      <text x="10" y="-99" fontSize="11" fontWeight="800" fill="#111" fontFamily="Poppins, sans-serif">
+                        TopQ Academy
+                      </text>
+                    </g>
+                  </g>
+                </g>
+              </g>
+              <g ref={legFrontRef}>
+                <line x1="0" y1="-17" x2="1.5" y2="0" stroke="#3a4152" strokeWidth="4.4" strokeLinecap="round" />
+              </g>
+            </g>
+          </g>
+        </g>
+
+        {/* Cloud banks the climber passes (drawn in front, drift with scroll) */}
+        <g ref={worldCloudsRef}>
+          <g opacity="0.75">
+            <ellipse cx="180" cy="1150" rx="230" ry="48" fill="url(#mb-puff)" />
+            <ellipse cx="330" cy="1132" rx="150" ry="36" fill="url(#mb-puff)" />
+          </g>
+          <g opacity="0.65">
+            <ellipse cx="980" cy="760" rx="250" ry="50" fill="url(#mb-puff)" />
+            <ellipse cx="1100" cy="742" rx="150" ry="34" fill="url(#mb-puff)" />
+          </g>
+          <g opacity="0.55">
+            <ellipse cx="290" cy="470" rx="210" ry="42" fill="url(#mb-puff)" />
+            <ellipse cx="170" cy="484" rx="130" ry="30" fill="url(#mb-puff)" />
+          </g>
+        </g>
+
+        {/* Valley fog at the base */}
+        <g ref={baseFogRef} opacity="0.7">
+          <ellipse cx="200" cy="1965" rx="360" ry="56" fill="url(#mb-puff)" />
+          <ellipse cx="780" cy="1990" rx="420" ry="60" fill="url(#mb-puff)" />
+          <ellipse cx="1180" cy="1955" rx="300" ry="50" fill="url(#mb-puff)" />
+        </g>
+      </svg>
+
+      {/* Readability veil behind the hero text (fades once the climb begins).
+          Landscape: from the left where the hero copy sits; portrait: from the top. */}
+      <div
+        ref={veilRef}
+        className="absolute inset-0 landscape:bg-[linear-gradient(90deg,color-mix(in_srgb,var(--paper)_78%,transparent)_0%,color-mix(in_srgb,var(--paper)_55%,transparent)_38%,transparent_62%)] portrait:bg-[linear-gradient(180deg,color-mix(in_srgb,var(--paper)_80%,transparent)_0%,color-mix(in_srgb,var(--paper)_55%,transparent)_45%,transparent_70%)]"
+        style={{ opacity: reduced ? 1 : undefined }}
+      />
+    </div>
   );
 };
 

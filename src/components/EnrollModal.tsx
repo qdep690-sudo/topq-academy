@@ -1,13 +1,14 @@
 /**
  * @license
  * SPDX-License-Identifier: Apache-2.0
- * 
+ *
  * TopQ Academy - Course Enrollment Modal
  * Saves enrollments directly to Supabase course_enrollments table.
+ * Restyled to the Ascent design system; logic unchanged.
  */
 
 import React, { useState, useEffect } from 'react';
-import { X, CheckCircle2, ShieldCheck, Sparkles, Send, GraduationCap, MapPin, Laptop } from 'lucide-react';
+import { X, CheckCircle2, ShieldCheck, Sparkles, GraduationCap, MapPin, Laptop } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../context/AuthContext';
 
@@ -102,68 +103,65 @@ export const EnrollModal: React.FC<EnrollModalProps> = ({
     <div
       role="dialog"
       aria-modal="true"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-slate-950/75 backdrop-blur-md animate-fade-in"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/70 backdrop-blur-sm animate-fade-in"
     >
-      <div className="relative w-full max-w-lg glass-panel rounded-3xl p-6 sm:p-8 border shadow-2xl bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-left overflow-hidden">
+      <div className="relative w-full max-w-lg band rounded-[1.75rem] p-7 sm:p-9 text-left overflow-y-auto max-h-[92vh]">
         {/* Close Button */}
         <button
           onClick={onClose}
           aria-label="Close modal"
-          className="absolute top-5 right-5 p-2 rounded-full text-slate-400 hover:text-slate-800 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+          className="absolute top-5 right-5 p-2 rounded-full text-ink-faint hover:text-ink surface-tint transition-colors cursor-pointer"
         >
-          <X className="w-5 h-5" />
+          <X className="w-4.5 h-4.5" />
         </button>
 
         {isSubmitted ? (
           <div className="text-center py-8 space-y-5">
-            <div className="w-16 h-16 mx-auto rounded-2xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center border border-emerald-500/20 shadow-lg">
+            <div className="w-16 h-16 mx-auto rounded-2xl bg-[var(--accent-soft)] text-accent flex items-center justify-center border hairline shadow-lg">
               <CheckCircle2 className="w-8 h-8" />
             </div>
-            <h3 className="text-2xl font-extrabold text-slate-900 dark:text-white">
+            <h3 className="font-display text-2xl font-bold text-ink">
               Enrollment Confirmed!
             </h3>
-            <p className="text-sm text-slate-600 dark:text-slate-300 max-w-sm mx-auto">
-              Welcome to the <strong className="text-emerald-600 dark:text-emerald-400">{courseTrack}</strong> cohort! Our academic counselor will reach out on WhatsApp/Call with cohort schedule details.
+            <p className="text-sm text-ink-muted max-w-sm mx-auto leading-relaxed">
+              Welcome to the <strong className="text-accent">{courseTrack}</strong> cohort!
+              Our academic counselor will reach out on WhatsApp/Call with cohort
+              schedule details.
             </p>
             <div className="pt-4">
-              <button
-                onClick={onClose}
-                className="w-full py-3 px-6 rounded-xl font-bold bg-emerald-600 text-white hover:bg-emerald-500 transition-all shadow-md cursor-pointer"
-              >
+              <button onClick={onClose} className="btn btn-accent w-full">
                 Go to Dashboard
               </button>
             </div>
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="space-y-4">
-            <div className="space-y-1">
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+            <div className="space-y-1.5 pb-1">
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-mono font-bold uppercase tracking-wider bg-[var(--accent-soft)] text-accent">
                 <Sparkles className="w-3.5 h-3.5" />
                 <span>Cohort Admission</span>
               </div>
-              <h3 className="text-2xl font-black text-slate-900 dark:text-white">
+              <h3 className="font-display text-2xl font-bold text-ink">
                 Enroll in TopQ Academy
               </h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
+              <p className="text-xs text-ink-faint">
                 Secure your seat in our production-level engineering tracks.
               </p>
             </div>
 
             {errorMsg && (
-              <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-600 dark:text-rose-400 text-xs font-semibold">
+              <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/25 text-rose-500 text-xs font-semibold">
                 {errorMsg}
               </div>
             )}
 
             {/* Course Track Select */}
-            <div className="space-y-1.5">
-              <label className="text-xs font-bold text-slate-700 dark:text-slate-300">
-                Selected Course Pathway
-              </label>
+            <div>
+              <label className="field-label">Selected Course Pathway</label>
               <select
                 value={courseTrack}
                 onChange={(e) => setCourseTrack(e.target.value)}
-                className="w-full px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white text-xs font-medium focus:ring-2 focus:ring-emerald-500 outline-none"
+                className="field"
               >
                 <option value="Gen AI & Multi-Agent Engineering">Gen AI & Multi-Agent Engineering (16 Weeks)</option>
                 <option value="Full-Stack Gen AI & Production LLMOps">Full-Stack Gen AI & Production LLMOps (16 Weeks)</option>
@@ -173,18 +171,14 @@ export const EnrollModal: React.FC<EnrollModalProps> = ({
             </div>
 
             {/* Mode of Learning */}
-            <div className="space-y-1.5">
-              <label className="text-xs font-bold text-slate-700 dark:text-slate-300">
-                Learning Mode
-              </label>
+            <div>
+              <label className="field-label">Learning Mode</label>
               <div className="grid grid-cols-2 gap-3">
                 <button
                   type="button"
                   onClick={() => setLearningMode('online')}
-                  className={`flex items-center justify-center gap-2 py-2 px-3 rounded-xl border text-xs font-semibold transition-all cursor-pointer ${
-                    learningMode === 'online'
-                      ? 'border-emerald-500 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-bold'
-                      : 'border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
+                  className={`choice flex items-center justify-center gap-2 py-2.5 px-3 text-xs font-semibold ${
+                    learningMode === 'online' ? 'is-selected' : ''
                   }`}
                 >
                   <Laptop className="w-4 h-4" />
@@ -193,10 +187,8 @@ export const EnrollModal: React.FC<EnrollModalProps> = ({
                 <button
                   type="button"
                   onClick={() => setLearningMode('offline')}
-                  className={`flex items-center justify-center gap-2 py-2 px-3 rounded-xl border text-xs font-semibold transition-all cursor-pointer ${
-                    learningMode === 'offline'
-                      ? 'border-emerald-500 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-bold'
-                      : 'border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
+                  className={`choice flex items-center justify-center gap-2 py-2.5 px-3 text-xs font-semibold ${
+                    learningMode === 'offline' ? 'is-selected' : ''
                   }`}
                 >
                   <MapPin className="w-4 h-4" />
@@ -207,37 +199,37 @@ export const EnrollModal: React.FC<EnrollModalProps> = ({
 
             {/* Student Info */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div className="space-y-1">
-                <label className="text-xs font-bold text-slate-700 dark:text-slate-300">Full Name</label>
+              <div>
+                <label className="field-label">Full Name</label>
                 <input
                   type="text"
                   placeholder="e.g. Rahul Sharma"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white text-xs outline-none focus:ring-2 focus:ring-emerald-500"
+                  className="field"
                 />
               </div>
 
-              <div className="space-y-1">
-                <label className="text-xs font-bold text-slate-700 dark:text-slate-300">Mobile Number</label>
+              <div>
+                <label className="field-label">Mobile Number</label>
                 <input
                   type="tel"
                   placeholder="10-digit number"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white text-xs outline-none focus:ring-2 focus:ring-emerald-500"
+                  className="field font-mono"
                 />
               </div>
             </div>
 
-            <div className="space-y-1">
-              <label className="text-xs font-bold text-slate-700 dark:text-slate-300">Email Address</label>
+            <div>
+              <label className="field-label">Email Address</label>
               <input
                 type="email"
                 placeholder="name@company.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white text-xs outline-none focus:ring-2 focus:ring-emerald-500"
+                className="field"
               />
             </div>
 
@@ -245,7 +237,7 @@ export const EnrollModal: React.FC<EnrollModalProps> = ({
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="w-full py-3 px-6 rounded-xl font-bold bg-emerald-600 text-white hover:bg-emerald-500 active:scale-98 transition-all flex items-center justify-center gap-2 shadow-lg shadow-emerald-600/25 disabled:opacity-50 cursor-pointer text-sm"
+                className="btn btn-accent w-full !py-3.5 disabled:opacity-60"
               >
                 {isSubmitting ? (
                   <span>Processing Enrollment...</span>
@@ -258,8 +250,8 @@ export const EnrollModal: React.FC<EnrollModalProps> = ({
               </button>
             </div>
 
-            <div className="flex items-center justify-center gap-2 text-[11px] text-slate-500 dark:text-slate-400 pt-1">
-              <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" />
+            <div className="flex items-center justify-center gap-2 text-[11px] text-ink-faint pt-1">
+              <ShieldCheck className="w-3.5 h-3.5 text-accent" />
               <span>100% Placement Assistance &amp; 0% Interest EMI Available</span>
             </div>
           </form>
@@ -268,4 +260,3 @@ export const EnrollModal: React.FC<EnrollModalProps> = ({
     </div>
   );
 };
-

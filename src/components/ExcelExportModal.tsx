@@ -186,7 +186,7 @@ export const ExcelExportModal: React.FC<ExcelExportModalProps> = ({
 
         <div className="space-y-5">
           <div className="space-y-1">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-orange-500/10 text-orange-600 dark:text-orange-400 border border-orange-500/20">
               <FileSpreadsheet className="w-3.5 h-3.5" />
               <span>Export to Excel (.xlsx)</span>
             </div>
@@ -211,11 +211,11 @@ export const ExcelExportModal: React.FC<ExcelExportModalProps> = ({
                 onClick={() => setFilterType('past_24h')}
                 className={`flex items-center gap-2.5 p-3 rounded-xl border text-left text-xs transition-all cursor-pointer ${
                   filterType === 'past_24h'
-                    ? 'border-emerald-500 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-bold shadow-sm'
+                    ? 'border-orange-500 bg-orange-500/10 text-orange-600 dark:text-orange-400 font-bold shadow-sm'
                     : 'border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300'
                 }`}
               >
-                <Clock className="w-4 h-4 text-emerald-500 shrink-0" />
+                <Clock className="w-4 h-4 text-orange-500 shrink-0" />
                 <div>
                   <div className="font-bold">Past 24 Hours</div>
                   <div className="text-[10px] text-slate-500">Last 24h submissions</div>
@@ -228,11 +228,11 @@ export const ExcelExportModal: React.FC<ExcelExportModalProps> = ({
                 onClick={() => setFilterType('1_day_ago')}
                 className={`flex items-center gap-2.5 p-3 rounded-xl border text-left text-xs transition-all cursor-pointer ${
                   filterType === '1_day_ago'
-                    ? 'border-emerald-500 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-bold shadow-sm'
+                    ? 'border-orange-500 bg-orange-500/10 text-orange-600 dark:text-orange-400 font-bold shadow-sm'
                     : 'border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300'
                 }`}
               >
-                <Calendar className="w-4 h-4 text-emerald-500 shrink-0" />
+                <Calendar className="w-4 h-4 text-orange-500 shrink-0" />
                 <div>
                   <div className="font-bold">1 Day Ago</div>
                   <div className="text-[10px] text-slate-500">Yesterday only</div>
@@ -245,11 +245,11 @@ export const ExcelExportModal: React.FC<ExcelExportModalProps> = ({
                 onClick={() => setFilterType('past_1w')}
                 className={`flex items-center gap-2.5 p-3 rounded-xl border text-left text-xs transition-all cursor-pointer ${
                   filterType === 'past_1w'
-                    ? 'border-emerald-500 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-bold shadow-sm'
+                    ? 'border-orange-500 bg-orange-500/10 text-orange-600 dark:text-orange-400 font-bold shadow-sm'
                     : 'border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300'
                 }`}
               >
-                <Calendar className="w-4 h-4 text-emerald-500 shrink-0" />
+                <Calendar className="w-4 h-4 text-orange-500 shrink-0" />
                 <div>
                   <div className="font-bold">Past 1 Week</div>
                   <div className="text-[10px] text-slate-500">Last 7 days</div>
@@ -262,11 +262,11 @@ export const ExcelExportModal: React.FC<ExcelExportModalProps> = ({
                 onClick={() => setFilterType('custom')}
                 className={`flex items-center gap-2.5 p-3 rounded-xl border text-left text-xs transition-all cursor-pointer ${
                   filterType === 'custom'
-                    ? 'border-emerald-500 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-bold shadow-sm'
+                    ? 'border-orange-500 bg-orange-500/10 text-orange-600 dark:text-orange-400 font-bold shadow-sm'
                     : 'border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300'
                 }`}
               >
-                <Filter className="w-4 h-4 text-emerald-500 shrink-0" />
+                <Filter className="w-4 h-4 text-orange-500 shrink-0" />
                 <div>
                   <div className="font-bold">Custom Date</div>
                   <div className="text-[10px] text-slate-500">Pick date range</div>
@@ -302,9 +302,9 @@ export const ExcelExportModal: React.FC<ExcelExportModalProps> = ({
           )}
 
           {/* Records summary preview */}
-          <div className="p-3 rounded-xl bg-emerald-500/5 border border-emerald-500/15 flex items-center justify-between text-xs">
+          <div className="p-3 rounded-xl bg-orange-500/5 border border-orange-500/15 flex items-center justify-between text-xs">
             <span className="text-slate-600 dark:text-slate-300">Matching Records:</span>
-            <span className="font-mono font-bold text-emerald-600 dark:text-emerald-400">
+            <span className="font-mono font-bold text-orange-600 dark:text-orange-400">
               {previewEnrollmentCount} Enrollments · {previewLeadsCount} Leads
             </span>
           </div>
@@ -322,7 +322,7 @@ export const ExcelExportModal: React.FC<ExcelExportModalProps> = ({
               type="button"
               onClick={handleExport}
               disabled={isExporting}
-              className="flex-1 py-2.5 px-4 rounded-xl font-bold bg-emerald-600 text-white hover:bg-emerald-500 active:scale-98 transition-all flex items-center justify-center gap-2 shadow-lg shadow-emerald-600/25 text-xs cursor-pointer"
+              className="flex-1 py-2.5 px-4 rounded-xl font-bold bg-[#FF6A13] text-[#111111] hover:bg-[#FF8A3D] active:scale-98 transition-all flex items-center justify-center gap-2 shadow-lg shadow-orange-600/25 text-xs cursor-pointer"
             >
               <Download className="w-4 h-4" />
               <span>{isExporting ? 'Generating...' : 'Download .xlsx'}</span>

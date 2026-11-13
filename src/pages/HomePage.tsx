@@ -1,14 +1,16 @@
 /**
  * @license
  * SPDX-License-Identifier: Apache-2.0
- * 
+ *
  * TopQ Academy - Main Landing Page
+ * Orchestrates the ascent: a full-bleed hero over the 3D mountain, then
+ * rounded content bands with mountain "breather" gaps between them.
  */
 
 import React from 'react';
 import { HeroSection } from '../components/HeroSection';
 import { AlumniMarquee } from '../components/AlumniMarquee';
-import { MonaContributionWave } from '../components/MonaContributionWave';
+import { GenAIArchitecture } from '../components/GenAIArchitecture';
 import { CourseTracks } from '../components/CourseTracks';
 import { CoreFeatures } from '../components/CoreFeatures';
 import { MentorsSection } from '../components/MentorsSection';
@@ -17,74 +19,73 @@ import { IndustryInsights } from '../components/IndustryInsights';
 import { PlacementDesk } from '../components/PlacementDesk';
 import { LeadCaptureForm } from '../components/LeadCaptureForm';
 import { TestimonialsFAQ } from '../components/TestimonialsFAQ';
+import { Band } from '../components/Band';
+import { NewsletterSection } from '../components/NewsletterSection';
 
 interface HomePageProps {
   onOpenGuidance: (trackName?: string) => void;
   onExploreTracks: () => void;
 }
 
+/** Open window onto the site-wide mountain background between content panels */
+const MountainGap: React.FC = () => (
+  <div aria-hidden="true" className="h-[22vh] sm:h-[30vh]" />
+);
+
 export const HomePage: React.FC<HomePageProps> = ({ onOpenGuidance, onExploreTracks }) => {
   return (
-    <div className="space-y-16 sm:space-y-24 pb-16">
-      {/* Zone 0: Alpine Valley Stream & Hero Section */}
-      <div className="reveal-on-scroll">
-        <HeroSection
-          onOpenGuidance={() => onOpenGuidance()}
-          onExploreTracks={onExploreTracks}
-        />
-      </div>
+    <div>
+      {/* Zone 0: Alpine Valley Stream & full-bleed hero over the mountain */}
+      <HeroSection
+        onOpenGuidance={() => onOpenGuidance()}
+        onExploreTracks={onExploreTracks}
+      />
 
-      {/* Enterprise Ecosystem Marquee */}
-      <div className="reveal-on-scroll">
+      <MountainGap />
+
+      {/* Band 1: Enterprise ecosystem + interactive Gen AI wave */}
+      <Band>
         <AlumniMarquee />
-      </div>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-20 sm:pb-24">
+          <GenAIArchitecture />
+        </div>
+      </Band>
 
-      {/* Interactive Contribution Wave with Butterfly */}
-      <div className="reveal-on-scroll">
-        <MonaContributionWave />
-      </div>
+      <MountainGap />
 
-      {/* Zone 1: Misty Pine Ridge & Learning Pathways */}
-      <div className="reveal-on-scroll">
-        <CourseTracks
-          onOpenSyllabus={(track) => onOpenGuidance(track)}
-        />
-      </div>
-
-      {/* Zone 2: Granite Pillars & Core Features */}
-      <div className="reveal-on-scroll">
+      {/* Band 2: Zone 1-2 — Learning pathways & core features */}
+      <Band>
+        <CourseTracks onOpenSyllabus={(track) => onOpenGuidance(track)} />
         <CoreFeatures />
-      </div>
+      </Band>
 
-      {/* Zone 3: High-Camp Mentors */}
-      <div className="reveal-on-scroll">
+      <MountainGap />
+
+      {/* Band 3: Zone 3-4 — Mentors & 16-week curriculum */}
+      <Band>
         <MentorsSection />
-      </div>
-
-      {/* Zone 4: Glacial Shelf & 16-Week Curriculum */}
-      <div className="reveal-on-scroll">
         <CurriculumSection />
-      </div>
+      </Band>
 
-      {/* Independent Research & Industry Insights */}
-      <div className="reveal-on-scroll">
-        <IndustryInsights />
-      </div>
+      <MountainGap />
 
-      {/* Placement Desk Section */}
-      <div className="reveal-on-scroll">
+      {/* Band 4: Research signals & placement desk */}
+      <Band>
+        <IndustryInsights onCta={() => onOpenGuidance()} />
         <PlacementDesk />
-      </div>
+      </Band>
 
-      {/* Zone 5: Summit Sunrise & Application Form */}
-      <div className="reveal-on-scroll">
+      <MountainGap />
+
+      {/* Band 5: Zone 5 — Application form, testimonials & FAQs */}
+      <Band translucent>
         <LeadCaptureForm />
-      </div>
-
-      {/* Testimonials & FAQs */}
-      <div className="reveal-on-scroll">
         <TestimonialsFAQ />
-      </div>
+        <NewsletterSection />
+      </Band>
+
+      {/* Final window: the summit comes into view above the footer */}
+      <MountainGap />
     </div>
   );
 };

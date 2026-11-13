@@ -1,11 +1,16 @@
 /**
  * @license
  * SPDX-License-Identifier: Apache-2.0
+ *
+ * TopQ Academy - LeadCaptureForm Component
+ * Split consultation panel: inverted editorial pitch on the left, the
+ * preserved Supabase-backed enquiry form on the right.
  */
 
 import React, { useState } from 'react';
-import { Send, CheckCircle2, Shield, MapPin, Sparkles, AlertCircle } from 'lucide-react';
+import { Send, CheckCircle2, MapPin, AlertCircle } from 'lucide-react';
 import { supabase } from '../lib/supabase';
+import { Reveal } from '../lib/anim';
 
 export const LeadCaptureForm: React.FC = () => {
   const [name, setName] = useState('');
@@ -56,47 +61,60 @@ export const LeadCaptureForm: React.FC = () => {
   };
 
   return (
-    <section id="contact" className="py-20 relative">
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="glass-panel rounded-3xl p-8 sm:p-12 border shadow-2xl relative overflow-hidden">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center text-left">
-            {/* Left copy */}
-            <div className="lg:col-span-6 space-y-4">
-              <span className="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
-                Let's Make Your Next Step Count
-              </span>
-              <h2 className="text-3xl sm:text-4xl font-extrabold leading-tight">
-                <span className="bg-gradient-to-r from-slate-950 via-slate-800 to-slate-950 dark:from-white dark:via-slate-100 dark:to-slate-200 bg-clip-text text-transparent">
-                  A little curiosity.
-                </span>{' '}
-                <br />
-                <span className="bg-gradient-to-r from-emerald-600 via-teal-500 to-emerald-500 dark:from-emerald-400 dark:via-teal-300 dark:to-emerald-300 bg-clip-text text-transparent">
-                  A lot of possibility.
-                </span>
-              </h2>
-              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                Tell us where you are today. Start a conversation about where you want to go. Our lead faculty will help you map out your roadmap.
-              </p>
+    <section id="contact" className="py-20 sm:py-28 relative">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <Reveal y={48}>
+          <div className="grid grid-cols-1 lg:grid-cols-2 rounded-[1.75rem] overflow-hidden shadow-[var(--shadow-band)]">
+            {/* Left: inverted pitch */}
+            <div className="panel-invert grain relative p-8 sm:p-12 flex flex-col justify-between gap-10 overflow-hidden text-left">
+              <div
+                aria-hidden="true"
+                className="absolute -bottom-32 -left-28 w-96 h-96 rounded-full opacity-25 blur-3xl pointer-events-none"
+                style={{ background: 'radial-gradient(circle, var(--accent) 0%, transparent 65%)' }}
+              />
+              <div
+                aria-hidden="true"
+                className="absolute -top-28 -right-28 w-80 h-80 rounded-full opacity-20 blur-3xl pointer-events-none"
+                style={{ background: 'radial-gradient(circle, var(--accent-2) 0%, transparent 65%)' }}
+              />
 
-              {/* Campus location marker */}
-              <div className="pt-2 flex items-center gap-2 text-xs font-medium text-slate-700 dark:text-slate-300">
-                <MapPin className="w-4 h-4 text-emerald-500 shrink-0" />
+              <div className="relative space-y-5">
+                <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.22em] opacity-70">
+                  Let's Make Your Next Step Count
+                </span>
+                <h2 className="font-display text-4xl sm:text-5xl font-bold leading-[1.08] tracking-tight">
+                  A little curiosity.
+                  <br />
+                  <span className="text-aurora">A lot of possibility.</span>
+                </h2>
+                <p className="text-[0.8125rem] sm:text-sm opacity-75 leading-relaxed max-w-md">
+                  Tell us where you are today. Start a conversation about where
+                  you want to go. Our lead faculty will help you map out your
+                  roadmap.
+                </p>
+              </div>
+
+              <div className="relative flex items-center gap-2.5 text-xs font-medium opacity-85">
+                <MapPin className="w-4 h-4 text-[var(--accent-2)] shrink-0" />
                 <span>Campus: Saraswathipuram, Mysore · Online Batches Available</span>
               </div>
             </div>
 
-            {/* Right form */}
-            <div className="lg:col-span-6">
+            {/* Right: form */}
+            <div className="bg-[var(--surface)] p-8 sm:p-12 text-left">
               {isSubmitted ? (
-                <div className="p-8 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-center space-y-3">
-                  <div className="w-12 h-12 rounded-full bg-emerald-500 text-white flex items-center justify-center mx-auto shadow-lg shadow-emerald-500/30">
-                    <CheckCircle2 className="w-6 h-6" />
+                <div className="h-full flex flex-col items-center justify-center text-center space-y-4 py-10">
+                  <div className="w-14 h-14 rounded-full bg-[var(--brand)] text-[var(--brand-ink)] flex items-center justify-center shadow-[0_12px_30px_-10px_var(--brand)]">
+                    <CheckCircle2 className="w-7 h-7" />
                   </div>
-                  <h3 className="text-lg font-bold text-slate-900 dark:text-white">
+                  <h3 className="font-display text-2xl font-bold text-ink">
                     Request Received, {name}!
                   </h3>
-                  <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300">
-                    Our lead AI academic advisor will reach out to <strong>{phone}</strong> within 2 hours to share the syllabus for <strong>{course}</strong> and schedule your 1-on-1 orientation.
+                  <p className="text-xs sm:text-sm text-ink-muted max-w-sm leading-relaxed">
+                    Our lead AI academic advisor will reach out to{' '}
+                    <strong className="text-ink">{phone}</strong> within 2 hours to
+                    share the syllabus for <strong className="text-ink">{course}</strong>{' '}
+                    and schedule your 1-on-1 orientation.
                   </p>
                   <button
                     onClick={() => {
@@ -104,23 +122,25 @@ export const LeadCaptureForm: React.FC = () => {
                       setName('');
                       setPhone('');
                     }}
-                    className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 underline hover:opacity-80 pt-2"
+                    className="text-xs font-semibold text-accent underline hover:opacity-80 pt-2 cursor-pointer"
                   >
                     Submit another enquiry
                   </button>
                 </div>
               ) : (
-                <form onSubmit={handleSubmit} className="space-y-4">
-                  {/* Explored Course Track */}
-                  <div className="space-y-1">
-                    <label className="text-xs font-bold text-slate-900 dark:text-slate-100 flex items-center justify-between">
+                <form onSubmit={handleSubmit} className="space-y-5">
+                  {/* Course track */}
+                  <div>
+                    <label className="field-label flex items-center justify-between">
                       <span>Course Track to Explore</span>
-                      <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-semibold">1:1 Mentorship Included</span>
+                      <span className="text-[10px] text-accent font-semibold normal-case tracking-normal">
+                        1:1 Mentorship Included
+                      </span>
                     </label>
                     <select
                       value={course}
                       onChange={(e) => setCourse(e.target.value)}
-                      className="w-full px-4 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-950 dark:text-white font-medium text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 transition-all"
+                      className="field"
                     >
                       <option value="Generative AI & LLMs">Generative AI &amp; Large Language Models</option>
                       <option value="Autonomous AI Agents & Agentic Workflows">Autonomous AI Agents &amp; Agentic Workflows</option>
@@ -130,8 +150,8 @@ export const LeadCaptureForm: React.FC = () => {
                     </select>
                   </div>
 
-                  <div className="space-y-1">
-                    <label className="text-xs font-bold text-slate-900 dark:text-slate-100">
+                  <div>
+                    <label className="field-label" htmlFor="contact-name-input">
                       Username / Full Name
                     </label>
                     <input
@@ -140,60 +160,52 @@ export const LeadCaptureForm: React.FC = () => {
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       placeholder="Enter your name"
-                      className="w-full px-4 py-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-950 dark:text-white font-medium text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 transition-all placeholder:text-slate-400"
+                      className="field"
                     />
                   </div>
 
-                  <div className="space-y-1">
-                    <label className="text-xs font-bold text-slate-900 dark:text-slate-100">
-                      Mobile Number (10 digits)
-                    </label>
+                  <div>
+                    <label className="field-label">Mobile Number (10 digits)</label>
                     <input
                       type="tel"
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
                       placeholder="e.g. 9845540209"
                       maxLength={14}
-                      className="w-full px-4 py-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-950 dark:text-white font-semibold text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 transition-all font-mono placeholder:text-slate-400"
+                      className="field font-mono"
                     />
                   </div>
 
-                  {/* Experience Selector */}
-                  <div className="space-y-1.5 pt-1">
-                    <span className="text-xs font-bold text-slate-900 dark:text-slate-100 block">
-                      Your Current Experience
-                    </span>
+                  {/* Experience selector */}
+                  <div>
+                    <span className="field-label">Your Current Experience</span>
                     <div className="grid grid-cols-2 gap-3">
                       <button
                         type="button"
                         onClick={() => setExperience('beginner')}
-                        className={`p-3 rounded-xl border text-left text-xs transition-all ${
-                          experience === 'beginner'
-                            ? 'bg-emerald-500/15 border-emerald-500 text-emerald-800 dark:text-emerald-300 font-bold'
-                            : 'bg-white dark:bg-slate-800 border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 font-medium'
-                        }`}
+                        className={`choice p-3.5 text-left ${experience === 'beginner' ? 'is-selected' : ''}`}
                       >
-                        <div className="font-bold text-slate-950 dark:text-white">Beginner</div>
-                        <div className="text-[10px] text-slate-600 dark:text-slate-400 font-semibold">You belong here</div>
+                        <span className="block text-xs font-bold text-ink">Beginner</span>
+                        <span className="block text-[10px] text-ink-faint font-semibold mt-0.5">
+                          You belong here
+                        </span>
                       </button>
 
                       <button
                         type="button"
                         onClick={() => setExperience('experienced')}
-                        className={`p-3 rounded-xl border text-left text-xs transition-all ${
-                          experience === 'experienced'
-                            ? 'bg-emerald-500/15 border-emerald-500 text-emerald-800 dark:text-emerald-300 font-bold'
-                            : 'bg-white dark:bg-slate-800 border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 font-medium'
-                        }`}
+                        className={`choice p-3.5 text-left ${experience === 'experienced' ? 'is-selected' : ''}`}
                       >
-                        <div className="font-bold text-slate-950 dark:text-white">Experienced</div>
-                        <div className="text-[10px] text-slate-600 dark:text-slate-400 font-semibold">Keep going further</div>
+                        <span className="block text-xs font-bold text-ink">Experienced</span>
+                        <span className="block text-[10px] text-ink-faint font-semibold mt-0.5">
+                          Keep going further
+                        </span>
                       </button>
                     </div>
                   </div>
 
                   {errorMsg && (
-                    <div className="flex items-center gap-1.5 text-xs text-rose-500 font-medium pt-1">
+                    <div className="flex items-center gap-1.5 text-xs text-rose-500 font-medium">
                       <AlertCircle className="w-3.5 h-3.5 shrink-0" />
                       <span>{errorMsg}</span>
                     </div>
@@ -202,7 +214,7 @@ export const LeadCaptureForm: React.FC = () => {
                   <button
                     type="submit"
                     disabled={isSubmitting}
-                    className="w-full py-3.5 px-6 rounded-xl bg-emerald-600 hover:bg-emerald-500 dark:bg-emerald-500 dark:hover:bg-emerald-400 text-white font-bold text-sm shadow-lg shadow-emerald-600/25 transition-all hover:scale-[1.01] active:scale-[0.99] flex items-center justify-center gap-2 mt-2"
+                    className="btn btn-accent w-full !py-4 disabled:opacity-60"
                   >
                     {isSubmitting ? (
                       <span>Connecting...</span>
@@ -214,14 +226,14 @@ export const LeadCaptureForm: React.FC = () => {
                     )}
                   </button>
 
-                  <p className="text-[10px] text-center text-slate-500 dark:text-slate-400 pt-1">
+                  <p className="text-[10px] text-center text-ink-faint">
                     No spam. Free 1-on-1 consultation by TopQ Saraswathipuram mentors.
                   </p>
                 </form>
               )}
             </div>
           </div>
-        </div>
+        </Reveal>
       </div>
     </section>
   );

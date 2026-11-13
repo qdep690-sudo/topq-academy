@@ -1,10 +1,15 @@
 /**
  * @license
  * SPDX-License-Identifier: Apache-2.0
+ *
+ * TopQ Academy - CurriculumSection Component
+ * 16-week syllabus as a sticky-rail timeline: a pinned summary column on
+ * desktop and expandable module entries along a vertical ascent line.
  */
 
 import React, { useState } from 'react';
-import { ChevronDown, ChevronUp, Check, Layers, Code, Database, Cpu, ShieldCheck, Rocket } from 'lucide-react';
+import { ChevronDown, Check, Layers, Code, Database, Cpu, ShieldCheck, Rocket } from 'lucide-react';
+import { Reveal } from '../lib/anim';
 
 interface ModuleItem {
   id: string;
@@ -112,115 +117,157 @@ export const CurriculumSection: React.FC = () => {
   const [expandedModule, setExpandedModule] = useState<string>('m1');
 
   return (
-    <section id="curriculum" className="py-20 relative">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
-        {/* Section Header */}
-        <div className="text-center space-y-3">
-          <div className="text-xs font-bold uppercase tracking-wider text-emerald-800 dark:text-emerald-300">
-            Engineered for Mastery
-          </div>
-          <h2 className="text-3xl sm:text-4xl font-extrabold bg-gradient-to-r from-slate-950 via-slate-800 to-slate-950 dark:from-white dark:via-slate-100 dark:to-slate-200 bg-clip-text text-transparent tracking-tight">
-            Comprehensive Curriculum Designed for Your Success
-          </h2>
-          <p className="text-sm sm:text-base text-slate-700 dark:text-slate-200 font-medium max-w-2xl mx-auto">
-            16 intensive weeks combining engineering rigor, architecture trade-offs, and shipping real AI software.
-          </p>
-        </div>
+    <section id="curriculum" className="py-20 sm:py-28 relative">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14">
+          {/* Sticky summary rail */}
+          <div className="lg:col-span-4">
+            <Reveal className="lg:sticky lg:top-28 space-y-5 text-left">
+              <div className="eyebrow">Engineered for Mastery</div>
+              <h2 className="font-display text-4xl sm:text-5xl font-bold text-ink tracking-tight leading-[1.05]">
+                Comprehensive Curriculum Designed for Your{' '}
+                <span className="text-aurora">Success</span>
+              </h2>
+              <p className="text-sm sm:text-base text-ink-muted font-medium leading-relaxed">
+                16 intensive weeks combining engineering rigor, architecture
+                trade-offs, and shipping real AI software.
+              </p>
 
-        {/* Modules Accordion List */}
-        <div className="space-y-4 max-w-4xl mx-auto">
-          {MODULES.map((mod) => {
-            const isExpanded = expandedModule === mod.id;
-            const Icon = mod.icon;
-
-            return (
-              <div
-                key={mod.id}
-                className={`glass-card rounded-2xl border transition-all duration-300 overflow-hidden text-left ${
-                  isExpanded
-                    ? 'ring-2 ring-emerald-500 shadow-xl'
-                    : 'hover:border-emerald-500/40'
-                }`}
-              >
-                {/* Header row */}
-                <button
-                  id={`module-header-${mod.id}`}
-                  aria-expanded={isExpanded}
-                  aria-controls={`module-content-${mod.id}`}
-                  onClick={() => setExpandedModule(isExpanded ? '' : mod.id)}
-                  className="w-full p-5 sm:p-6 flex items-center justify-between gap-4 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 cursor-pointer"
-                >
-                  <div className="flex items-center gap-4">
-                    <div className="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-mono font-bold text-sm flex items-center justify-center shrink-0">
-                      {mod.number}
-                    </div>
-                    <div>
-                      <h3 className="text-base sm:text-lg font-bold text-slate-950 dark:text-white">
-                        {mod.title}
-                      </h3>
-                      <div className="flex items-center gap-2 text-xs text-slate-700 dark:text-slate-300 font-semibold mt-0.5">
-                        <span>{mod.duration}</span>
-                        <span aria-hidden="true">·</span>
-                        <span>{mod.topics.length} In-Depth Topics</span>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-2 shrink-0">
-                    <div className="p-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200">
-                      {isExpanded ? (
-                        <ChevronUp className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-                      ) : (
-                        <ChevronDown className="w-4 h-4" />
-                      )}
-                    </div>
-                  </div>
-                </button>
-
-                {/* Expanded content */}
-                {isExpanded && (
-                  <div
-                    id={`module-content-${mod.id}`}
-                    role="region"
-                    aria-labelledby={`module-header-${mod.id}`}
-                    className="px-5 sm:px-6 pb-6 pt-2 border-t border-slate-200/70 dark:border-slate-800/70 space-y-4"
+              {/* Quick index */}
+              <div className="hidden lg:block pt-4 space-y-1">
+                {MODULES.map((mod) => (
+                  <button
+                    key={mod.id}
+                    onClick={() => setExpandedModule(mod.id)}
+                    className={`w-full flex items-center gap-3 px-3 py-2 rounded-xl text-left text-xs font-semibold transition-colors cursor-pointer ${
+                      expandedModule === mod.id
+                        ? 'bg-[var(--accent-soft)] text-ink'
+                        : 'text-ink-faint hover:text-ink'
+                    }`}
                   >
-                    {/* Topics Grid */}
-                    <div className="space-y-2">
-                      <div className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                        What You Will Build &amp; Master:
-                      </div>
-                      <div className="grid grid-cols-1 gap-2 pt-1">
-                        {mod.topics.map((t, idx) => (
-                          <div key={idx} className="flex items-start gap-2.5 text-xs sm:text-sm text-slate-900 dark:text-slate-100 font-medium">
-                            <Check className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
-                            <span>{t}</span>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-
-                    {/* Tech Stack Pills (Interactive button-style tags) */}
-                    <div className="pt-2">
-                      <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">
-                        Technologies &amp; Libraries:
-                      </div>
-                      <div className="flex flex-wrap gap-2">
-                        {mod.techStack.map((tech) => (
-                          <span
-                            key={tech}
-                            className="px-2.5 py-1 rounded-lg text-xs font-mono font-bold bg-emerald-500/15 text-emerald-950 dark:text-emerald-200 border border-emerald-500/30"
-                          >
-                            {tech}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-                )}
+                    <span className={`font-mono text-[10px] ${expandedModule === mod.id ? 'text-accent' : ''}`}>
+                      {mod.number}
+                    </span>
+                    <span className="truncate">{mod.title}</span>
+                  </button>
+                ))}
               </div>
-            );
-          })}
+            </Reveal>
+          </div>
+
+          {/* Timeline of modules */}
+          <div className="lg:col-span-8 relative">
+            {/* Ascent line */}
+            <div
+              aria-hidden="true"
+              className="absolute left-[1.35rem] sm:left-[1.6rem] top-2 bottom-2 w-px bg-gradient-to-b from-[var(--accent)] via-[var(--line-strong)] to-transparent"
+            />
+
+            <div className="space-y-4">
+              {MODULES.map((mod, i) => {
+                const isExpanded = expandedModule === mod.id;
+                const Icon = mod.icon;
+
+                return (
+                  <Reveal key={mod.id} y={36} delay={Math.min(i * 0.05, 0.2)}>
+                    <div
+                      className={`relative pl-14 sm:pl-[4.25rem] transition-all duration-300`}
+                    >
+                      {/* Node marker */}
+                      <div
+                        aria-hidden="true"
+                        className={`absolute left-0 top-4 w-11 h-11 sm:w-[3.2rem] sm:h-[3.2rem] rounded-2xl flex items-center justify-center font-mono text-xs font-bold transition-all duration-300 ${
+                          isExpanded
+                            ? 'bg-[var(--brand)] text-[var(--brand-ink)] shadow-[0_8px_24px_-8px_var(--brand)]'
+                            : 'surface-card text-ink-faint'
+                        }`}
+                      >
+                        {mod.number}
+                      </div>
+
+                      <div
+                        className={`surface-card rounded-[1.4rem] overflow-hidden text-left transition-all duration-300 ${
+                          isExpanded ? 'border-[var(--accent)] shadow-[0_16px_44px_-18px_var(--brand)]' : 'hover:border-[var(--line-strong)]'
+                        }`}
+                      >
+                        {/* Header row */}
+                        <button
+                          id={`module-header-${mod.id}`}
+                          aria-expanded={isExpanded}
+                          aria-controls={`module-content-${mod.id}`}
+                          onClick={() => setExpandedModule(isExpanded ? '' : mod.id)}
+                          className="w-full p-5 sm:p-6 flex items-center justify-between gap-4 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] cursor-pointer"
+                        >
+                          <div className="flex items-center gap-4 min-w-0">
+                            <div className={`hidden sm:flex w-10 h-10 rounded-xl items-center justify-center shrink-0 transition-colors ${isExpanded ? 'bg-[var(--accent-soft)] text-accent' : 'surface-tint text-ink-faint'}`}>
+                              <Icon className="w-4.5 h-4.5" />
+                            </div>
+                            <div className="min-w-0">
+                              <h3 className="font-display text-base sm:text-lg font-bold text-ink leading-snug">
+                                {mod.title}
+                              </h3>
+                              <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-wider text-ink-faint font-semibold mt-1">
+                                <span className="text-accent">{mod.duration}</span>
+                                <span aria-hidden="true">·</span>
+                                <span>{mod.topics.length} In-Depth Topics</span>
+                              </div>
+                            </div>
+                          </div>
+
+                          <ChevronDown
+                            className={`w-4.5 h-4.5 shrink-0 text-ink-faint transition-transform duration-300 ${isExpanded ? 'rotate-180 text-accent' : ''}`}
+                          />
+                        </button>
+
+                        {/* Expanded content */}
+                        {isExpanded && (
+                          <div
+                            id={`module-content-${mod.id}`}
+                            role="region"
+                            aria-labelledby={`module-header-${mod.id}`}
+                            className="px-5 sm:px-6 pb-6 pt-1 border-t hairline space-y-5 animate-fade-in"
+                          >
+                            <div className="space-y-2.5 pt-4">
+                              <div className="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-ink-faint">
+                                What You Will Build &amp; Master:
+                              </div>
+                              <div className="grid grid-cols-1 gap-2">
+                                {mod.topics.map((t, idx) => (
+                                  <div
+                                    key={idx}
+                                    className="flex items-start gap-2.5 text-xs sm:text-[0.8125rem] text-ink-muted font-medium"
+                                  >
+                                    <Check className="w-4 h-4 text-accent shrink-0 mt-0.5" />
+                                    <span>{t}</span>
+                                  </div>
+                                ))}
+                              </div>
+                            </div>
+
+                            <div>
+                              <div className="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-ink-faint mb-2">
+                                Technologies &amp; Libraries:
+                              </div>
+                              <div className="flex flex-wrap gap-2">
+                                {mod.techStack.map((tech) => (
+                                  <span
+                                    key={tech}
+                                    className="px-2.5 py-1 rounded-lg text-[11px] font-mono font-semibold bg-[var(--accent-soft)] text-ink border hairline"
+                                  >
+                                    {tech}
+                                  </span>
+                                ))}
+                              </div>
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  </Reveal>
+                );
+              })}
+            </div>
+          </div>
         </div>
       </div>
     </section>
