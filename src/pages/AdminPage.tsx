@@ -111,19 +111,8 @@ export const AdminPage: React.FC = () => {
     }
   }, [session, user]);
 
-  const isTopQAdmin = (email?: string | null, role?: string | null) => {
-    if (role === 'admin') return true;
-    if (!email) return false;
-    const em = email.toLowerCase().trim();
-    return (
-      em === 'topq@gmail.com' ||
-      em === 'topq@123gmail.com' ||
-      em === 'topq123@gmail.com' ||
-      em === 'admin@topq.ai' ||
-      em.includes('admin') ||
-      em.startsWith('topq')
-    );
-  };
+  // Admin status comes only from the role stored in user_registrations.
+  const isTopQAdmin = (role?: string | null) => role === 'admin';
 
   const handleAdminLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -141,8 +130,15 @@ export const AdminPage: React.FC = () => {
     if (res.error) {
       setAuthError(res.error);
     } else {
-      // Check if user is a TopQ Administrator: strictly disallow students / regular users
-      const isAdm = isTopQAdmin(adminEmail, profile?.role);
+      // Check if user is a TopQ Administrator: read the role straight from the database,
+      // since the profile state isn't updated yet inside this handler.
+      const { data: { user: authedUser } } = await supabase.auth.getUser();
+      const { data: reg } = await supabase
+        .from('user_registrations')
+        .select('role')
+        .eq('id', authedUser?.id ?? '')
+        .maybeSingle();
+      const isAdm = isTopQAdmin(reg?.role);
       if (!isAdm) {
         await logout();
         setAuthError('Access Denied: Student & user accounts are not permitted. Only authorized TopQ Admins may access the Admin Portal.');
@@ -233,7 +229,7 @@ export const AdminPage: React.FC = () => {
                 <Lock className="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
                   type={showPassword ? 'text' : 'password'}
-                  placeholder="Enter admin password (e.g. topq@123)"
+                  placeholder="Enter admin password"
                   value={adminPassword}
                   onChange={(e) => {
                     setAdminPassword(e.target.value);
@@ -289,7 +285,7 @@ export const AdminPage: React.FC = () => {
 
   // 2. If authenticated as a STUDENT / regular user (NOT a TopQ Admin), strictly DENY access
   const currentUserEmail = user?.email || profile?.email;
-  const isAuthorizedAdmin = isTopQAdmin(currentUserEmail, profile?.role);
+  const isAuthorizedAdmin = isTopQAdmin(profile?.role);
 
   if (!isAuthorizedAdmin) {
     return (

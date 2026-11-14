@@ -10,7 +10,7 @@
  */
 
 import React from 'react';
-import { ArrowRight, Sparkles, CheckCircle2, ChevronDown, Cpu, Layers } from 'lucide-react';
+import { ArrowRight, CheckCircle2, ChevronDown } from 'lucide-react';
 import { Reveal, SplitWords } from '../lib/anim';
 
 interface HeroSectionProps {
@@ -18,27 +18,14 @@ interface HeroSectionProps {
   onExploreTracks: () => void;
 }
 
-const PILLARS = [
-  {
-    icon: Cpu,
-    title: 'Agentic-first depth',
-    desc: 'Multi-agent loops, reflection & tool orchestration.',
-  },
-  {
-    icon: Layers,
-    title: 'Workflow orchestration',
-    desc: 'State graphs, human-in-the-loop & checkpointing.',
-  },
-  {
-    icon: Sparkles,
-    title: 'Active industry experts',
-    desc: 'Mentors actively deploying Gen AI in tier-1 companies.',
-  },
-  {
-    icon: CheckCircle2,
-    title: 'Production-style Capstone',
-    desc: 'End-to-end multi-agent enterprise Copilot portfolio.',
-  },
+/**
+ * Cloud platforms shown on the credential panel. Official logos live in
+ * public/assets/logos and are used under the team's brand permission.
+ */
+const CLOUD_PROVIDERS = [
+  { name: 'AWS', kicker: 'Amazon Web Services', logo: '/assets/logos/aws.png', desc: 'Deploy agents on Bedrock, Lambda & ECS.' },
+  { name: 'Google Cloud', kicker: 'GCP', logo: '/assets/logos/gcp.png', desc: 'Ship Vertex AI and Cloud Run services.' },
+  { name: 'Azure', kicker: 'Microsoft', logo: '/assets/logos/azure.png', desc: 'Run Azure OpenAI and Container Apps.' },
 ];
 
 export const HeroSection: React.FC<HeroSectionProps> = ({
@@ -153,24 +140,44 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                 </p>
               </div>
 
-              <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-px rounded-2xl overflow-hidden bg-white/10">
-                {PILLARS.map((pillar) => {
-                  const Icon = pillar.icon;
-                  return (
+              <div className="lg:col-span-7 space-y-4">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  {CLOUD_PROVIDERS.map((provider, i) => (
                     <div
-                      key={pillar.title}
-                      className="p-5 invert-cell"
+                      key={provider.name}
+                      className="cloud-card rounded-2xl p-5 flex flex-col gap-4"
+                      style={{ animationDelay: `${i * 0.6}s` }}
                     >
-                      <div className="text-[0.8125rem] font-bold flex items-center gap-2">
-                        <Icon className="w-4 h-4 opacity-80" />
-                        <span>{pillar.title}</span>
+                      <div className="flex items-center justify-between">
+                        <span className="cloud-logo-tile">
+                          <img
+                            src={provider.logo}
+                            alt={`${provider.name} logo`}
+                            className="h-8 w-auto max-w-[7rem] object-contain"
+                            loading="lazy"
+                          />
+                        </span>
+                        <span
+                          className="cloud-dot bg-[var(--accent-2)]"
+                          style={{ animationDelay: `${i * 0.4}s` }}
+                          aria-hidden="true"
+                        />
                       </div>
-                      <p className="text-xs opacity-65 mt-1.5 leading-relaxed">
-                        {pillar.desc}
-                      </p>
+                      <div>
+                        <div className="font-mono text-[10px] uppercase tracking-[0.2em] opacity-60">
+                          {provider.kicker}
+                        </div>
+                        <div className="font-display text-lg font-bold mt-1">{provider.name}</div>
+                      </div>
+                      <p className="text-xs opacity-65 leading-relaxed">{provider.desc}</p>
                     </div>
-                  );
-                })}
+                  ))}
+                </div>
+                <p className="text-[11px] opacity-60 leading-relaxed">
+                  {/* Provider names are trademarks of their respective owners. TopQ Academy is not
+                  affiliated with, sponsored by, or endorsed by Amazon Web Services, Google Cloud,
+                  or Microsoft. */}
+                </p>
               </div>
             </div>
           </div>

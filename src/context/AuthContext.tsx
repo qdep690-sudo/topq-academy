@@ -99,22 +99,32 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         name: meta.full_name || authUser.email?.split('@')[0] || 'Student',
         email: authUser.email || '',
         phone: meta.phone || '',
-        role: authUser.email?.toLowerCase().includes('admin') ? 'admin' : 'student',
+        role: 'student',
       };
-      syncProfile(newProfile);
 
-      // Record in public.user_registrations
-      await supabase.from('user_registrations').upsert(
-        {
-          id: authUser.id,
-          name: newProfile.name,
-          email: newProfile.email,
-          phone: newProfile.phone,
-          role: newProfile.role,
-          last_login: new Date().toISOString(),
-        },
-        { onConflict: 'id' }
-      );
+      // The database is the source of truth for role. Read it first so login never overwrites it.
+      const { data: existing } = await supabase
+        .from('user_registrations')
+        .select('role')
+        .eq('id', authUser.id)
+        .maybeSingle();
+
+      if (existing?.role) {
+        newProfile.role = existing.role as UserProfile['role'];
+      } else {
+        // First login: create the row as a student. Admins are promoted in SQL, never by the app.
+        await supabase.from('user_registrations').insert([
+          {
+            id: authUser.id,
+            name: newProfile.name,
+            email: newProfile.email,
+            phone: newProfile.phone,
+            role: 'student',
+          },
+        ]);
+      }
+
+      syncProfile(newProfile);
     } catch (err) {
       console.warn('Profile sync notice:', err);
     } finally {
@@ -133,32 +143,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       });
 
       if (error) {
-        // Fallback for Admin when email confirmation is pending in Supabase
-        const isMasterAdmin =
-          (cleanEmail === 'topq@123gmail.com' ||
-            cleanEmail === 'topq@gmail.com' ||
-            cleanEmail === 'topq123@gmail.com' ||
-            cleanEmail === 'admin@topq.ai') &&
-          (password === 'topq@123' || password === 'admin@topq.ai');
-
-        if (isMasterAdmin) {
-          const adminProf: UserProfile = {
-            id: 'admin-topq-master',
-            name: 'TopQ Administrator',
-            email: cleanEmail,
-            role: 'admin',
-          };
-          syncProfile(adminProf);
-          setUser({
-            id: 'admin-topq-master',
-            app_metadata: {},
-            user_metadata: { full_name: 'TopQ Administrator', role: 'admin' },
-            aud: 'authenticated',
-            created_at: new Date().toISOString(),
-          } as User);
-          return {};
-        }
-
         return { error: error.message };
       }
 

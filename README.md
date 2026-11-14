@@ -72,8 +72,7 @@ npm run build
 ```
 
 ###6 Admin 
-Mail-topq@gmail.com
-password-topq@123
+Admin accounts are created in Supabase Auth and given the `admin` role in `user_registrations`. Do not store credentials in this file.
 
 ---
 

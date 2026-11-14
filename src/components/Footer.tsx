@@ -101,12 +101,12 @@ export const Footer: React.FC<FooterProps> = ({ onOpenGuidance, onExploreTracks 
             <BrandLogo size={38} />
             <p className="leading-relaxed opacity-65">
               Building production-grade Generative AI, autonomous agents, and
-              modern software skills since 2022.
+              modern software skills.
             </p>
             <div className="space-y-2 pt-1 text-[11px]">
               <div className="flex items-center gap-2 opacity-80">
                 <MapPin className="w-3.5 h-3.5 text-[var(--accent-2)] shrink-0" />
-                <span>Saraswathipuram, Mysore, KA 570009</span>
+                <span>1st main, Saraswathipuram, Mysore, KA 570009</span>
               </div>
               <div className="flex items-center gap-2 opacity-80">
                 <Phone className="w-3.5 h-3.5 text-[var(--accent-2)] shrink-0" />
@@ -114,7 +114,7 @@ export const Footer: React.FC<FooterProps> = ({ onOpenGuidance, onExploreTracks 
               </div>
               <div className="flex items-center gap-2 opacity-80">
                 <Mail className="w-3.5 h-3.5 text-[var(--accent-2)] shrink-0" />
-                <span>admissions@topqacademy.com</span>
+                <span>topqacademy@gmail.com</span>
               </div>
             </div>
           </div>

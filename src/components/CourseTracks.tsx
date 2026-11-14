@@ -4,50 +4,45 @@
  *
  * TopQ Academy - CourseTracks Component
  * Learning pathways as an editorial numbered index + two flagship
- * track dossiers (one inverted, one light) with preserved
- * "scroll to application form" behavior.
+ * track dossiers (one inverted, one light).
  */
 
 import React, { useState } from 'react';
-import { ArrowRight, ArrowUpRight, Check } from 'lucide-react';
 import { Reveal } from '../lib/anim';
 
 interface CourseTracksProps {
   onOpenSyllabus: (trackName: string) => void;
 }
 
-type PathwayId = 'genai' | 'fullstack' | 'datascience';
+type PathwayId = 'genai' | 'mlengineer' | 'datascience';
 
 const PATHWAYS: {
   id: PathwayId;
   index: string;
   name: string;
-  formName: string;
   desc: string;
 }[] = [
   {
     id: 'genai',
     index: '01',
-    name: 'Gen AI & Multi-Agent Engineering',
-    formName: 'Generative AI & LLMs',
+    name: 'GenAI & Agents',
     desc: 'Master real-world Generative AI, autonomous agents with LangGraph, fine-tuning, and enterprise RAG systems with guaranteed placement mentorship.',
   },
   {
-    id: 'fullstack',
+    id: 'mlengineer',
     index: '02',
-    name: 'Full Stack Development',
-    formName: 'Full Stack Cloud Engineering',
-    desc: 'Modern full-stack cloud engineering with React, Next.js, Node.js, distributed databases, event queues, and Docker microservices.',
+    name: 'AI & ML Engineer',
+    desc: 'Train, deploy, and monitor machine learning models end to end, with MLOps pipelines, model serving, and production-grade evaluation.',
   },
   {
     id: 'datascience',
     index: '03',
-    name: 'Data Science & Machine Learning',
-    formName: 'Data Science & Machine Learning',
-    desc: 'Applied predictive modeling, PyTorch neural networks, feature stores, model serving, and statistical inference at scale.',
+    name: 'Data Science & Data Engineer',
+    desc: 'Build data pipelines and warehouses, then turn them into predictive models and analytics with Python, SQL, Spark, and Airflow.',
   },
 ];
 
+/* Flagship track data, commented out for now
 interface FlagshipTrack {
   tags: string[];
   title: string;
@@ -99,23 +94,10 @@ const FLAGSHIPS: FlagshipTrack[] = [
     inverted: false,
   },
 ];
+*/
 
-export const CourseTracks: React.FC<CourseTracksProps> = ({ onOpenSyllabus }) => {
+export const CourseTracks: React.FC<CourseTracksProps> = () => {
   const [selectedPathway, setSelectedPathway] = useState<PathwayId>('genai');
-
-  // Scroll to the bottom form when the user clicks explore
-  const handleExploreToForm = (courseName?: string) => {
-    const el = document.getElementById('contact');
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth' });
-      setTimeout(() => {
-        const input = document.getElementById('contact-name-input');
-        if (input) input.focus();
-      }, 600);
-    } else {
-      onOpenSyllabus(courseName || 'Generative AI & LLMs');
-    }
-  };
 
   return (
     <section id="tracks" className="py-20 sm:py-28 relative">
@@ -142,10 +124,7 @@ export const CourseTracks: React.FC<CourseTracksProps> = ({ onOpenSyllabus }) =>
               <button
                 key={p.id}
                 type="button"
-                onClick={() => {
-                  setSelectedPathway(p.id);
-                  handleExploreToForm(p.formName);
-                }}
+                onClick={() => setSelectedPathway(p.id)}
                 aria-pressed={isSelected}
                 className={`group w-full grid grid-cols-[auto_1fr_auto] sm:grid-cols-[6rem_1fr_auto] items-center gap-4 sm:gap-8 py-6 sm:py-8 border-b hairline text-left cursor-pointer transition-colors duration-300 relative overflow-hidden ${
                   isSelected ? 'bg-[var(--accent-soft)]' : 'hover:bg-[var(--accent-soft)]'
@@ -170,23 +149,14 @@ export const CourseTracks: React.FC<CourseTracksProps> = ({ onOpenSyllabus }) =>
                   <span className="block text-xs sm:text-sm text-ink-muted font-medium mt-1.5 max-w-2xl leading-relaxed">
                     {p.desc}
                   </span>
-                  <span className="inline-flex sm:hidden items-center gap-1.5 mt-2 text-[11px] font-bold text-accent">
-                    Explore &amp; Fill Form <ArrowRight className="w-3.5 h-3.5" />
-                  </span>
-                </span>
-
-                <span className="hidden sm:flex items-center gap-2 pr-4 text-xs font-bold text-ink-muted group-hover:text-accent transition-colors whitespace-nowrap">
-                  <span>Explore &amp; Fill Form</span>
-                  <span className="w-10 h-10 rounded-full border hairline-strong flex items-center justify-center group-hover:bg-[var(--brand)] group-hover:border-transparent group-hover:text-[var(--brand-ink)] transition-all duration-300">
-                    <ArrowUpRight className="w-4 h-4" />
-                  </span>
                 </span>
               </button>
             );
           })}
         </Reveal>
 
-        {/* Flagship track dossiers */}
+        {/*
+        Flagship track dossiers (GenAI & LLMs, Autonomous AI Agents), commented out for now
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8">
           {FLAGSHIPS.map((track, ti) => (
             <Reveal
@@ -209,7 +179,6 @@ export const CourseTracks: React.FC<CourseTracksProps> = ({ onOpenSyllabus }) =>
                 )}
 
                 <div className="relative space-y-5 text-left">
-                  {/* Tags */}
                   <div className={`flex flex-wrap items-center gap-x-3 gap-y-1.5 font-mono text-[10px] font-semibold tracking-[0.18em] ${track.inverted ? 'text-[var(--accent-2)]' : 'text-accent'}`}>
                     {track.tags.map((tag, i) => (
                       <React.Fragment key={tag}>
@@ -223,7 +192,6 @@ export const CourseTracks: React.FC<CourseTracksProps> = ({ onOpenSyllabus }) =>
                     {track.title}
                   </h3>
 
-                  {/* Meta grid */}
                   <div className={`grid grid-cols-2 gap-x-4 gap-y-3.5 py-4 border-y ${track.inverted ? 'border-white/10' : 'hairline'}`}>
                     {track.meta.map((m) => (
                       <div key={m.label}>
@@ -243,7 +211,6 @@ export const CourseTracks: React.FC<CourseTracksProps> = ({ onOpenSyllabus }) =>
                     ))}
                   </div>
 
-                  {/* Syllabus points */}
                   <ul className="space-y-2.5 text-xs sm:text-[0.8125rem] pt-1">
                     {track.syllabus.map((item) => (
                       <li key={item} className="flex items-start gap-2.5">
@@ -254,19 +221,11 @@ export const CourseTracks: React.FC<CourseTracksProps> = ({ onOpenSyllabus }) =>
                   </ul>
                 </div>
 
-                <div className={`relative pt-6 mt-7 border-t ${track.inverted ? 'border-white/10' : 'hairline'}`}>
-                  <button
-                    onClick={() => handleExploreToForm(track.formName)}
-                    className={`btn w-full ${track.inverted ? 'btn-on-invert' : 'btn-primary'}`}
-                  >
-                    <span>Explore &amp; Fill Application Form</span>
-                    <ArrowRight className="w-4 h-4" />
-                  </button>
-                </div>
               </article>
             </Reveal>
           ))}
         </div>
+        */}
       </div>
     </section>
   );

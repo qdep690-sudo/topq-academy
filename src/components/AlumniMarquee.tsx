@@ -11,30 +11,61 @@ import React from 'react';
 import { Reveal } from '../lib/anim';
 
 const COMPANIES = [
-  { name: 'Infosys', division: 'Applied AI Labs' },
-  { name: 'TCS', division: 'Cognitive Business' },
-  { name: 'Wipro', division: 'AI Solutions' },
-  { name: 'Accenture', division: 'GenAI Studio' },
-  { name: 'Cognizant', division: 'Digital Systems' },
-  { name: 'Capgemini', division: 'AI Engineering' },
-  { name: 'Oracle', division: 'Cloud AI' },
-  { name: 'Intel', division: 'Habana Labs' },
-  { name: 'Meta', division: 'AI Research' },
-  { name: 'IBM', division: 'Enterprise AI' },
+  'Deloitte',
+  'PwC',
+  'EY',
+  'KPMG',
+  'Accenture',
+  'Infosys',
+  'TCS',
+  'Wipro',
+  'Cognizant',
+  'Capgemini',
+  'HCLTech',
+  'Tech Mahindra',
+  'IBM',
+  'Oracle',
+  'Intel',
+  'Meta',
+  'Google',
+  'Microsoft',
+  'Amazon',
+  'Salesforce',
+  'SAP',
+  'Adobe',
+  'Bosch',
+  'BCG',
+  'McKinsey',
+  'Bain & Company',
+  'Siemens',
+  'Samsung',
+  'Cisco',
+  'Dell',
+  'HP',
+  'Nvidia',
+  'Qualcomm',
+  'Flipkart',
+  'Zoho',
+  'Freshworks',
+  'Paytm',
+  'Walmart',
+  'JPMorgan',
+  'Goldman Sachs',
+  'Uber',
+  'Atlassian',
+  'ServiceNow',
+  'Workday',
 ];
 
 const TickerRow: React.FC = () => (
   <>
-    {COMPANIES.map((company) => (
+    {COMPANIES.map((name) => (
       <div
-        key={company.name}
-        className="flex items-baseline gap-3 px-8 sm:px-10 shrink-0 group"
+        key={name}
+        className="flex items-center gap-3 px-8 sm:px-10 shrink-0 group"
       >
         <span className="font-display text-2xl sm:text-4xl font-bold text-ink-faint group-hover:text-ink transition-colors duration-300 whitespace-nowrap">
-          {company.name}
-        </span>
-        <span className="font-mono text-[10px] sm:text-[11px] uppercase tracking-wider text-ink-faint/70 whitespace-nowrap">
-          {company.division}
+          {name}
         </span>
         <span aria-hidden="true" className="text-accent text-lg pl-6 sm:pl-8 select-none">✦</span>
       </div>

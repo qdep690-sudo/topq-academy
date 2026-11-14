@@ -46,7 +46,8 @@ export const PlacementDesk: React.FC = () => {
   return (
     <section id="placement" className="py-20 sm:py-28 relative">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Section header */}
+        {/*
+        Section header ("Own Your Next High-Growth Role"), commented out for now.
         <Reveal className="max-w-3xl space-y-4 mb-12 sm:mb-16 text-left">
           <div className="eyebrow">Placement Support &amp; Guidance Desk</div>
           <h2 className="font-display text-4xl sm:text-5xl font-bold text-ink tracking-tight leading-[1.05]">
@@ -58,6 +59,7 @@ export const PlacementDesk: React.FC = () => {
             Saraswathipuram, Mysore and Online.
           </p>
         </Reveal>
+        */}
 
         {/* Headline stats row */}
         <Reveal stagger={0.12} className="grid grid-cols-1 md:grid-cols-3 border-y hairline divide-y md:divide-y-0 md:divide-x divide-[var(--line)] mb-16 sm:mb-20">

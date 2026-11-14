@@ -7,6 +7,9 @@
  * heavy headline, description, stacked topic pills on the right, a divider,
  * a label/status row, and an inset panel holding the form.
  * Saves to the Supabase `newsletter_subscribers` table.
+ *
+ * NOTE: The newsletter card is commented out for now. The signup logic and
+ * imports are kept so the card can be restored by removing the comment.
  */
 
 import React, { useState } from 'react';
@@ -101,11 +104,12 @@ export const NewsletterSection: React.FC = () => {
   const statusText = isComplete ? 'Status: Subscribed' : status === 'submitting' ? 'Status: Sending…' : 'Status: Ready';
 
   return (
-    <section id="newsletter" className="py-16 sm:py-24 relative" aria-labelledby="newsletter-title">
+    <section id="newsletter" className="py-16 sm:py-24 relative" aria-label="Newsletter signup">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        {/*
+        Newsletter card, commented out for now.
         <Reveal y={40}>
           <div className="surface-card rounded-[2rem] p-6 sm:p-12 text-left">
-            {/* Header: copy on the left, topic pills stacked on the right */}
             <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-8">
               <div className="space-y-5 max-w-3xl">
                 <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-[rgba(255,106,19,0.35)] bg-[rgba(255,106,19,0.07)] text-[11px] sm:text-xs font-bold uppercase tracking-[0.08em] text-accent">
@@ -148,10 +152,8 @@ export const NewsletterSection: React.FC = () => {
               </div>
             </div>
 
-            {/* Divider */}
             <div className="border-t hairline my-8 sm:my-10" />
 
-            {/* Label row */}
             <div className="flex items-center justify-between gap-3 mb-3 px-1">
               <span className="flex items-center gap-2 text-sm font-semibold text-ink">
                 <Mail className="w-4 h-4 text-accent" />
@@ -162,7 +164,6 @@ export const NewsletterSection: React.FC = () => {
               </span>
             </div>
 
-            {/* Inset panel */}
             <div className="rounded-2xl border hairline-strong bg-[color-mix(in_srgb,var(--paper)_70%,transparent)] p-5 sm:p-8">
               {isComplete ? (
                 <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 animate-fade-in" role="status">
@@ -249,6 +250,7 @@ export const NewsletterSection: React.FC = () => {
             </div>
           </div>
         </Reveal>
+        */}
       </div>
     </section>
   );

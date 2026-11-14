@@ -4,7 +4,8 @@
  *
  * TopQ Academy - CoreFeatures Component
  * "Why TopQ" rendered as an asymmetric bento grid with oversized
- * index numerals and gold stat chips.
+ * index numerals and gold stat chips. The 100% Placement Assistance card
+ * is highlighted as an inverted, glowing panel.
  */
 
 import React from 'react';
@@ -20,6 +21,7 @@ const FEATURES = [
     icon: Terminal,
     stat: '85% Lab Work',
     wide: true,
+    highlight: false,
   },
   {
     id: 'placement',
@@ -29,6 +31,7 @@ const FEATURES = [
     icon: Briefcase,
     stat: '₹6–13L Band',
     wide: false,
+    highlight: true,
   },
   {
     id: 'mentorship',
@@ -38,6 +41,7 @@ const FEATURES = [
     icon: Users,
     stat: '1:1 Weekly Sync',
     wide: false,
+    highlight: false,
   },
   {
     id: 'projects',
@@ -47,6 +51,7 @@ const FEATURES = [
     icon: FolderGit2,
     stat: '4 Capstones',
     wide: true,
+    highlight: false,
   },
 ];
 
@@ -70,43 +75,94 @@ export const CoreFeatures: React.FC = () => {
         <div className="grid grid-cols-1 md:grid-cols-5 gap-5">
           {FEATURES.map((feat, i) => {
             const Icon = feat.icon;
+            const hl = feat.highlight;
             return (
               <Reveal
                 key={feat.id}
                 y={40}
-                delay={(i % 2) * 0.1}
+                delay={(i % 2) * 0.1 + Math.floor(i / 2) * 0.05}
                 className={feat.wide ? 'md:col-span-3' : 'md:col-span-2'}
               >
-                <div className="group surface-card rounded-[1.5rem] p-6 sm:p-8 h-full flex flex-col justify-between text-left relative overflow-hidden transition-all duration-300 hover:-translate-y-1.5 hover:border-[var(--accent)]">
+                <div
+                  className={`group rounded-[1.5rem] p-6 sm:p-8 h-full flex flex-col justify-between text-left relative overflow-hidden transition-all duration-300 hover:-translate-y-1.5 ${
+                    hl
+                      ? 'panel-invert grain placement-glow border-transparent'
+                      : 'surface-card hover:border-[var(--accent)]'
+                  }`}
+                >
+                  {hl && (
+                    <div
+                      aria-hidden="true"
+                      className="absolute -top-28 -right-28 w-72 h-72 rounded-full opacity-30 blur-3xl pointer-events-none"
+                      style={{ background: 'radial-gradient(circle, var(--accent) 0%, transparent 65%)' }}
+                    />
+                  )}
+
                   {/* Ghost index numeral */}
                   <span
                     aria-hidden="true"
-                    className="absolute -top-5 right-4 font-display text-[6.5rem] font-bold leading-none text-ink opacity-[0.045] group-hover:opacity-[0.09] transition-opacity select-none pointer-events-none"
+                    className={`absolute -top-5 right-4 font-display text-[6.5rem] font-bold leading-none opacity-[0.045] group-hover:opacity-[0.09] transition-opacity select-none pointer-events-none ${
+                      hl ? 'text-white' : 'text-ink'
+                    }`}
                   >
                     {feat.index}
                   </span>
 
                   <div className="relative">
                     <div className="flex items-center justify-between mb-5">
-                      <div className="w-11 h-11 rounded-2xl bg-[var(--accent-soft)] text-accent flex items-center justify-center group-hover:bg-[var(--brand)] group-hover:text-[var(--brand-ink)] transition-colors duration-300">
+                      <div
+                        className={`feature-icon w-11 h-11 rounded-2xl flex items-center justify-center transition-colors duration-300 ${
+                          hl
+                            ? 'bg-white/10 text-[var(--accent-2)] group-hover:bg-[var(--accent-2)] group-hover:text-[#111]'
+                            : 'bg-[var(--accent-soft)] text-accent group-hover:bg-[var(--brand)] group-hover:text-[var(--brand-ink)]'
+                        }`}
+                      >
                         <Icon className="w-5 h-5" />
                       </div>
-                      <span className="font-mono text-[11px] font-bold px-2.5 py-1 rounded-lg text-gold" style={{ background: 'var(--gold-soft)' }}>
+                      <span
+                        className={`feature-shine relative overflow-hidden font-mono text-[11px] font-bold px-2.5 py-1 rounded-lg ${
+                          hl ? 'text-[var(--accent-2)]' : 'text-gold'
+                        }`}
+                        style={{ background: hl ? 'rgba(255,255,255,0.1)' : 'var(--gold-soft)' }}
+                      >
                         {feat.stat}
                       </span>
                     </div>
 
-                    <h3 className="font-display text-xl sm:text-2xl font-bold text-ink mb-2.5">
+                    {hl && (
+                      <span className="inline-flex items-center gap-2 mb-3 font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-[var(--accent-2)]">
+                        <span className="placement-dot w-1.5 h-1.5 rounded-full bg-[var(--accent-2)]" aria-hidden="true" />
+                        Highlighted Benefit
+                      </span>
+                    )}
+
+                    <h3
+                      className={`font-display text-xl sm:text-2xl font-bold mb-2.5 ${
+                        hl ? 'text-aurora' : 'text-ink'
+                      }`}
+                    >
                       {feat.title}
                     </h3>
 
-                    <p className="text-xs sm:text-sm text-ink-muted font-medium leading-relaxed max-w-md">
+                    <p
+                      className={`text-xs sm:text-sm font-medium leading-relaxed max-w-md ${
+                        hl ? 'opacity-80' : 'text-ink-muted'
+                      }`}
+                    >
                       {feat.desc}
                     </p>
                   </div>
 
-                  <div className="relative pt-5 mt-6 border-t hairline flex items-center justify-between text-xs font-bold text-ink-faint group-hover:text-accent transition-colors">
-                    <span className="font-mono uppercase tracking-[0.18em] text-[10px]">Explore feature</span>
+                  <div
+                    className={`relative pt-5 mt-6 border-t flex items-center justify-between text-xs font-bold transition-colors ${
+                      hl
+                        ? 'border-white/10 text-[var(--accent-2)]'
+                        : 'hairline text-ink-faint group-hover:text-accent'
+                    }`}
+                  >
+                    <span className="font-mono uppercase tracking-[0.18em] text-[10px]">
+                      {hl ? 'Get placement support' : 'Explore feature'}
+                    </span>
                     <ArrowUpRight className="w-4 h-4 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
                   </div>
                 </div>

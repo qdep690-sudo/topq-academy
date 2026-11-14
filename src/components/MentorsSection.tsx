@@ -5,12 +5,16 @@
  * TopQ Academy - MentorsSection Component
  * Faculty profiles as editorial tiles with duotone monograms, plus the
  * key outcomes strip with animated counters.
+ *
+ * NOTE: The faculty header and mentor tiles are commented out for now.
+ * Only the outcomes strip (placement rate, hiring partners, learning
+ * community) is rendered.
  */
 
 import React from 'react';
-import { Award, Building2, ExternalLink } from 'lucide-react';
 import { Reveal, Counter } from '../lib/anim';
 
+/*
 const MENTORS = [
   {
     name: 'Rupesh Attraknee',
@@ -45,12 +49,14 @@ const MENTORS = [
     color: 'from-stone-500 to-stone-800',
   },
 ];
+*/
 
 export const MentorsSection: React.FC = () => {
   return (
     <section id="mentors" className="py-20 sm:py-28 relative">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Section header */}
+        {/*
+        Faculty section header and mentor tiles, commented out for now.
         <Reveal className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-end mb-12 sm:mb-16">
           <div className="lg:col-span-7 space-y-4 text-left">
             <div className="eyebrow">Real Mentorship from Real Practitioners</div>
@@ -64,12 +70,10 @@ export const MentorsSection: React.FC = () => {
           </p>
         </Reveal>
 
-        {/* Mentor tiles */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-16 sm:mb-20">
           {MENTORS.map((m, i) => (
             <Reveal key={m.name} y={40} delay={i * 0.08} className="h-full">
               <div className="group surface-card rounded-[1.5rem] overflow-hidden h-full flex flex-col text-left transition-all duration-300 hover:-translate-y-1.5">
-                {/* Duotone monogram header */}
                 <div className={`relative h-28 bg-gradient-to-tr ${m.color} flex items-end p-5 overflow-hidden`}>
                   <span
                     aria-hidden="true"
@@ -110,6 +114,7 @@ export const MentorsSection: React.FC = () => {
             </Reveal>
           ))}
         </div>
+        */}
 
         {/* Key placement outcomes strip */}
         <Reveal y={48}>

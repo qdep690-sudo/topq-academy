@@ -460,6 +460,245 @@
 }
 .spin-slow { animation: spin-slow 26s linear infinite; }
 
+/* Credential panel: floating provider cards with a pulsing status dot */
+@keyframes cloud-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+.cloud-card {
+  background: var(--invert-cell);
+  transition: background-color 0.3s, transform 0.3s;
+  animation: cloud-float 4.5s ease-in-out infinite;
+}
+.cloud-card:hover {
+  background: var(--invert-cell-hover);
+  transform: translateY(-4px);
+}
+.cloud-logo-tile {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 3rem;
+  padding: 0 0.75rem;
+  border-radius: 0.75rem;
+  background: #ffffff;
+}
+.cloud-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  animation: node-pulse 1.8s ease-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cloud-card, .cloud-dot { animation: none; }
+}
+
+/* Core features: glowing placement highlight, animated icons and stat shine */
+@keyframes placement-glow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(255, 106, 19, 0); }
+  50% { box-shadow: 0 0 40px 2px rgba(255, 106, 19, 0.35); }
+}
+.placement-glow { animation: placement-glow 3.2s ease-in-out infinite; }
+.placement-dot { animation: node-pulse 1.6s ease-out infinite; }
+.feature-icon { animation: cloud-float 5s ease-in-out infinite; }
+.feature-shine::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 30%, rgba(255, 255, 255, 0.35) 50%, transparent 70%);
+  transform: translateX(-120%);
+  animation: shimmer 3.4s ease-in-out infinite;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .placement-glow, .placement-dot, .feature-icon, .feature-shine::after { animation: none; }
+}
+
+/* ------------------------------------------------------------------ */
+/* Hall of Fame: a lit "summit gallery" panel on the mountain backdrop */
+/* Always dark in both themes so the gold lighting reads the same.     */
+/* ------------------------------------------------------------------ */
+.hof-stage {
+  --hof-gold: #e2b25a;
+  --hof-gold-bright: #f7d58b;
+  --hof-line: rgba(226, 178, 90, 0.2);
+  color: #f5efe4;
+  background:
+    radial-gradient(120% 60% at 50% 0%, rgba(226, 178, 90, 0.09), transparent 62%),
+    linear-gradient(180deg, rgba(17, 14, 11, 0.95) 0%, rgba(9, 8, 7, 0.97) 100%);
+  border: 1px solid var(--hof-line);
+  box-shadow:
+    0 50px 120px -50px rgba(0, 0, 0, 0.65),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  isolation: isolate;
+}
+.hof-light-rig {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+  border-radius: inherit;
+}
+.hof-spot {
+  position: absolute;
+  top: -35%;
+  left: 50%;
+  width: 80%;
+  height: 85%;
+  transform: translateX(-50%);
+  background: radial-gradient(ellipse at 50% 0%, rgba(247, 213, 139, 0.3), rgba(247, 213, 139, 0.06) 45%, transparent 70%);
+}
+.hof-beam {
+  position: absolute;
+  top: -12%;
+  width: 30%;
+  height: 115%;
+  background: linear-gradient(180deg, rgba(247, 213, 139, 0.16), rgba(247, 213, 139, 0.03) 55%, transparent 80%);
+  clip-path: polygon(44% 0, 56% 0, 100% 100%, 0 100%);
+  filter: blur(8px);
+}
+.hof-beam--l { left: 4%; transform: rotate(-16deg); }
+.hof-beam--r { right: 4%; transform: rotate(16deg); }
+.hof-floor {
+  position: absolute;
+  left: 10%;
+  right: 10%;
+  bottom: 0;
+  height: 40%;
+  background: radial-gradient(ellipse at 50% 100%, rgba(255, 138, 61, 0.14), transparent 70%);
+}
+.hof-rule {
+  display: block;
+  width: 3rem;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--hof-gold));
+}
+.hof-rule.origin-left { background: linear-gradient(90deg, var(--hof-gold), transparent); }
+@media (min-width: 640px) { .hof-rule { width: 5rem; } }
+
+.hof-gold-text {
+  background-image: linear-gradient(100deg, #fff1cf 0%, #f2c46d 42%, #d4932e 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.hof-card {
+  position: relative;
+  border-radius: 1.5rem;
+  background: linear-gradient(160deg, rgba(40, 33, 26, 0.94), rgba(17, 15, 13, 0.97));
+  border: 1px solid var(--hof-line);
+  overflow: hidden;
+  transition:
+    transform 0.55s cubic-bezier(0.2, 0.7, 0.2, 1),
+    border-color 0.4s,
+    box-shadow 0.55s;
+}
+/* Cursor-following gold spotlight */
+.hof-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 0%), rgba(247, 213, 139, 0.12), transparent 60%);
+  opacity: 0;
+  transition: opacity 0.4s;
+  pointer-events: none;
+}
+/* Inner plaque frame */
+.hof-card::after {
+  content: '';
+  position: absolute;
+  inset: 9px;
+  border-radius: calc(1.5rem - 9px);
+  border: 1px solid rgba(226, 178, 90, 0.09);
+  pointer-events: none;
+  transition: border-color 0.4s;
+}
+.hof-card--featured {
+  background:
+    radial-gradient(90% 70% at 100% 0%, rgba(226, 178, 90, 0.12), transparent 60%),
+    linear-gradient(160deg, rgba(46, 37, 28, 0.96), rgba(17, 15, 13, 0.98));
+  border-color: rgba(226, 178, 90, 0.32);
+}
+.hof-card:hover {
+  transform: translateY(-8px);
+  border-color: rgba(247, 213, 139, 0.6);
+  box-shadow:
+    0 34px 70px -30px rgba(0, 0, 0, 0.75),
+    0 0 0 1px rgba(247, 213, 139, 0.22),
+    0 0 60px -14px rgba(226, 178, 90, 0.4);
+}
+.hof-card:hover::before { opacity: 1; }
+.hof-card:hover::after { border-color: rgba(247, 213, 139, 0.28); }
+
+.hof-portrait {
+  position: relative;
+  border-radius: 1.1rem;
+  padding: 3px;
+  background: linear-gradient(145deg, #f7d58b, #9a6a1f 42%, #f2c97a 68%, #7a5216);
+  box-shadow: 0 18px 40px -18px rgba(0, 0, 0, 0.8);
+  transition: box-shadow 0.5s;
+}
+.hof-portrait__inner {
+  height: 100%;
+  border-radius: calc(1.1rem - 3px);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 30% 18%, #3d3126, #15120f 72%);
+}
+.hof-portrait__mono {
+  display: inline-block;
+  background-image: linear-gradient(160deg, #fff3d6, #e2b25a 55%, #a8731f);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  transition: transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.hof-card:hover .hof-portrait { box-shadow: 0 18px 46px -14px rgba(226, 178, 90, 0.45); }
+.hof-card:hover .hof-portrait__mono { transform: scale(1.1); }
+
+.hof-name { transition: color 0.4s; }
+.hof-card:hover .hof-name { color: #fff8e8; }
+.hof-quote { color: rgba(245, 239, 228, 0.68); transition: color 0.4s; }
+.hof-card:hover .hof-quote { color: rgba(245, 239, 228, 0.88); }
+
+.hof-company {
+  color: var(--hof-gold-bright);
+  border: 1px solid var(--hof-line);
+  background: rgba(226, 178, 90, 0.08);
+  transition: background-color 0.4s, border-color 0.4s, box-shadow 0.4s;
+}
+.hof-card:hover .hof-company {
+  background: rgba(226, 178, 90, 0.18);
+  border-color: rgba(247, 213, 139, 0.6);
+  box-shadow: 0 0 24px -6px rgba(247, 213, 139, 0.55);
+}
+.hof-milestone {
+  border: 1px solid rgba(226, 178, 90, 0.22);
+  background: linear-gradient(90deg, rgba(226, 178, 90, 0.1), rgba(226, 178, 90, 0.02));
+}
+.hof-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: var(--hof-gold);
+  animation: node-pulse 1.8s ease-out infinite;
+}
+
+@media (hover: none) {
+  .hof-card:hover { transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hof-card, .hof-portrait__mono { transition: none; }
+  .hof-card:hover { transform: none; }
+  .hof-card:hover .hof-portrait__mono { transform: none; }
+  .hof-dot { animation: none; }
+}
+
 /* Stroke draw-in (used by the Gen AI pipeline diagram) */
 @keyframes draw-in {
   from { stroke-dashoffset: 1; }
