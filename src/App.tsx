@@ -21,6 +21,7 @@ import { RouterProvider, useRouter } from './lib/router';
 import { AuthProvider } from './context/AuthContext';
 import { refreshScrollTriggers } from './lib/anim';
 import { scrollToSection } from './lib/sectionNav';
+import { initSmoothScroll } from './lib/smoothScroll';
 
 // Pages
 import { HomePage } from './pages/HomePage';
@@ -34,6 +35,11 @@ import { RegisterPage } from './pages/RegisterPage';
 
 function AppContent() {
   const { currentPath, navigate } = useRouter();
+
+  // One smooth-scroll system for the whole site (Lenis driving GSAP ScrollTrigger)
+  useEffect(() => {
+    initSmoothScroll();
+  }, []);
 
   // Theme state: dark / light
   const [isDark, setIsDark] = useState<boolean>(() => {

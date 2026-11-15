@@ -4,10 +4,9 @@
  *
  * TopQ Academy - Navbar Component
  * Editorial floating navigation:
- * - Brand wordmark, desktop links, theme switch, auth session, primary CTA
+ * - Brand wordmark, homepage section links, theme switch, signed-in session, Get Guidance
  * - Elevates to a raised surface once the page is scrolled
- * - Full-height drawer: the live pages and homepage sections (same structure
- *   as the desktop links), Get Guidance
+ * - Small screens: a drawer with the same five homepage section links
  */
 
 import React, { useState, useEffect } from 'react';
@@ -17,20 +16,18 @@ import {
   ArrowRight,
   Menu,
   X,
-  Layers,
   ChevronRight,
   Sparkles,
   Award,
-  LogIn,
+  Cpu,
   LogOut,
-  LayoutDashboard,
-  HelpCircle,
-  MessageSquare,
+  Route,
+  Users,
 } from 'lucide-react';
 import { useRouter } from '../lib/router';
 import { useAuth } from '../context/AuthContext';
 import { BrandLogo } from './BrandLogo';
-import { useGoToSection } from '../lib/sectionNav';
+import { useGoHome, useGoToSection } from '../lib/sectionNav';
 
 interface NavbarProps {
   isDark: boolean;
@@ -41,19 +38,19 @@ interface NavbarProps {
 /** Single navigation structure shared by the desktop bar and the drawer. */
 type NavItem =
   | { kind: 'page'; path: string; label: string; icon: React.ElementType; tag: string }
-  | { kind: 'section'; id: string; label: string; icon: React.ElementType; tag: string };
+  /** `path` is the page the section lives on (homepage when omitted). */
+  | { kind: 'section'; id: string; path?: string; label: string; icon: React.ElementType; tag: string };
 
-const NAV_ITEMS: NavItem[] = [
-  { kind: 'page', path: '/genai', label: 'Gen AI Tracks', icon: Layers, tag: 'Programs, pathways & syllabus' },
-  { kind: 'page', path: '/aiimpact', label: 'AI Impact', icon: Sparkles, tag: 'Market signals & research' },
-  { kind: 'page', path: '/placementdesk', label: 'Placement Desk', icon: Award, tag: '500+ hiring partners & mock desks' },
+
+/** Homepage sections in the bar (and the drawer), in page order. */
+const HOME_LINKS: Extract<NavItem, { kind: 'section' }>[] = [
+  { kind: 'section', id: 'gen-ai', label: 'AI Lab', icon: Cpu, tag: 'Watch a multi-agent AI system at work' },
+  { kind: 'section', id: 'tracks', label: 'Pathways', icon: Route, tag: 'Choose what you want to build' },
+  { kind: 'section', id: 'placement', label: 'Why TopQ', icon: Award, tag: 'Mentorship, portfolio & referrals' },
+  { kind: 'section', id: 'ai-impact', label: 'AI Insights', icon: Sparkles, tag: 'The AI job market, in research & the news' },
+  { kind: 'section', id: 'alumni', label: 'Alumni', icon: Users, tag: 'Meet the minds building the future' },
 ];
 
-/** Homepage sections reachable from the drawer (not duplicated by a page above). */
-const DRAWER_SECTIONS: NavItem[] = [
-  { kind: 'section', id: 'faq', label: 'Admissions & FAQ', icon: HelpCircle, tag: 'Answers before you apply' },
-  { kind: 'section', id: 'contact', label: 'Contact & Enquiry', icon: MessageSquare, tag: 'Mysore campus & online batches' },
-];
 
 export const Navbar: React.FC<NavbarProps> = ({
   isDark,
@@ -65,13 +62,25 @@ export const Navbar: React.FC<NavbarProps> = ({
   const { navigate, currentPath } = useRouter();
   const { user, profile, logout } = useAuth();
 
+  // Night mode: while the homepage's dark hero is behind the bar, the bar uses dark tokens.
+  const [overNight, setOverNight] = useState(false);
+
   // Elevate navbar surface after slight scroll
   useEffect(() => {
-    const onScroll = () => setIsScrolled(window.scrollY > 24);
+    const onScroll = () => {
+      setIsScrolled(window.scrollY > 24);
+      const hero = currentPath === '/' ? document.getElementById('hero') : null;
+      setOverNight(Boolean(hero && hero.getBoundingClientRect().bottom > window.innerHeight * 0.45));
+    };
     window.addEventListener('scroll', onScroll, { passive: true });
     onScroll();
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
+    // the hero mounts with the route; re-check once it has rendered
+    const id = window.setTimeout(onScroll, 120);
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.clearTimeout(id);
+    };
+  }, [currentPath]);
 
   // Prevent background scroll when drawer is open
   useEffect(() => {
@@ -82,6 +91,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   }, [isMobileMenuOpen]);
 
   const goToSection = useGoToSection();
+  const goHome = useGoHome();
 
   // Close the drawer with Escape
   useEffect(() => {
@@ -96,24 +106,53 @@ export const Navbar: React.FC<NavbarProps> = ({
   const go = (item: NavItem) => {
     setIsMobileMenuOpen(false);
     if (item.kind === 'page') navigate(item.path);
-    else window.setTimeout(() => goToSection(item.id), 60);
+    else window.setTimeout(() => goToSection(item.id, item.path), 60);
   };
-  const isActive = (item: NavItem) => item.kind === 'page' && currentPath === item.path;
+
+  // Highlight the homepage section currently in view
+  const [activeSection, setActiveSection] = useState<string | null>(null);
+  useEffect(() => {
+    setActiveSection(null);
+    if (currentPath !== '/') return;
+    let io: IntersectionObserver | null = null;
+    const t = window.setTimeout(() => {
+      io = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((e) => {
+            if (e.isIntersecting) setActiveSection(e.target.id);
+            else setActiveSection((cur) => (cur === e.target.id ? null : cur));
+          });
+        },
+        // a section counts as "current" while it crosses the middle band of the screen
+        { rootMargin: '-45% 0px -50% 0px' }
+      );
+      HOME_LINKS.forEach((l) => {
+        const el = document.getElementById(l.id);
+        if (el) io?.observe(el);
+      });
+    }, 300);
+    return () => {
+      window.clearTimeout(t);
+      io?.disconnect();
+    };
+  }, [currentPath]);
 
   return (
     <>
       <header
-        className={`sticky top-0 z-50 w-full transition-all duration-300 ${
+        className={`sticky top-0 z-50 w-full transition-all duration-300 ${overNight && !isDark ? 'dark' : ''} ${
           isScrolled ? 'glass-nav' : 'bg-transparent border-b border-transparent'
         }`}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-[4.5rem] flex items-center justify-between gap-4">
-          {/* Brand Wordmark */}
+          {/* Brand Wordmark: always home (top of the homepage) */}
           <a
             href="/"
+            aria-label="TopQ Academy home"
             onClick={(e) => {
               e.preventDefault();
-              navigate('/');
+              setIsMobileMenuOpen(false);
+              goHome();
             }}
             className="flex items-center gap-2.5 whitespace-nowrap shrink-0 group focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] rounded-lg p-1 cursor-pointer"
           >
@@ -124,33 +163,39 @@ export const Navbar: React.FC<NavbarProps> = ({
             />
           </a>
 
-          {/* Desktop Links */}
-          <nav
-            aria-label="Main Navigation"
-            className="hidden lg:flex items-center gap-7 text-[0.8125rem] font-semibold"
-          >
-            {NAV_ITEMS.map((link) => (
-              <button
-                key={link.label}
-                onClick={() => go(link)}
-                className={`relative py-1 transition-colors cursor-pointer whitespace-nowrap group ${
-                  isActive(link) ? 'text-ink' : 'text-ink-muted hover:text-ink'
-                }`}
-              >
-                {link.label}
-                <span
-                  className={`absolute left-0 -bottom-0.5 h-[2px] rounded-full bg-[var(--accent)] transition-all duration-300 ${
-                    isActive(link) ? 'w-full' : 'w-0 group-hover:w-full'
+          {/* Homepage sections (other pages live in the menu drawer) */}
+          <nav aria-label="Homepage sections" className="hidden lg:flex items-center gap-8 text-[0.8125rem] font-semibold">
+            {HOME_LINKS.map((link) => {
+              const active = activeSection === link.id;
+              return (
+                <a
+                  key={link.id}
+                  href={`/#${link.id}`}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    go(link);
+                  }}
+                  aria-current={active ? 'location' : undefined}
+                  className={`relative py-1 whitespace-nowrap transition-colors group ${
+                    active ? 'text-ink' : 'text-ink-muted hover:text-ink'
                   }`}
-                />
-              </button>
-            ))}
+                >
+                  {link.label}
+                  <span
+                    aria-hidden="true"
+                    className={`absolute left-0 -bottom-0.5 h-[2px] rounded-full bg-[var(--accent)] transition-all duration-300 ${
+                      active ? 'w-full' : 'w-0 group-hover:w-full'
+                    }`}
+                  />
+                </a>
+              );
+            })}
           </nav>
 
           {/* Actions */}
           <div className="flex items-center gap-2 shrink-0">
-            {/* Auth session */}
-            {user || profile ? (
+            {/* Signed-in session (log in / register live in the menu drawer) */}
+            {(user || profile) && (
               <div className="flex items-center gap-1.5">
                 <button
                   onClick={() => navigate('/dashboard')}
@@ -169,22 +214,6 @@ export const Navbar: React.FC<NavbarProps> = ({
                   className="p-2 rounded-full text-ink-faint hover:text-rose-500 hover:bg-rose-500/10 transition-colors cursor-pointer"
                 >
                   <LogOut className="w-4 h-4" />
-                </button>
-              </div>
-            ) : (
-              <div className="hidden sm:flex items-center gap-1.5">
-                <button
-                  onClick={() => navigate('/login')}
-                  className="px-3.5 py-2 rounded-full text-xs font-bold text-ink-muted hover:text-ink transition-colors cursor-pointer flex items-center gap-1.5"
-                >
-                  <LogIn className="w-3.5 h-3.5" />
-                  <span>Log In</span>
-                </button>
-                <button
-                  onClick={() => navigate('/register')}
-                  className="btn btn-ghost btn-sm"
-                >
-                  Register
                 </button>
               </div>
             )}
@@ -212,12 +241,12 @@ export const Navbar: React.FC<NavbarProps> = ({
               <ArrowRight className="w-3.5 h-3.5" />
             </button>
 
-            {/* Drawer trigger */}
+            {/* Drawer trigger (small screens only; large screens show the links in the bar) */}
             <button
               onClick={() => setIsMobileMenuOpen(true)}
               aria-label="Open navigation menu"
               aria-expanded={isMobileMenuOpen}
-              className="p-2.5 rounded-full surface-tint text-ink transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] hover:scale-105 active:scale-95 cursor-pointer"
+              className="lg:hidden p-2.5 rounded-full surface-tint text-ink transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] hover:scale-105 active:scale-95 cursor-pointer"
               title="Open navigation menu"
             >
               <Menu className="w-[1.15rem] h-[1.15rem]" />
@@ -244,9 +273,18 @@ export const Navbar: React.FC<NavbarProps> = ({
               {/* Drawer header */}
               <div className="flex items-center justify-between border-b hairline pb-5">
                 <div className="space-y-1.5">
-                  <h3 className="text-ink">
+                  <a
+                    href="/"
+                    aria-label="TopQ Academy home"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      setIsMobileMenuOpen(false);
+                      goHome();
+                    }}
+                    className="inline-block text-ink rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+                  >
                     <BrandLogo size={34} />
-                  </h3>
+                  </a>
                   <p className="text-[11px] font-medium text-ink-faint">
                     Navigation
                   </p>
@@ -261,96 +299,34 @@ export const Navbar: React.FC<NavbarProps> = ({
                 </button>
               </div>
 
-              {/* Mobile-only auth shortcuts */}
-              {!user && !profile && (
-                <div className="grid grid-cols-2 gap-2.5 sm:hidden">
-                  <button
-                    onClick={() => {
-                      setIsMobileMenuOpen(false);
-                      navigate('/login');
-                    }}
-                    className="btn btn-ghost btn-sm w-full"
-                  >
-                    <LogIn className="w-3.5 h-3.5" />
-                    <span>Log In</span>
-                  </button>
-                  <button
-                    onClick={() => {
-                      setIsMobileMenuOpen(false);
-                      navigate('/register');
-                    }}
-                    className="btn btn-primary btn-sm w-full"
-                  >
-                    Register
-                  </button>
-                </div>
-              )}
-
-              {/* Pages & sections */}
-              <div className="space-y-2.5">
-                <div className="eyebrow">Explore TopQ</div>
-                <div className="space-y-1.5">
-                  {[...NAV_ITEMS.filter((i) => i.kind === 'page'), ...DRAWER_SECTIONS].map((item) => {
-                    const Icon = item.icon;
-                    return (
-                      <button
-                        key={item.label}
-                        onClick={() => go(item)}
-                        className="w-full flex items-center justify-between p-3.5 rounded-2xl surface-tint hover:border-[var(--accent)] transition-all text-left group cursor-pointer"
-                      >
-                        <div className="flex items-center gap-3">
-                          <div className="w-9 h-9 rounded-xl bg-[var(--accent-soft)] text-accent flex items-center justify-center">
-                            <Icon className="w-4 h-4" />
-                          </div>
-                          <div>
-                            <div className="text-sm font-bold text-ink group-hover:text-accent transition-colors">{item.label}</div>
-                            <div className="text-[10px] text-ink-faint font-medium">{item.tag}</div>
-                          </div>
-                        </div>
-                        <ChevronRight className="w-4 h-4 text-ink-faint group-hover:text-accent group-hover:translate-x-0.5 transition-all" />
-                      </button>
-                    );
-                  })}
-                  {(user || profile) && (
+              {/* The five homepage sections, nothing else */}
+              <nav aria-label="Homepage sections" className="space-y-1.5">
+                {HOME_LINKS.map((item) => {
+                  const Icon = item.icon;
+                  const active = activeSection === item.id;
+                  return (
                     <button
-                      onClick={() => {
-                        setIsMobileMenuOpen(false);
-                        navigate('/dashboard');
-                      }}
-                      className="w-full flex items-center justify-between p-3.5 rounded-2xl surface-tint hover:border-[var(--accent)] transition-all text-left group cursor-pointer"
+                      key={item.id}
+                      onClick={() => go(item)}
+                      aria-current={active ? 'location' : undefined}
+                      className={`w-full flex items-center justify-between p-3.5 rounded-2xl surface-tint transition-all text-left group cursor-pointer ${
+                        active ? 'border-[var(--accent)]' : 'hover:border-[var(--accent)]'
+                      }`}
                     >
                       <div className="flex items-center gap-3">
                         <div className="w-9 h-9 rounded-xl bg-[var(--accent-soft)] text-accent flex items-center justify-center">
-                          <LayoutDashboard className="w-4 h-4" />
+                          <Icon className="w-4 h-4" />
                         </div>
                         <div>
-                          <div className="text-sm font-bold text-ink group-hover:text-accent transition-colors">Student Dashboard</div>
-                          <div className="text-[10px] text-ink-faint font-medium">My enrolled cohorts &amp; labs</div>
+                          <div className="text-sm font-bold text-ink group-hover:text-accent transition-colors">{item.label}</div>
+                          <div className="text-[10px] text-ink-faint font-medium">{item.tag}</div>
                         </div>
                       </div>
                       <ChevronRight className="w-4 h-4 text-ink-faint group-hover:text-accent group-hover:translate-x-0.5 transition-all" />
                     </button>
-                  )}
-                </div>
-              </div>
-            </div>
-
-            {/* Drawer footer action */}
-            <div className="pt-4 border-t hairline space-y-2.5">
-              <button
-                type="button"
-                onClick={() => {
-                  setIsMobileMenuOpen(false);
-                  onOpenGuidance();
-                }}
-                className="btn btn-accent w-full"
-              >
-                <span>Get Guidance</span>
-                <ArrowRight className="w-4 h-4" />
-              </button>
-              <div className="text-center text-[10px] text-ink-faint">
-                Direct Mysore Campus (Saraswathipuram) &amp; Live Online Batches
-              </div>
+                  );
+                })}
+              </nav>
             </div>
           </div>
         </div>

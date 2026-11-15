@@ -8,6 +8,7 @@
  */
 
 import React, { useState, useEffect, useCallback } from 'react';
+import { scrollToSection as goToSectionOnPage } from '../lib/sectionNav';
 
 interface NavSection {
   id: string;
@@ -18,12 +19,13 @@ interface NavSection {
 
 const NAV_SECTIONS: NavSection[] = [
   { id: 'hero', label: 'Overview', zone: 'Alpine Base Camp', altitude: '1,200m' },
-  { id: 'certifications', label: 'Certifications', zone: 'Alpine Valley Stream', altitude: '1,300m' },
-  { id: 'gen-ai', label: 'Gen AI Matrix', zone: 'Alpine Stream', altitude: '1,500m' },
-  { id: 'tracks', label: 'Learning Tracks', zone: 'Misty Pine Ridge', altitude: '1,990m' },
-  { id: 'ai-impact', label: 'AI Impact', zone: 'Glacier Cirque', altitude: '4,010m' },
-  { id: 'placement', label: 'Placement Desk', zone: 'The Summit Pass', altitude: '4,400m' },
-  { id: 'faq', label: 'Admissions & FAQ', zone: 'Summit Pinnacle', altitude: '4,800m' },
+  // page order; the zones/altitudes keep climbing top to bottom
+  { id: 'gen-ai', label: 'Gen AI Matrix', zone: 'Alpine Valley Stream', altitude: '1,300m' },
+  { id: 'tracks', label: 'Learning Tracks', zone: 'Alpine Stream', altitude: '1,500m' },
+  { id: 'placement', label: 'TopQ Advantage', zone: 'Misty Pine Ridge', altitude: '1,990m' },
+  { id: 'certifications', label: 'Certifications', zone: 'Glacier Cirque', altitude: '4,010m' },
+  { id: 'ai-impact', label: 'AI Impact', zone: 'The Summit Pass', altitude: '4,400m' },
+  { id: 'alumni', label: 'Alumni Network', zone: 'Summit Pinnacle', altitude: '4,800m' },
 ];
 
 export const SideDockNavigation: React.FC = () => {
@@ -55,10 +57,7 @@ export const SideDockNavigation: React.FC = () => {
   }, []);
 
   const scrollToSection = useCallback((id: string) => {
-    const el = document.getElementById(id);
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth' });
-    }
+    goToSectionOnPage(id);
   }, []);
 
   const activeIndex = NAV_SECTIONS.findIndex((s) => s.id === activeId);

@@ -12,6 +12,7 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import { X, ArrowUp } from 'lucide-react';
+import { scrollToY } from '../lib/smoothScroll';
 
 /** Official WhatsApp logo glyph (brand SVG path) */
 const WhatsAppGlyph: React.FC<{ className?: string }> = ({ className }) => (
@@ -38,7 +39,7 @@ export const WhatsAppButton: React.FC = () => {
   }, []);
 
   const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    scrollToY(0);
   };
 
   const openCard = () => {

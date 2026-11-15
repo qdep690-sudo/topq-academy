@@ -6,13 +6,16 @@
  * The site-wide, fixed mountain environment that sits behind all page content.
  *
  * One master GSAP timeline is scrubbed by a single document-level ScrollTrigger
- * (start: 0 → end: 'max'). 0% page scroll = base camp, 100% = summit:
+ * (start: 0 → the Alumni section). 0% page scroll = base camp, 100% = summit:
  *  - the climber follows the trail <path> via MotionPathPlugin
  *  - the walked trail lights up via stroke-dashoffset on that same path
  *  - the camera (SVG viewBox) follows keyframes sampled from that same path:
  *    wide establishing shot → follows the climber → panorama at the summit
  *  - walk cycle, facing, milestones, sky, sun, clouds and parallax are timeline-driven
- * Nothing autoplays; scrolling up plays the identical timeline in reverse.
+ * The climb is scrubbed (scrolling up plays it in reverse). On arrival at the
+ * summit a short time-based celebration plays: the climber lifts the TopQ flag
+ * overhead and keeps waving it while the visitor stays there; scrolling back
+ * down the mountain lowers it again.
  * Progress is published to the shared journey store for the top progress bar.
  */
 
@@ -399,6 +402,8 @@ export const MountainBackground: React.FC<MountainBackgroundProps> = ({ isDark }
       setJourneyState({ progress: r, altitude, zone });
     };
 
+    // the summit celebration runs outside the scrubbed timeline; killed on cleanup
+    const celebration = { tl: null as gsap.core.Timeline | null };
     const ctx = gsap.context(() => {
       /* Static per-layout setup */
       const pxPerUnitMid = h / spanFollow;
@@ -411,7 +416,7 @@ export const MountainBackground: React.FC<MountainBackgroundProps> = ({ isDark }
       if (labelsRef.current) labelsRef.current.style.display = labelsVisible ? '' : 'none';
       gsap.set(climberScaleRef.current, { scale: climberScale, svgOrigin: '0 0' });
       gsap.set(flagSwingRef.current, { svgOrigin: '5 -92' });
-      gsap.set(raiseArmRef.current, { svgOrigin: '1 -31' });
+      gsap.set(raiseArmRef.current, { svgOrigin: '1 -31', rotation: 70 }); // flag held low until the summit
       gsap.set(legFrontRef.current, { svgOrigin: '0 -17' });
       gsap.set(legBackRef.current, { svgOrigin: '0 -17' });
       gsap.set(armRef.current, { svgOrigin: '1 -31' });
@@ -444,8 +449,31 @@ export const MountainBackground: React.FC<MountainBackgroundProps> = ({ isDark }
       gsap.set(warmRef.current, { opacity: 0 });
       gsap.set(veilRef.current, { opacity: 1 });
 
+      /* Summit celebration (time-based, not scrubbed): lift the flag, then keep waving */
+      let waving = false;
+      const startWave = () => {
+        waving = true;
+        celebration.tl?.kill();
+        celebration.tl = gsap
+          .timeline()
+          .to(raiseArmRef.current, { rotation: -14, duration: 0.85, ease: 'back.out(1.5)' })
+          .to(flagSwingRef.current, { skewY: -6, duration: 0.4, ease: 'power2.out' }, '<0.3')
+          .to(raiseArmRef.current, { rotation: 10, duration: 0.75, ease: 'sine.inOut', repeat: -1, yoyo: true })
+          .to(flagSwingRef.current, { skewY: 8, duration: 0.55, ease: 'sine.inOut', repeat: -1, yoyo: true }, '<');
+      };
+      const stopWave = () => {
+        waving = false;
+        celebration.tl?.kill();
+        celebration.tl = gsap
+          .timeline()
+          .to(raiseArmRef.current, { rotation: 70, duration: 0.45, ease: 'power2.in' })
+          .to(flagSwingRef.current, { skewY: 0, duration: 0.3 }, '<');
+      };
+
       const render = () => {
         const p = tl.progress();
+        if (p >= 0.975 && !waving) startWave();
+        else if (p < 0.955 && waving) stopWave();
         world.setAttribute('viewBox', `${cam.x.toFixed(2)} ${cam.y.toFixed(2)} ${cam.w.toFixed(2)} ${cam.h.toFixed(2)}`);
         // Parallax: distant layers sink slowly as we gain height
         if (farARef.current) farARef.current.style.transform = `translate3d(0, ${(p * h * 0.1).toFixed(1)}px, 0)`;
@@ -458,12 +486,17 @@ export const MountainBackground: React.FC<MountainBackgroundProps> = ({ isDark }
       };
 
       /* Master timeline: one document-level trigger. The climb completes as the
-         footer comes into view (so the summit arrival happens in the open window
-         above it) and then holds at the summit through the footer. Without a
-         footer (e.g. admin) it spans the full document. Re-evaluated on refresh. */
+         Alumni section reaches the middle of the screen (the summit), then holds
+         there through the rest of the page. Pages without it fall back to the
+         site footer, then the full document. Re-evaluated on refresh. */
       const climbEnd = () => {
         const max = ScrollTrigger.maxScroll(window);
-        const footer = document.querySelector('footer');
+        const alumni = document.getElementById('alumni');
+        if (alumni) {
+          const top = alumni.getBoundingClientRect().top + window.scrollY;
+          return clamp(top - window.innerHeight * 0.5, window.innerHeight, max);
+        }
+        const footer = document.querySelector('footer.panel-invert');
         if (!footer) return max;
         const footerTop = footer.getBoundingClientRect().top + window.scrollY;
         return clamp(footerTop - window.innerHeight * 0.6, window.innerHeight, max);
@@ -476,6 +509,8 @@ export const MountainBackground: React.FC<MountainBackgroundProps> = ({ isDark }
           start: 0,
           end: climbEnd,
           scrub: 0.6,
+          // measure after the page's pinned sections have added their scroll space
+          refreshPriority: -1,
           // A refresh (route change, content resize) can interrupt the scrub's
           // catch-up tween mid-way; snap straight to the true scroll progress.
           onRefresh: (self) => {
@@ -533,11 +568,9 @@ export const MountainBackground: React.FC<MountainBackgroundProps> = ({ isDark }
       tl.to(bodyRef.current, { y: 0, duration: 0.01 }, WALK_END);
       tl.set(climberFlipRef.current, { scaleX: 1 }, WALK_END);
       tl.to(armRef.current, { opacity: 0, duration: 0.01 }, WALK_END);
-      /* The arm appears holding the flag low, lifts it up, then swings it */
+      /* The flag arm appears, holding the flag low; the lift and the wave are the
+         time-based celebration above (render() starts it on arrival) */
       tl.to(raiseArmRef.current, { opacity: 1, duration: 0.005 }, WALK_END);
-      tl.fromTo(raiseArmRef.current, { rotation: 70 }, { rotation: -12, duration: 0.015, ease: 'power2.inOut', immediateRender: false }, WALK_END);
-      tl.fromTo(raiseArmRef.current, { rotation: -12 }, { rotation: 12, duration: 0.0035, repeat: 9, yoyo: true, ease: 'sine.inOut', immediateRender: false }, 0.965);
-      tl.fromTo(flagSwingRef.current, { skewY: -7 }, { skewY: 7, duration: 0.004, repeat: 9, yoyo: true, ease: 'sine.inOut', immediateRender: false }, 0.96);
 
       /* 7b. Zone labels fade in once zoomed in on the climber, out for the panorama */
       tl.to(labelsRef.current, { opacity: 1, duration: 0.08 }, 0.06);
@@ -563,6 +596,7 @@ export const MountainBackground: React.FC<MountainBackgroundProps> = ({ isDark }
 
     return () => {
       window.clearTimeout(settle);
+      celebration.tl?.kill();
       ctx.revert();
     };
   }, [reduced, buildKey]);

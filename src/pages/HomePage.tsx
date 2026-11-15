@@ -40,21 +40,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenGuidance, onExploreTra
 
       <MountainGap />
 
-      {/* Band 0: Industry-recognized certifications */}
-      <Band>
-        <Certifications />
-      </Band>
-
-      <MountainGap />
-
-      {/* Band 1: Enterprise ecosystem (edge-to-edge strip) */}
-      <Band flush>
-        <AlumniMarquee />
-      </Band>
-
-      <MountainGap />
-
-      {/* Band 1b: Interactive Gen AI wave */}
+      {/* Band 1: Interactive Gen AI systems & agent pipelines */}
       <Band>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-20 sm:pb-24">
           <GenAIArchitecture />
@@ -63,7 +49,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenGuidance, onExploreTra
 
       <MountainGap />
 
-      {/* Band 2: Zone 1-2 — Learning pathways & core features */}
+      {/* Band 2: Learning pathways & core features */}
       <Band>
         <CourseTracks onOpenSyllabus={(track) => onOpenGuidance(track)} />
         {/* <CoreFeatures /> */}
@@ -71,16 +57,30 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenGuidance, onExploreTra
 
       <MountainGap />
 
-      {/* Band 4: Research signals */}
-      <Band>
-        <IndustryInsights onCta={() => onOpenGuidance()} />
+      {/* Band 3: Enterprise ecosystem (edge-to-edge strip) */}
+      <Band flush>
+        <AlumniMarquee />
       </Band>
 
       <MountainGap />
 
-      {/* Band 4b: The TopQ Advantage (stats + career advantages) */}
+      {/* Band 3b: The TopQ Advantage (stats + career advantages) */}
       <Band>
         <TopQAdvantage />
+      </Band>
+
+      <MountainGap />
+
+      {/* Band 4: Industry-recognized certifications */}
+      <Band>
+        <Certifications />
+      </Band>
+
+      <MountainGap />
+
+      {/* Band 4b: Research signals */}
+      <Band>
+        <IndustryInsights onCta={() => onOpenGuidance()} />
       </Band>
 
       <MountainGap />

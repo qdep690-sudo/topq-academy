@@ -35,6 +35,7 @@ import {
   SkipForward,
 } from 'lucide-react';
 import { Reveal, gsap, ScrollTrigger } from '../lib/anim';
+import { scrollToY } from '../lib/smoothScroll';
 
 /* ------------------------------------------------------------------ */
 /* Pillar content (unchanged)                                          */
@@ -614,7 +615,7 @@ export const GenAIArchitecture: React.FC = () => {
     const k = clamp(n, 0, FINAL);
     const st = stRef.current;
     if (st) {
-      window.scrollTo({ top: Math.round(st.start + (st.end - st.start) * ((k + 0.5) / N)), behavior: 'smooth' });
+      scrollToY(Math.round(st.start + (st.end - st.start) * ((k + 0.5) / N)));
     } else {
       setStep(k);
     }

@@ -3,40 +3,62 @@
  * SPDX-License-Identifier: Apache-2.0
  *
  * TopQ Academy - Footer Component
- * Inverted editorial footer: CTA banner, four link columns, preserved
- * contact details and legal links, and a giant TopQacademY wordmark whose
- * letters rise into place, scrubbed to scroll.
+ * Inverted editorial footer: brand + tappable contact details (maps, dialer,
+ * mail), link columns for what is on the site today, legal links, and a
+ * giant TopQacademY wordmark whose letters rise into place, scrubbed to scroll.
  */
 
 import React, { useLayoutEffect, useRef } from 'react';
-import { ArrowRight, MapPin, Phone, Mail } from 'lucide-react';
-import { Reveal, gsap, prefersReducedMotion } from '../lib/anim';
+import { MapPin, Phone, Mail } from 'lucide-react';
+import { gsap, prefersReducedMotion } from '../lib/anim';
 import { BrandLogo, BRAND_ORANGE } from './BrandLogo';
-import { useGoToSection } from '../lib/sectionNav';
+import { useGoHome, useGoToSection } from '../lib/sectionNav';
+import { useRouter } from '../lib/router';
 
 interface FooterProps {
   onOpenGuidance: () => void;
   onExploreTracks: () => void;
 }
 
+/** Contact details, each opening the right app: maps, dialer, mail. */
+const ADDRESS = '1st main, Saraswathipuram, Mysore, KA 570009';
+const PHONE_DISPLAY = '+91 99845042209';
+const EMAIL = 'topqacademy@gmail.com';
+const CONTACTS = [
+  {
+    icon: MapPin,
+    label: ADDRESS,
+    href: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`TopQ Academy, ${ADDRESS}`)}`,
+    external: true,
+  },
+  { icon: Phone, label: PHONE_DISPLAY, href: `tel:${PHONE_DISPLAY.replace(/\s+/g, '')}`, external: false },
+  { icon: Mail, label: EMAIL, href: `mailto:${EMAIL}`, external: false },
+];
+
+/**
+ * Links: `#id` = homepage section, `/path#id` = section on another page,
+ * `/path` = page. '#' alone = no page yet (shown as plain text).
+ */
 const LINK_COLUMNS: { title: string; links: { label: string; href: string }[] }[] = [
   {
+    // the learning pathways on the site today
     title: 'Programs',
     links: [
-      { label: 'Gen AI & Large Language Models', href: '#tracks' },
-      { label: 'Autonomous Multi-Agent Systems', href: '#tracks' },
-      { label: 'Enterprise RAG & Vector Databases', href: '#tracks' },
-      { label: 'Full-Stack Cloud Engineering', href: '#tracks' },
-      { label: 'Applied Data Science & ML', href: '#tracks' },
+      { label: 'GenAI & Agents', href: '#tracks' },
+      { label: 'AI & ML Engineer', href: '#tracks' },
+      { label: 'Data Science & Data Engineer', href: '#tracks' },
     ],
   },
   {
     title: 'Resources',
     links: [
-      { label: 'Placement Desk & Salaried Roles', href: '#placement' },
-      { label: 'AI Research Reports & Surveys', href: '#ai-impact' },
-      { label: 'Mysore Campus Tour', href: '#contact' },
-      { label: 'Student FAQs', href: '#faq' },
+      { label: 'Gen AI Systems & Agent Pipelines', href: '#gen-ai' },
+      { label: 'The TopQ Advantage', href: '#placement' },
+      { label: 'Certifications', href: '#certifications' },
+      { label: 'AI Job Market Research', href: '#ai-impact' },
+      { label: 'Alumni Network', href: '#alumni' },
+      { label: 'Placement Desk', href: '/placementdesk' },
+      { label: 'Student FAQs', href: '/placementdesk#faq' },
     ],
   },
   {
@@ -129,8 +151,10 @@ const Wordmark: React.FC = () => {
   );
 };
 
-export const Footer: React.FC<FooterProps> = ({ onOpenGuidance, onExploreTracks }) => {
+export const Footer: React.FC<FooterProps> = () => {
   const goToSection = useGoToSection();
+  const goHome = useGoHome();
+  const { navigate } = useRouter();
   return (
     <footer
       className="relative z-10 panel-invert grain overflow-hidden mt-20"
@@ -144,59 +168,39 @@ export const Footer: React.FC<FooterProps> = ({ onOpenGuidance, onExploreTracks 
       />
 
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 sm:pt-20 pb-28 sm:pb-10 space-y-14">
-        {/* CTA banner */}
-        <Reveal className="flex flex-col lg:flex-row items-start lg:items-end justify-between gap-8 border-b border-white/10 pb-14">
-          <div className="space-y-3 text-left max-w-xl">
-            <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.22em] opacity-60">
-              Next Cohort · Mysore &amp; Online
-            </span>
-            <h3 className="font-display text-3xl sm:text-5xl font-bold leading-[1.08] tracking-tight">
-              Elevate Your Career with{' '}
-              <span className="text-aurora">TopQ Academy</span>
-            </h3>
-            <p className="text-[0.8125rem] sm:text-sm opacity-70 leading-relaxed">
-              Join the next cohort in Mysore or Online. Scholarships and
-              corporate fee waivers open now.
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-3 shrink-0">
-            <button
-              onClick={onExploreTracks}
-              className="btn border border-white/25 text-[color:inherit] hover:border-white/60 hover:-translate-y-0.5"
-            >
-              Explore All Tracks
-            </button>
-            <button onClick={onOpenGuidance} className="btn btn-accent">
-              <span>Get Guidance</span>
-              <ArrowRight className="w-4 h-4" />
-            </button>
-          </div>
-        </Reveal>
-
         {/* Columns */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-10 text-left text-xs">
           {/* Brand info */}
           <div className="space-y-4">
-            <BrandLogo size={38} />
+            <a
+              href="/"
+              aria-label="TopQ Academy home"
+              onClick={(e) => {
+                e.preventDefault();
+                goHome();
+              }}
+              className="inline-block rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-2)]"
+            >
+              <BrandLogo size={38} />
+            </a>
             <p className="leading-relaxed opacity-65">
               Building production-grade Generative AI, autonomous agents, and
               modern software skills.
             </p>
-            <div className="space-y-2 pt-1 text-[11px]">
-              <div className="flex items-center gap-2 opacity-80">
-                <MapPin className="w-3.5 h-3.5 text-[var(--accent-2)] shrink-0" />
-                <span>1st main, Saraswathipuram, Mysore, KA 570009</span>
-              </div>
-              <div className="flex items-center gap-2 opacity-80">
-                <Phone className="w-3.5 h-3.5 text-[var(--accent-2)] shrink-0" />
-                <span>+91 99845042209</span>
-              </div>
-              <div className="flex items-center gap-2 opacity-80">
-                <Mail className="w-3.5 h-3.5 text-[var(--accent-2)] shrink-0" />
-                <span>topqacademy@gmail.com</span>
-              </div>
-            </div>
+            <ul className="space-y-2 pt-1 text-[11px]">
+              {CONTACTS.map(({ icon: Icon, label, href, external }) => (
+                <li key={href}>
+                  <a
+                    href={href}
+                    {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                    className="group inline-flex items-start gap-2 opacity-80 hover:opacity-100 hover:text-[var(--accent-2)] transition-all"
+                  >
+                    <Icon className="w-3.5 h-3.5 mt-px text-[var(--accent-2)] shrink-0" />
+                    <span className="underline-offset-2 group-hover:underline">{label}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
           </div>
 
           {LINK_COLUMNS.map((col) => (
@@ -209,10 +213,12 @@ export const Footer: React.FC<FooterProps> = ({ onOpenGuidance, onExploreTracks 
                   <li key={link.label}>
                     {link.href.length > 1 ? (
                       <a
-                        href={`/${link.href}`}
+                        href={link.href.startsWith('/') ? link.href : `/${link.href}`}
                         onClick={(e) => {
                           e.preventDefault();
-                          goToSection(link.href.slice(1));
+                          const [path, id] = link.href.split('#');
+                          if (id) goToSection(id, path || '/');
+                          else navigate(path);
                         }}
                         className="opacity-75 hover:opacity-100 hover:text-[var(--accent-2)] transition-all"
                       >

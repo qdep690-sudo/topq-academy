@@ -28,6 +28,9 @@ interface Ring {
   phase: number;
 }
 
+/** Orbiting tech-logo chips around the headline. Off: the hero keeps only its particle field. */
+const SHOW_TECH_LOGOS = false;
+
 const CLOUD = TECH_STACKS.filter((t) => t.layer === 'cloud');
 const FRAMEWORKS = TECH_STACKS.filter((t) => t.layer !== 'cloud');
 
@@ -80,7 +83,8 @@ const Particles: React.FC<{ pointer: React.MutableRefObject<{ x: number; y: numb
     });
     io.observe(canvas);
 
-    const isDark = () => document.documentElement.classList.contains('dark');
+    // follow the nearest theme scope (the hero is always a dark stage)
+    const isDark = () => canvas.closest('.dark') !== null;
 
     let last = performance.now();
     function tick(now: number) {
@@ -170,6 +174,14 @@ export const HeroOrbit: React.FC = () => {
     host.addEventListener('pointermove', onMove);
     host.addEventListener('pointerleave', onLeave);
 
+    // No logos: only the particles' pointer tracking is needed, no orbit loop.
+    if (!SHOW_TECH_LOGOS) {
+      return () => {
+        host.removeEventListener('pointermove', onMove);
+        host.removeEventListener('pointerleave', onLeave);
+      };
+    }
+
     const angles = RINGS.map((ring) => ring.phase);
     const speedScale = RINGS.map(() => 1);
     const lean = { x: 0, y: 0 };
@@ -196,6 +208,22 @@ export const HeroOrbit: React.FC = () => {
       const ty = p.active ? (p.y / H - 0.5) : 0;
       lean.x += (tx - lean.x) * Math.min(1, dt * 0.004);
       lean.y += (ty - lean.y) * Math.min(1, dt * 0.004);
+
+      // Copy blocks (relative to the stage): chips fade back while they pass behind text
+      const sr = stage!.getBoundingClientRect();
+      const copy = Array.from(host.querySelectorAll<HTMLElement>('[data-hero-copy]')).map((n) => {
+        const r = n.getBoundingClientRect();
+        return { l: r.left - sr.left - 28, r: r.right - sr.left + 28, t: r.top - sr.top - 20, b: r.bottom - sr.top + 20 };
+      });
+      const clearOfCopy = (x: number, y: number) => {
+        let f = 1;
+        for (const c of copy) {
+          const dx = Math.max(c.l - x, 0, x - c.r);
+          const dy = Math.max(c.t - y, 0, y - c.b);
+          f = Math.min(f, Math.min(1, Math.hypot(dx, dy) / 70));
+        }
+        return f; // 0 = right behind copy .. 1 = clear
+      };
 
       let k = 0;
       RINGS.forEach((ring, ri) => {
@@ -228,7 +256,7 @@ export const HeroOrbit: React.FC = () => {
           const damp = W < 640 ? 0.4 : W < 1280 ? 0.55 : 1;
           const scale = (0.62 + depth * 0.5) * (W < 640 ? 0.8 : 1);
           el.style.transform = `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%) scale(${scale})`;
-          el.style.opacity = String((0.35 + depth * 0.65) * damp);
+          el.style.opacity = String((0.35 + depth * 0.65) * damp * (0.1 + 0.9 * clearOfCopy(x, y)));
           el.style.filter = depth < 0.35 ? `blur(${(0.35 - depth) * 5}px)` : 'none';
           el.style.zIndex = String(Math.round(depth * 10));
         });
@@ -259,6 +287,8 @@ export const HeroOrbit: React.FC = () => {
   return (
     <div ref={stageRef} className="hero-orbit absolute inset-0 z-0 overflow-hidden" aria-hidden="true">
       {!reduced && <Particles pointer={pointer} />}
+      {SHOW_TECH_LOGOS && (
+      <>
       {/* orbit paths, kept in sync with the chips */}
       <svg className="absolute inset-0 w-full h-full pointer-events-none">
         {RINGS.map((_, ri) => (
@@ -289,6 +319,8 @@ export const HeroOrbit: React.FC = () => {
             </div>
           );
         })
+      )}
+      </>
       )}
     </div>
   );

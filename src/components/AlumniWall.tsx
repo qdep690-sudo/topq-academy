@@ -3,14 +3,9 @@
  * SPDX-License-Identifier: Apache-2.0
  *
  * TopQ Academy - AlumniWall Component (#alumni)
- * "Meet the Minds Building the Future": a full-width, continuously moving wall
- * of alumni cards.
- * - Row 1 (profile cards) drifts right → left, row 2 (story cards) left → right.
- * - Each row loops seamlessly (the set is rendered twice; position wraps at one
- *   set width), pauses while a card is hovered, and can be dragged / swiped.
- * - Hovering or focusing a card lifts it forward, a warm spotlight follows the
- *   pointer and an overlay reveals the full story.
- * - Rows only animate while on screen. Reduced motion: a static grid.
+ * "Meet the Minds Building the Future": a simple, single row of compact
+ * alumni cards (initials, name, role, company) drifting slowly; pauses on
+ * hover, can be dragged / swiped, idles off screen. Reduced motion: a grid.
  *
  * ALUMNI entries marked `sample: true` are illustrative placeholders, not real
  * graduates. While any remain, the wall shows a visible "illustrative
@@ -19,9 +14,8 @@
  */
 
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { Quote, Trophy, MoveHorizontal } from 'lucide-react';
 import { siAccenture, siInfosys, siTcs, siWipro, siZoho, type SimpleIcon } from 'simple-icons';
-import { SplitWords, gsap, prefersReducedMotion } from '../lib/anim';
+import { gsap, prefersReducedMotion } from '../lib/anim';
 
 interface Alumnus {
   name: string;
@@ -99,9 +93,6 @@ const ALUMNI: Alumnus[] = [
   },
 ];
 
-/** Row 2 shows the same people as story cards, in a different order. */
-const STORY_ORDER = [3, 0, 4, 1, 5, 2];
-
 const initials = (name: string) =>
   name
     .split(' ')
@@ -151,76 +142,23 @@ const Company: React.FC<{ person: Alumnus }> = ({ person }) => (
   </span>
 );
 
-/** Spotlight follows the pointer across the hovered card. */
-const trackPointer = (e: React.PointerEvent<HTMLElement>) => {
-  const r = e.currentTarget.getBoundingClientRect();
-  e.currentTarget.style.setProperty('--mx', `${e.clientX - r.left}px`);
-  e.currentTarget.style.setProperty('--my', `${e.clientY - r.top}px`);
-};
-
-const ProfileCard: React.FC<{ person: Alumnus; index: number; hidden?: boolean }> = ({ person, index, hidden }) => (
-  <div className="aw-float" style={{ animationDelay: `${(index % 4) * -1.3}s` }}>
-    <article
-      className="aw-card aw-card--profile"
-      tabIndex={hidden ? -1 : 0}
-      aria-hidden={hidden || undefined}
-      aria-label={hidden ? undefined : `${person.name}, ${person.role} at ${person.company}`}
-      onPointerMove={trackPointer}
-    >
-      <div className="flex items-center gap-4">
-        <Avatar person={person} index={index} size={64} />
-        <div className="min-w-0">
-          <div className="font-display text-lg font-bold leading-tight text-ink truncate">{person.name}</div>
-          <div className="text-[13px] font-medium text-ink-muted truncate">{person.role}</div>
-          <div className="mt-1">
-            <Company person={person} />
-          </div>
-        </div>
+/** Compact alumni card: initials, name, role and company. */
+const AlumniCard: React.FC<{ person: Alumnus; index: number; hidden?: boolean }> = ({ person, index, hidden }) => (
+  <article
+    className="aw-card aw-card--simple"
+    tabIndex={hidden ? -1 : 0}
+    aria-hidden={hidden || undefined}
+    aria-label={hidden ? undefined : `${person.name}, ${person.role} at ${person.company}`}
+  >
+    <Avatar person={person} index={index} size={44} />
+    <div className="min-w-0">
+      <div className="text-[15px] font-bold leading-tight text-ink truncate">{person.name}</div>
+      <div className="mt-0.5 text-[12px] text-ink-muted truncate">{person.role}</div>
+      <div className="mt-1">
+        <Company person={person} />
       </div>
-      <div className="aw-milestone mt-4">
-        <Trophy className="w-3.5 h-3.5 shrink-0" />
-        <span className="truncate">{person.milestone}</span>
-      </div>
-      <p className="mt-3 text-[13px] leading-relaxed text-ink-muted line-clamp-2">“{person.testimonial}”</p>
-
-      <div className="aw-more" aria-hidden="true">
-        <Quote className="w-4 h-4 text-accent" />
-        <p className="mt-1.5 text-[13px] leading-relaxed text-ink">{person.testimonial}</p>
-      </div>
-    </article>
-  </div>
-);
-
-const StoryCard: React.FC<{ person: Alumnus; index: number; hidden?: boolean }> = ({ person, index, hidden }) => (
-  <div className="aw-float" style={{ animationDelay: `${(index % 3) * -1.7 - 0.6}s` }}>
-    <article
-      className="aw-card aw-card--story"
-      tabIndex={hidden ? -1 : 0}
-      aria-hidden={hidden || undefined}
-      aria-label={hidden ? undefined : `${person.name}'s story`}
-      onPointerMove={trackPointer}
-    >
-      <Quote className="w-5 h-5 text-accent" />
-      <p className="mt-2 text-[13.5px] font-medium leading-relaxed text-ink line-clamp-3">{person.testimonial}</p>
-      <div className="mt-auto pt-3 flex items-center gap-2.5 border-t border-[var(--line)]">
-        <Avatar person={person} index={index} size={30} />
-        <div className="min-w-0 leading-tight">
-          <div className="text-[12.5px] font-bold text-ink truncate">{person.name}</div>
-          <div className="text-[11px] text-ink-faint truncate">
-            {person.role} · {person.company}
-          </div>
-        </div>
-      </div>
-
-      <div className="aw-more" aria-hidden="true">
-        <div className="aw-milestone">
-          <Trophy className="w-3.5 h-3.5 shrink-0" />
-          <span>{person.milestone}</span>
-        </div>
-        <p className="mt-2 text-[13px] leading-relaxed text-ink">{person.testimonial}</p>
-      </div>
-    </article>
-  </div>
+    </div>
+  </article>
 );
 
 /**
@@ -369,13 +307,11 @@ export const AlumniWall: React.FC = () => {
         { autoAlpha: 0, y: 18 },
         { autoAlpha: 1, y: 0, duration: 0.8, ease: 'power3.out', stagger: 0.1, scrollTrigger: { trigger: root, start: 'top 80%', once: true } }
       );
-      gsap.utils.toArray<HTMLElement>('.aw-row').forEach((row, i) => {
-        gsap.fromTo(
-          row,
-          { autoAlpha: 0, x: i % 2 === 0 ? 80 : -80 },
-          { autoAlpha: 1, x: 0, duration: 1.1, ease: 'power3.out', delay: 0.15 + i * 0.15, scrollTrigger: { trigger: row, start: 'top 90%', once: true } }
-        );
-      });
+      gsap.fromTo(
+        '.aw-row',
+        { autoAlpha: 0, x: 60 },
+        { autoAlpha: 1, x: 0, duration: 1, ease: 'power3.out', delay: 0.15, scrollTrigger: { trigger: '.aw-row', start: 'top 92%', once: true } }
+      );
     }, root);
     return () => ctx.revert();
   }, [reduced]);
@@ -383,60 +319,31 @@ export const AlumniWall: React.FC = () => {
   return (
     <section ref={rootRef} id="alumni" className="aw-section relative" aria-labelledby="aw-title">
       {/* Heading */}
-      <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-10">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-10 items-end">
-          <div className="lg:col-span-7">
-            <div className="aw-intro font-mono text-[10.5px] font-bold uppercase tracking-[0.24em] text-accent">
-              TopQ Alumni Network
-            </div>
-            <h2 id="aw-title" className="mt-3 font-display text-4xl sm:text-5xl lg:text-[3.5rem] font-black leading-[1] tracking-[-0.04em] text-ink text-balance">
-              <SplitWords
-                text="Meet the Minds Building the Future."
-                wordClassName={(w) => (w === 'Future.' ? 'text-aurora' : undefined)}
-              />
-            </h2>
-          </div>
-          <div className="lg:col-span-5 lg:text-right">
-            <p className="aw-intro text-sm sm:text-base text-ink-muted font-medium leading-relaxed">
-              From learning their first AI concepts to building careers at leading technology companies, discover the
-              journeys of TopQ alumni.
-            </p>
-            {!reduced && (
-              <div className="aw-intro mt-3 inline-flex items-center gap-2 font-mono text-[10.5px] uppercase tracking-[0.18em] text-ink-faint">
-                <MoveHorizontal className="w-3.5 h-3.5 text-accent" />
-                <span className="hidden sm:inline">Hover to explore alumni stories</span>
-                <span className="sm:hidden">Swipe or tap to explore stories</span>
-              </div>
-            )}
-          </div>
+      <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-10 text-center">
+        <div className="aw-intro font-mono text-[10.5px] font-bold uppercase tracking-[0.24em] text-accent">
+          TopQ Alumni Network
         </div>
+        <h2 id="aw-title" className="aw-intro mt-3 font-display text-3xl sm:text-4xl font-black leading-[1.05] tracking-[-0.035em] text-ink">
+          Meet the Minds Building the <span className="text-aurora">Future.</span>
+        </h2>
       </div>
 
-      {/* Wall */}
+      {/* One quiet row of alumni */}
       {reduced ? (
-        <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-10 mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5" role="list">
+        <div className="max-w-5xl mx-auto px-5 sm:px-8 mt-8 flex flex-wrap justify-center gap-4" role="list">
           {ALUMNI.map((p, i) => (
             <div role="listitem" key={p.name}>
-              <ProfileCard person={p} index={i} />
+              <AlumniCard person={p} index={i} />
             </div>
           ))}
         </div>
       ) : (
-        <div className="aw-wall mt-4 sm:mt-5">
-          <MarqueeRow label="Alumni profiles" speed={34} direction={-1}>
+        <div className="aw-wall mt-6 sm:mt-8">
+          <MarqueeRow label="TopQ alumni" speed={28} direction={-1}>
             {(hidden) =>
               ALUMNI.map((p, i) => (
                 <div role={hidden ? undefined : 'listitem'} key={p.name}>
-                  <ProfileCard person={p} index={i} hidden={hidden} />
-                </div>
-              ))
-            }
-          </MarqueeRow>
-          <MarqueeRow label="Alumni stories" speed={24} direction={1}>
-            {(hidden) =>
-              STORY_ORDER.map((idx) => (
-                <div role={hidden ? undefined : 'listitem'} key={ALUMNI[idx].name}>
-                  <StoryCard person={ALUMNI[idx]} index={idx} hidden={hidden} />
+                  <AlumniCard person={p} index={i} hidden={hidden} />
                 </div>
               ))
             }

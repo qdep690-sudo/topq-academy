@@ -7,6 +7,7 @@
  */
 
 import React, { createContext, useContext, useState, useEffect, useTransition } from 'react';
+import { scrollToY } from './smoothScroll';
 
 interface RouterContextType {
   currentPath: string;
@@ -55,12 +56,12 @@ export const RouterProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       startTransition(() => {
         setCurrentPath(normalized);
       });
-      window.scrollTo(0, 0);
+      scrollToY(0, { immediate: true });
     } else if (currentPath !== normalized) {
       startTransition(() => {
         setCurrentPath(normalized);
       });
-      window.scrollTo(0, 0);
+      scrollToY(0, { immediate: true });
     }
   };
 
