@@ -6,7 +6,7 @@
  */
 
 import React, { useState } from 'react';
-import { PlacementDesk } from '../components/PlacementDesk';
+import { TopQAdvantage } from '../components/TopQAdvantage';
 import { AlumniMarquee } from '../components/AlumniMarquee';
 import { TestimonialsFAQ } from '../components/TestimonialsFAQ';
 import { LeadCaptureForm } from '../components/LeadCaptureForm';
@@ -33,10 +33,16 @@ export const PlacementDeskPage: React.FC = () => {
         </button>
       </PageHero>
 
-      {/* Hiring Marquee + Placement Desk */}
+      {/* Hiring Marquee */}
       <Band>
         <AlumniMarquee />
-        <PlacementDesk />
+      </Band>
+
+      <div aria-hidden="true" className="h-[16vh] sm:h-[22vh]" />
+
+      {/* The TopQ Advantage */}
+      <Band>
+        <TopQAdvantage />
       </Band>
 
       <div aria-hidden="true" className="h-[16vh] sm:h-[22vh]" />

@@ -3,24 +3,24 @@
  * SPDX-License-Identifier: Apache-2.0
  *
  * TopQ Academy - Main Landing Page
- * Orchestrates the ascent: a full-bleed hero over the 3D mountain, then
+ * Orchestrates the ascent: hero on its own paper stage, then, then
  * rounded content bands with mountain "breather" gaps between them.
  */
 
 import React from 'react';
 import { HeroSection } from '../components/HeroSection';
+import { Certifications } from '../components/Certifications';
 import { AlumniMarquee } from '../components/AlumniMarquee';
 import { GenAIArchitecture } from '../components/GenAIArchitecture';
 import { CourseTracks } from '../components/CourseTracks';
-import { CoreFeatures } from '../components/CoreFeatures';
-import { MentorsSection } from '../components/MentorsSection';
-import { CurriculumSection } from '../components/CurriculumSection';
+// import { CoreFeatures } from '../components/CoreFeatures';
 import { IndustryInsights } from '../components/IndustryInsights';
-import { PlacementDesk } from '../components/PlacementDesk';
-import { LeadCaptureForm } from '../components/LeadCaptureForm';
-import { TestimonialsFAQ } from '../components/TestimonialsFAQ';
+import { TopQAdvantage } from '../components/TopQAdvantage';
+// import { LeadCaptureForm } from '../components/LeadCaptureForm';
+// import { TestimonialsFAQ } from '../components/TestimonialsFAQ';
+import { AlumniWall } from '../components/AlumniWall';
 import { Band } from '../components/Band';
-import { NewsletterSection } from '../components/NewsletterSection';
+// import { NewsletterSection } from '../components/NewsletterSection';
 
 interface HomePageProps {
   onOpenGuidance: (trackName?: string) => void;
@@ -35,17 +35,27 @@ const MountainGap: React.FC = () => (
 export const HomePage: React.FC<HomePageProps> = ({ onOpenGuidance, onExploreTracks }) => {
   return (
     <div>
-      {/* Zone 0: Alpine Valley Stream & full-bleed hero over the mountain */}
-      <HeroSection
-        onOpenGuidance={() => onOpenGuidance()}
-        onExploreTracks={onExploreTracks}
-      />
+      {/* Hero on its own paper stage */}
+      <HeroSection onExploreTracks={onExploreTracks} />
 
       <MountainGap />
 
-      {/* Band 1: Enterprise ecosystem + interactive Gen AI wave */}
+      {/* Band 0: Industry-recognized certifications */}
       <Band>
+        <Certifications />
+      </Band>
+
+      <MountainGap />
+
+      {/* Band 1: Enterprise ecosystem (edge-to-edge strip) */}
+      <Band flush>
         <AlumniMarquee />
+      </Band>
+
+      <MountainGap />
+
+      {/* Band 1b: Interactive Gen AI wave */}
+      <Band>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-20 sm:pb-24">
           <GenAIArchitecture />
         </div>
@@ -56,32 +66,31 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenGuidance, onExploreTra
       {/* Band 2: Zone 1-2 — Learning pathways & core features */}
       <Band>
         <CourseTracks onOpenSyllabus={(track) => onOpenGuidance(track)} />
-        <CoreFeatures />
+        {/* <CoreFeatures /> */}
       </Band>
 
       <MountainGap />
 
-      {/* Band 3: Zone 3-4 — Mentors & 16-week curriculum */}
-      <Band>
-        <MentorsSection />
-        <CurriculumSection />
-      </Band>
-
-      <MountainGap />
-
-      {/* Band 4: Research signals & placement desk */}
+      {/* Band 4: Research signals */}
       <Band>
         <IndustryInsights onCta={() => onOpenGuidance()} />
-        <PlacementDesk />
+      </Band>
+
+      <MountainGap />
+
+      {/* Band 4b: The TopQ Advantage (stats + career advantages) */}
+      <Band>
+        <TopQAdvantage />
       </Band>
 
       <MountainGap />
 
       {/* Band 5: Zone 5 — Application form, testimonials & FAQs */}
       <Band translucent>
-        <LeadCaptureForm />
-        <TestimonialsFAQ />
-        <NewsletterSection />
+        {/* <LeadCaptureForm /> */}
+        {/* <TestimonialsFAQ /> (alumni wall + FAQ); only the alumni wall is shown on home */}
+        <AlumniWall />
+        {/* <NewsletterSection /> (its content is commented out; the empty section only added padding) */}
       </Band>
 
       {/* Final window: the summit comes into view above the footer */}

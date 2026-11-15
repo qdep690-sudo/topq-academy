@@ -111,6 +111,7 @@ export const ExcelExportModal: React.FC<ExcelExportModalProps> = ({
       const leadsSheetData = filteredLeads.map((l, idx) => ({
         '#': idx + 1,
         'Name': l.name || 'N/A',
+        'Email': l.email || 'N/A',
         'Phone': l.phone || 'N/A',
         'Interested Course': l.course || 'N/A',
         'Experience': l.experience || 'Beginner',

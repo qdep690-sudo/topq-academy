@@ -3,14 +3,16 @@
  * SPDX-License-Identifier: Apache-2.0
  *
  * TopQ Academy - Footer Component
- * Inverted editorial footer: CTA banner, four link columns, giant
- * watermark wordmark, preserved contact details and legal links.
+ * Inverted editorial footer: CTA banner, four link columns, preserved
+ * contact details and legal links, and a giant TopQacademY wordmark whose
+ * letters rise into place, scrubbed to scroll.
  */
 
-import React from 'react';
+import React, { useLayoutEffect, useRef } from 'react';
 import { ArrowRight, MapPin, Phone, Mail } from 'lucide-react';
-import { Reveal } from '../lib/anim';
-import { BrandLogo } from './BrandLogo';
+import { Reveal, gsap, prefersReducedMotion } from '../lib/anim';
+import { BrandLogo, BRAND_ORANGE } from './BrandLogo';
+import { useGoToSection } from '../lib/sectionNav';
 
 interface FooterProps {
   onOpenGuidance: () => void;
@@ -31,7 +33,6 @@ const LINK_COLUMNS: { title: string; links: { label: string; href: string }[] }[
   {
     title: 'Resources',
     links: [
-      { label: 'Curriculum Syllabus', href: '#curriculum' },
       { label: 'Placement Desk & Salaried Roles', href: '#placement' },
       { label: 'AI Research Reports & Surveys', href: '#ai-impact' },
       { label: 'Mysore Campus Tour', href: '#contact' },
@@ -50,7 +51,86 @@ const LINK_COLUMNS: { title: string; links: { label: string; href: string }[] }[
   },
 ];
 
+/**
+ * Mixed-type wordmark: the lowercase run is set in the bold brand sans,
+ * the two capitals (Q, Y) switch to an italic display serif — font, case
+ * and colour all change together on the accent letters.
+ */
+const WORDMARK = 'TopQacademY'.split('').map((ch, i) => {
+  const accent = ch === 'Q' || ch === 'Y';
+  return {
+    ch,
+    color: ch === 'Q' ? BRAND_ORANGE : 'currentColor',
+    className: i === 0 ? 'wm-sans' : accent ? 'wm-serif' : 'wm-sans',
+  };
+});
+
+/** Oversized wordmark sized to span its container exactly. */
+const Wordmark: React.FC = () => {
+  const boxRef = useRef<HTMLDivElement | null>(null);
+  const textRef = useRef<HTMLDivElement | null>(null);
+
+  // Fit: font-size so the word's width equals the container width.
+  useLayoutEffect(() => {
+    const box = boxRef.current;
+    const text = textRef.current;
+    if (!box || !text) return;
+
+    const fit = () => {
+      text.style.fontSize = '100px';
+      const w = text.scrollWidth;
+      if (w > 0) text.style.fontSize = `${(box.clientWidth / w) * 100}px`;
+    };
+    fit();
+    document.fonts?.ready.then(fit);
+    const ro = new ResizeObserver(fit);
+    ro.observe(box);
+    return () => ro.disconnect();
+  }, []);
+
+  // Scroll-scrubbed rise: each letter slides up out of the baseline mask.
+  useLayoutEffect(() => {
+    const box = boxRef.current;
+    if (!box || prefersReducedMotion()) return;
+
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        box.querySelectorAll('[data-letter]'),
+        { yPercent: 135 },
+        {
+          yPercent: 0,
+          ease: 'none',
+          stagger: 0.06,
+          scrollTrigger: {
+            trigger: box,
+            start: 'top bottom',
+            end: 'bottom bottom',
+            scrub: 0.8,
+          },
+        }
+      );
+    }, box);
+    return () => ctx.revert();
+  }, []);
+
+  return (
+    <div ref={boxRef} aria-hidden="true" className="select-none pointer-events-none">
+      <div
+        ref={textRef}
+        className="footer-wordmark whitespace-nowrap inline-flex items-baseline overflow-hidden"
+      >
+        {WORDMARK.map(({ ch, color, className }, i) => (
+          <span key={i} data-letter className={`inline-block ${className}`} style={{ color }}>
+            {ch}
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+};
+
 export const Footer: React.FC<FooterProps> = ({ onOpenGuidance, onExploreTracks }) => {
+  const goToSection = useGoToSection();
   return (
     <footer
       className="relative z-10 panel-invert grain overflow-hidden mt-20"
@@ -127,12 +207,21 @@ export const Footer: React.FC<FooterProps> = ({ onOpenGuidance, onExploreTracks 
               <ul className="space-y-2">
                 {col.links.map((link) => (
                   <li key={link.label}>
-                    <a
-                      href={link.href}
-                      className="opacity-75 hover:opacity-100 hover:text-[var(--accent-2)] transition-all"
-                    >
-                      {link.label}
-                    </a>
+                    {link.href.length > 1 ? (
+                      <a
+                        href={`/${link.href}`}
+                        onClick={(e) => {
+                          e.preventDefault();
+                          goToSection(link.href.slice(1));
+                        }}
+                        className="opacity-75 hover:opacity-100 hover:text-[var(--accent-2)] transition-all"
+                      >
+                        {link.label}
+                      </a>
+                    ) : (
+                      // Policy pages don't exist yet: shown as text, not a dead link
+                      <span className="opacity-60">{link.label}</span>
+                    )}
                   </li>
                 ))}
               </ul>
@@ -140,12 +229,8 @@ export const Footer: React.FC<FooterProps> = ({ onOpenGuidance, onExploreTracks 
           ))}
         </div>
 
-        {/* Giant watermark wordmark */}
-        <div aria-hidden="true" className="select-none pointer-events-none overflow-hidden -mb-6 sm:-mb-10">
-          <div className="font-brand font-bold tracking-tight leading-none text-center whitespace-nowrap opacity-[0.07] text-[18vw] sm:text-[13rem]">
-            TOP<span className="text-[#FF6A13]">q</span>
-          </div>
-        </div>
+        {/* Giant TopQacademY wordmark — rises into place on scroll */}
+        <Wordmark />
 
         {/* Bottom line */}
         <div className="pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] opacity-55 sm:pr-48">

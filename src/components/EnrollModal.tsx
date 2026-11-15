@@ -8,7 +8,7 @@
  */
 
 import React, { useState, useEffect } from 'react';
-import { X, CheckCircle2, ShieldCheck, Sparkles, GraduationCap, MapPin, Laptop } from 'lucide-react';
+import { X, CheckCircle2, ShieldCheck, Sparkles, GraduationCap } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../context/AuthContext';
 
@@ -26,12 +26,11 @@ export const EnrollModal: React.FC<EnrollModalProps> = ({
   onSuccess,
 }) => {
   const { user, profile } = useAuth();
+  // Track comes from wherever the dialog was opened (no selector in the form)
   const [courseTrack, setCourseTrack] = useState(defaultTrack);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
-  const [learningMode, setLearningMode] = useState<'online' | 'offline'>('online');
-  const [experience, setExperience] = useState<'beginner' | 'experienced'>('beginner');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
@@ -61,7 +60,7 @@ export const EnrollModal: React.FC<EnrollModalProps> = ({
       setErrorMsg('Please enter your full name.');
       return;
     }
-    if (!email.trim() || !email.includes('@')) {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
       setErrorMsg('Please enter a valid email address.');
       return;
     }
@@ -80,8 +79,6 @@ export const EnrollModal: React.FC<EnrollModalProps> = ({
           user_email: email.trim(),
           user_phone: cleanPhone,
           course_track: courseTrack,
-          learning_mode: learningMode,
-          experience: experience,
           status: 'confirmed',
         },
       ]);
@@ -155,81 +152,43 @@ export const EnrollModal: React.FC<EnrollModalProps> = ({
               </div>
             )}
 
-            {/* Course Track Select */}
-            <div>
-              <label className="field-label">Selected Course Pathway</label>
-              <select
-                value={courseTrack}
-                onChange={(e) => setCourseTrack(e.target.value)}
-                className="field"
-              >
-                <option value="Gen AI & Multi-Agent Engineering">Gen AI & Multi-Agent Engineering (16 Weeks)</option>
-                <option value="Full-Stack Gen AI & Production LLMOps">Full-Stack Gen AI & Production LLMOps (16 Weeks)</option>
-                <option value="Enterprise Data Science & SLM Fine-Tuning">Enterprise Data Science & SLM Fine-Tuning (14 Weeks)</option>
-                <option value="Autonomous Agents & RAG Architecture">Autonomous Agents & RAG Architecture (8 Weeks)</option>
-              </select>
-            </div>
-
-            {/* Mode of Learning */}
-            <div>
-              <label className="field-label">Learning Mode</label>
-              <div className="grid grid-cols-2 gap-3">
-                <button
-                  type="button"
-                  onClick={() => setLearningMode('online')}
-                  className={`choice flex items-center justify-center gap-2 py-2.5 px-3 text-xs font-semibold ${
-                    learningMode === 'online' ? 'is-selected' : ''
-                  }`}
-                >
-                  <Laptop className="w-4 h-4" />
-                  <span>Live Online</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setLearningMode('offline')}
-                  className={`choice flex items-center justify-center gap-2 py-2.5 px-3 text-xs font-semibold ${
-                    learningMode === 'offline' ? 'is-selected' : ''
-                  }`}
-                >
-                  <MapPin className="w-4 h-4" />
-                  <span>Mysore Campus</span>
-                </button>
-              </div>
-            </div>
-
             {/* Student Info */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label className="field-label">Full Name</label>
-                <input
-                  type="text"
-                  placeholder="e.g. Rahul Sharma"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  className="field"
-                />
-              </div>
-
-              <div>
-                <label className="field-label">Mobile Number</label>
-                <input
-                  type="tel"
-                  placeholder="10-digit number"
-                  value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
-                  className="field font-mono"
-                />
-              </div>
+            <div>
+              <label className="field-label" htmlFor="enroll-name">Full Name</label>
+              <input
+                id="enroll-name"
+                type="text"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="e.g. Rahul Sharma"
+                autoComplete="name"
+                className="field"
+              />
             </div>
 
             <div>
-              <label className="field-label">Email Address</label>
+              <label className="field-label" htmlFor="enroll-email">Email Address</label>
               <input
+                id="enroll-email"
                 type="email"
-                placeholder="name@company.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
+                placeholder="name@company.com"
+                autoComplete="email"
                 className="field"
+              />
+            </div>
+
+            <div>
+              <label className="field-label" htmlFor="enroll-phone">Mobile Number</label>
+              <input
+                id="enroll-phone"
+                type="tel"
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+                placeholder="10-digit number"
+                autoComplete="tel"
+                className="field font-mono"
               />
             </div>
 

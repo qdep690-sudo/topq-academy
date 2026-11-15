@@ -8,7 +8,7 @@
 import React, { useState } from 'react';
 import { CourseTracks } from '../components/CourseTracks';
 import { GenAIArchitecture } from '../components/GenAIArchitecture';
-import { CoreFeatures } from '../components/CoreFeatures';
+// import { CoreFeatures } from '../components/CoreFeatures';
 import { LeadCaptureForm } from '../components/LeadCaptureForm';
 import { EnrollModal } from '../components/EnrollModal';
 import { PageHero } from '../components/PageHero';
@@ -64,7 +64,7 @@ export const GenAIPage: React.FC = () => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-20 sm:pt-24">
           <GenAIArchitecture />
         </div>
-        <CoreFeatures />
+        {/* <CoreFeatures /> */}
       </Band>
 
       <div aria-hidden="true" className="h-[16vh] sm:h-[22vh]" />

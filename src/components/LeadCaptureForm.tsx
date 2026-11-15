@@ -15,8 +15,7 @@ import { Reveal } from '../lib/anim';
 export const LeadCaptureForm: React.FC = () => {
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
-  const [course, setCourse] = useState('Generative AI & LLMs');
-  const [experience, setExperience] = useState<'beginner' | 'experienced'>('beginner');
+  const [email, setEmail] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
@@ -27,6 +26,11 @@ export const LeadCaptureForm: React.FC = () => {
 
     if (!name.trim()) {
       setErrorMsg('Please enter your full name.');
+      return;
+    }
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      setErrorMsg('Please enter a valid email address.');
       return;
     }
 
@@ -43,9 +47,8 @@ export const LeadCaptureForm: React.FC = () => {
         const { error } = await supabase.from('leads').insert([
           {
             name: name.trim(),
+            email: email.trim(),
             phone: cleanPhone,
-            course,
-            experience,
           },
         ]);
         if (error) {
@@ -112,14 +115,14 @@ export const LeadCaptureForm: React.FC = () => {
                   </h3>
                   <p className="text-xs sm:text-sm text-ink-muted max-w-sm leading-relaxed">
                     Our lead AI academic advisor will reach out to{' '}
-                    <strong className="text-ink">{phone}</strong> within 2 hours to
-                    share the syllabus for <strong className="text-ink">{course}</strong>{' '}
-                    and schedule your 1-on-1 orientation.
+                    <strong className="text-ink">{phone}</strong> within 2 hours and
+                    send the details to <strong className="text-ink">{email}</strong>.
                   </p>
                   <button
                     onClick={() => {
                       setIsSubmitted(false);
                       setName('');
+                      setEmail('');
                       setPhone('');
                     }}
                     className="text-xs font-semibold text-accent underline hover:opacity-80 pt-2 cursor-pointer"
@@ -129,30 +132,9 @@ export const LeadCaptureForm: React.FC = () => {
                 </div>
               ) : (
                 <form onSubmit={handleSubmit} className="space-y-5">
-                  {/* Course track */}
-                  <div>
-                    <label className="field-label flex items-center justify-between">
-                      <span>Course Track to Explore</span>
-                      <span className="text-[10px] text-accent font-semibold normal-case tracking-normal">
-                        1:1 Mentorship Included
-                      </span>
-                    </label>
-                    <select
-                      value={course}
-                      onChange={(e) => setCourse(e.target.value)}
-                      className="field"
-                    >
-                      <option value="Generative AI & LLMs">Generative AI &amp; Large Language Models</option>
-                      <option value="Autonomous AI Agents & Agentic Workflows">Autonomous AI Agents &amp; Agentic Workflows</option>
-                      <option value="Enterprise RAG & Production LLMOps">Enterprise RAG &amp; Production LLMOps</option>
-                      <option value="Full Stack Cloud Engineering">Full Stack Cloud Engineering</option>
-                      <option value="Data Science & Machine Learning">Data Science &amp; Machine Learning</option>
-                    </select>
-                  </div>
-
                   <div>
                     <label className="field-label" htmlFor="contact-name-input">
-                      Username / Full Name
+                      Full Name
                     </label>
                     <input
                       id="contact-name-input"
@@ -165,8 +147,26 @@ export const LeadCaptureForm: React.FC = () => {
                   </div>
 
                   <div>
-                    <label className="field-label">Mobile Number (10 digits)</label>
+                    <label className="field-label" htmlFor="contact-email-input">
+                      Email Address
+                    </label>
                     <input
+                      id="contact-email-input"
+                      type="email"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="you@example.com"
+                      autoComplete="email"
+                      className="field"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="field-label" htmlFor="contact-phone-input">
+                      Mobile Number (10 digits)
+                    </label>
+                    <input
+                      id="contact-phone-input"
                       type="tel"
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
@@ -174,34 +174,6 @@ export const LeadCaptureForm: React.FC = () => {
                       maxLength={14}
                       className="field font-mono"
                     />
-                  </div>
-
-                  {/* Experience selector */}
-                  <div>
-                    <span className="field-label">Your Current Experience</span>
-                    <div className="grid grid-cols-2 gap-3">
-                      <button
-                        type="button"
-                        onClick={() => setExperience('beginner')}
-                        className={`choice p-3.5 text-left ${experience === 'beginner' ? 'is-selected' : ''}`}
-                      >
-                        <span className="block text-xs font-bold text-ink">Beginner</span>
-                        <span className="block text-[10px] text-ink-faint font-semibold mt-0.5">
-                          You belong here
-                        </span>
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => setExperience('experienced')}
-                        className={`choice p-3.5 text-left ${experience === 'experienced' ? 'is-selected' : ''}`}
-                      >
-                        <span className="block text-xs font-bold text-ink">Experienced</span>
-                        <span className="block text-[10px] text-ink-faint font-semibold mt-0.5">
-                          Keep going further
-                        </span>
-                      </button>
-                    </div>
                   </div>
 
                   {errorMsg && (

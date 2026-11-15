@@ -20,11 +20,11 @@ import { SideDockNavigation } from './components/SideDockNavigation';
 import { RouterProvider, useRouter } from './lib/router';
 import { AuthProvider } from './context/AuthContext';
 import { refreshScrollTriggers } from './lib/anim';
+import { scrollToSection } from './lib/sectionNav';
 
 // Pages
 import { HomePage } from './pages/HomePage';
 import { GenAIPage } from './pages/GenAIPage';
-import { CurriculumPage } from './pages/CurriculumPage';
 import { AIImpactPage } from './pages/AIImpactPage';
 import { PlacementDeskPage } from './pages/PlacementDeskPage';
 import { DashboardPage } from './pages/DashboardPage';
@@ -101,10 +101,7 @@ function AppContent() {
     if (currentPath !== '/') {
       navigate('/genai');
     } else {
-      const el = document.getElementById('tracks');
-      if (el) {
-        el.scrollIntoView({ behavior: 'smooth' });
-      }
+      scrollToSection('tracks');
     }
   }, [currentPath, navigate]);
 
@@ -130,9 +127,8 @@ function AppContent() {
         return <RegisterPage />;
       case '/genai':
       case '/tracks':
+      case '/curriculum': // curriculum section was retired; keep old links landing on the programs page
         return <GenAIPage />;
-      case '/curriculum':
-        return <CurriculumPage />;
       case '/aiimpact':
         return <AIImpactPage />;
       case '/placementdesk':

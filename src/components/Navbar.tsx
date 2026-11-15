@@ -6,8 +6,8 @@
  * Editorial floating navigation:
  * - Brand wordmark, desktop links, theme switch, auth session, primary CTA
  * - Elevates to a raised surface once the page is scrolled
- * - Full-height drawer with vertical page navigation and course catalog
- *   ("Explore" buttons scroll to the bottom application form)
+ * - Full-height drawer: the live pages and homepage sections (same structure
+ *   as the desktop links), Get Guidance
  */
 
 import React, { useState, useEffect } from 'react';
@@ -17,22 +17,20 @@ import {
   ArrowRight,
   Menu,
   X,
-  Bot,
   Layers,
-  Database,
-  Code2,
-  BookOpen,
   ChevronRight,
   Sparkles,
   Award,
-  Send,
   LogIn,
   LogOut,
   LayoutDashboard,
+  HelpCircle,
+  MessageSquare,
 } from 'lucide-react';
 import { useRouter } from '../lib/router';
 import { useAuth } from '../context/AuthContext';
 import { BrandLogo } from './BrandLogo';
+import { useGoToSection } from '../lib/sectionNav';
 
 interface NavbarProps {
   isDark: boolean;
@@ -40,77 +38,21 @@ interface NavbarProps {
   onOpenGuidance: (trackName?: string) => void;
 }
 
-// Course catalog surfaced in the drawer
-interface CourseCatalogItem {
-  id: string;
-  name: string;
-  duration: string;
-  level: string;
-  icon: React.ElementType;
-  accent: string;
-  accentBg: string;
-  highlights: string[];
-}
+/** Single navigation structure shared by the desktop bar and the drawer. */
+type NavItem =
+  | { kind: 'page'; path: string; label: string; icon: React.ElementType; tag: string }
+  | { kind: 'section'; id: string; label: string; icon: React.ElementType; tag: string };
 
-const COURSES_CATALOG: CourseCatalogItem[] = [
-  {
-    id: 'genai-llm',
-    name: 'Generative AI & LLMs',
-    duration: '16 Weeks',
-    level: 'Beginner to Advanced',
-    icon: Bot,
-    accent: '#FF6A13',
-    accentBg: 'rgba(255, 106, 19, 0.12)',
-    highlights: ['Prompt Engineering & Reasoning', 'PEFT LoRA Fine-Tuning', 'vLLM High-Throughput'],
-  },
-  {
-    id: 'multi-agent',
-    name: 'Autonomous AI Agents & Workflows',
-    duration: '16 Weeks',
-    level: 'Intermediate to Advanced',
-    icon: Layers,
-    accent: '#F59E0B',
-    accentBg: 'rgba(245, 158, 11, 0.12)',
-    highlights: ['LangGraph State Graphs', 'Persistent Checkpointers', 'Human-in-the-Loop Gates'],
-  },
-  {
-    id: 'enterprise-rag',
-    name: 'Enterprise RAG & Production LLMOps',
-    duration: '12 Weeks',
-    level: 'Intermediate',
-    icon: Database,
-    accent: '#EA580C',
-    accentBg: 'rgba(234, 88, 12, 0.12)',
-    highlights: ['Qdrant Hybrid Search (Dense+BM25)', 'Cohere Rerank 3', 'LangSmith Tracing & Guardrails'],
-  },
-  {
-    id: 'fullstack-cloud',
-    name: 'Full Stack Cloud Engineering',
-    duration: '14 Weeks',
-    level: 'All Levels',
-    icon: Code2,
-    accent: '#A8A29E',
-    accentBg: 'rgba(168, 162, 158, 0.16)',
-    highlights: ['React & Next.js 15', 'Node.js & FastAPIs', 'Docker Microservices'],
-  },
-  {
-    id: 'data-science',
-    name: 'Data Science & Machine Learning',
-    duration: '12 Weeks',
-    level: 'Foundational to Applied',
-    icon: BookOpen,
-    accent: '#CA8A04',
-    accentBg: 'rgba(202, 138, 4, 0.13)',
-    highlights: ['PyTorch Neural Networks', 'Feature Stores & Pipeline CI/CD', 'Statistical Inference'],
-  },
+const NAV_ITEMS: NavItem[] = [
+  { kind: 'page', path: '/genai', label: 'Gen AI Tracks', icon: Layers, tag: 'Programs, pathways & syllabus' },
+  { kind: 'page', path: '/aiimpact', label: 'AI Impact', icon: Sparkles, tag: 'Market signals & research' },
+  { kind: 'page', path: '/placementdesk', label: 'Placement Desk', icon: Award, tag: '500+ hiring partners & mock desks' },
 ];
 
-const PAGE_LINKS = [
-  { path: '/genai', label: 'Gen AI Tracks', icon: Layers, tag: 'Dedicated Pathways & Swarms' },
-  { path: '/curriculum', label: '16-Week Curriculum', icon: BookOpen, tag: 'Production Syllabus & Modules' },
-  { path: '/aiimpact', label: 'AI Impact', icon: Sparkles, tag: 'Market Signals & Research' },
-  { path: '/placementdesk', label: 'Placement Desk', icon: Award, tag: '500+ Hiring Partners & Mock Desks' },
-  { path: '/dashboard', label: 'Student Dashboard', icon: LayoutDashboard, tag: 'My Enrolled Cohorts & Labs' },
+/** Homepage sections reachable from the drawer (not duplicated by a page above). */
+const DRAWER_SECTIONS: NavItem[] = [
+  { kind: 'section', id: 'faq', label: 'Admissions & FAQ', icon: HelpCircle, tag: 'Answers before you apply' },
+  { kind: 'section', id: 'contact', label: 'Contact & Enquiry', icon: MessageSquare, tag: 'Mysore campus & online batches' },
 ];
 
 export const Navbar: React.FC<NavbarProps> = ({
@@ -139,29 +81,24 @@ export const Navbar: React.FC<NavbarProps> = ({
     };
   }, [isMobileMenuOpen]);
 
-  // Scroll to the bottom application form and focus the name input
-  const handleExploreToBottomForm = () => {
-    setIsMobileMenuOpen(false);
-    setTimeout(() => {
-      const element = document.getElementById('contact');
-      if (element) {
-        const offsetPosition =
-          element.getBoundingClientRect().top + window.pageYOffset - 80;
-        window.scrollTo({ top: offsetPosition, behavior: 'smooth' });
-        setTimeout(() => {
-          const input = document.getElementById('contact-name-input');
-          if (input) input.focus();
-        }, 650);
-      }
-    }, 120);
-  };
+  const goToSection = useGoToSection();
 
-  const desktopLinks = [
-    { path: '/genai', label: 'Gen AI Tracks' },
-    { path: '/curriculum', label: 'Curriculum' },
-    { path: '/aiimpact', label: 'AI Impact' },
-    { path: '/placementdesk', label: 'Placement Desk' },
-  ];
+  // Close the drawer with Escape
+  useEffect(() => {
+    if (!isMobileMenuOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setIsMobileMenuOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [isMobileMenuOpen]);
+
+  const go = (item: NavItem) => {
+    setIsMobileMenuOpen(false);
+    if (item.kind === 'page') navigate(item.path);
+    else window.setTimeout(() => goToSection(item.id), 60);
+  };
+  const isActive = (item: NavItem) => item.kind === 'page' && currentPath === item.path;
 
   return (
     <>
@@ -192,18 +129,18 @@ export const Navbar: React.FC<NavbarProps> = ({
             aria-label="Main Navigation"
             className="hidden lg:flex items-center gap-7 text-[0.8125rem] font-semibold"
           >
-            {desktopLinks.map((link) => (
+            {NAV_ITEMS.map((link) => (
               <button
-                key={link.path}
-                onClick={() => navigate(link.path)}
+                key={link.label}
+                onClick={() => go(link)}
                 className={`relative py-1 transition-colors cursor-pointer whitespace-nowrap group ${
-                  currentPath === link.path ? 'text-ink' : 'text-ink-muted hover:text-ink'
+                  isActive(link) ? 'text-ink' : 'text-ink-muted hover:text-ink'
                 }`}
               >
                 {link.label}
                 <span
                   className={`absolute left-0 -bottom-0.5 h-[2px] rounded-full bg-[var(--accent)] transition-all duration-300 ${
-                    currentPath === link.path ? 'w-full' : 'w-0 group-hover:w-full'
+                    isActive(link) ? 'w-full' : 'w-0 group-hover:w-full'
                   }`}
                 />
               </button>
@@ -278,10 +215,10 @@ export const Navbar: React.FC<NavbarProps> = ({
             {/* Drawer trigger */}
             <button
               onClick={() => setIsMobileMenuOpen(true)}
-              aria-label="Open navigation and course directory"
+              aria-label="Open navigation menu"
               aria-expanded={isMobileMenuOpen}
               className="p-2.5 rounded-full surface-tint text-ink transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] hover:scale-105 active:scale-95 cursor-pointer"
-              title="Open Navigation & Course Directory"
+              title="Open navigation menu"
             >
               <Menu className="w-[1.15rem] h-[1.15rem]" />
             </button>
@@ -294,7 +231,7 @@ export const Navbar: React.FC<NavbarProps> = ({
         <div
           role="dialog"
           aria-modal="true"
-          aria-label="Navigation & Course Sections Menu"
+          aria-label="Navigation menu"
           className="fixed inset-0 z-[70] flex justify-end bg-black/60 backdrop-blur-sm animate-fade-in"
         >
           <div
@@ -311,7 +248,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                     <BrandLogo size={34} />
                   </h3>
                   <p className="text-[11px] font-medium text-ink-faint">
-                    Curriculum &amp; Admissions Menu
+                    Navigation
                   </p>
                 </div>
 
@@ -349,20 +286,16 @@ export const Navbar: React.FC<NavbarProps> = ({
                 </div>
               )}
 
-              {/* Page navigation */}
+              {/* Pages & sections */}
               <div className="space-y-2.5">
-                <div className="eyebrow">Curriculum &amp; Navigation Pages</div>
-
+                <div className="eyebrow">Explore TopQ</div>
                 <div className="space-y-1.5">
-                  {PAGE_LINKS.map((item) => {
+                  {[...NAV_ITEMS.filter((i) => i.kind === 'page'), ...DRAWER_SECTIONS].map((item) => {
                     const Icon = item.icon;
                     return (
                       <button
-                        key={item.path}
-                        onClick={() => {
-                          setIsMobileMenuOpen(false);
-                          navigate(item.path);
-                        }}
+                        key={item.label}
+                        onClick={() => go(item)}
                         className="w-full flex items-center justify-between p-3.5 rounded-2xl surface-tint hover:border-[var(--accent)] transition-all text-left group cursor-pointer"
                       >
                         <div className="flex items-center gap-3">
@@ -370,84 +303,34 @@ export const Navbar: React.FC<NavbarProps> = ({
                             <Icon className="w-4 h-4" />
                           </div>
                           <div>
-                            <div className="text-sm font-bold text-ink group-hover:text-accent transition-colors">
-                              {item.label}
-                            </div>
-                            <div className="text-[10px] text-ink-faint font-medium">
-                              {item.tag} ({item.path})
-                            </div>
+                            <div className="text-sm font-bold text-ink group-hover:text-accent transition-colors">{item.label}</div>
+                            <div className="text-[10px] text-ink-faint font-medium">{item.tag}</div>
                           </div>
                         </div>
                         <ChevronRight className="w-4 h-4 text-ink-faint group-hover:text-accent group-hover:translate-x-0.5 transition-all" />
                       </button>
                     );
                   })}
-                </div>
-              </div>
-
-              {/* Course catalog */}
-              <div className="space-y-3 pt-2 border-t hairline">
-                <div className="flex items-center justify-between pt-3">
-                  <div className="eyebrow">Courses &amp; Specializations</div>
-                  <span className="text-[10px] text-accent font-bold font-mono uppercase tracking-wider">
-                    Click Explore to Apply
-                  </span>
-                </div>
-
-                <div className="space-y-2.5">
-                  {COURSES_CATALOG.map((course) => {
-                    const Icon = course.icon;
-                    return (
-                      <div
-                        key={course.id}
-                        className="surface-card rounded-2xl p-4 transition-all text-left space-y-3 group hover:border-[var(--accent)]"
-                      >
-                        <div className="flex items-start justify-between gap-3">
-                          <div className="flex items-center gap-2.5">
-                            <div
-                              className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0"
-                              style={{ backgroundColor: course.accentBg, color: course.accent }}
-                            >
-                              <Icon className="w-4 h-4" />
-                            </div>
-                            <div>
-                              <h4 className="text-[0.8125rem] font-bold text-ink group-hover:text-accent transition-colors">
-                                {course.name}
-                              </h4>
-                              <div className="text-[10px] text-ink-faint font-mono">
-                                {course.duration} · {course.level}
-                              </div>
-                            </div>
-                          </div>
+                  {(user || profile) && (
+                    <button
+                      onClick={() => {
+                        setIsMobileMenuOpen(false);
+                        navigate('/dashboard');
+                      }}
+                      className="w-full flex items-center justify-between p-3.5 rounded-2xl surface-tint hover:border-[var(--accent)] transition-all text-left group cursor-pointer"
+                    >
+                      <div className="flex items-center gap-3">
+                        <div className="w-9 h-9 rounded-xl bg-[var(--accent-soft)] text-accent flex items-center justify-center">
+                          <LayoutDashboard className="w-4 h-4" />
                         </div>
-
-                        <div className="flex flex-wrap gap-1">
-                          {course.highlights.slice(0, 2).map((h, idx) => (
-                            <span
-                              key={idx}
-                              className="px-2 py-0.5 rounded-md surface-tint text-[9px] font-mono font-medium text-ink-muted"
-                            >
-                              {h}
-                            </span>
-                          ))}
-                        </div>
-
-                        <div className="pt-2.5 border-t hairline flex items-center justify-between">
-                          <span className="text-[10px] text-ink-faint">
-                            1:1 Faculty Mentorship
-                          </span>
-                          <button
-                            type="button"
-                            onClick={handleExploreToBottomForm}
-                            className="btn btn-primary btn-sm !px-3.5 !py-1.5 !text-[11px]"
-                          >
-                            <span>Explore</span>
-                            <ArrowRight className="w-3.5 h-3.5" />
-                          </button>
+                        <div>
+                          <div className="text-sm font-bold text-ink group-hover:text-accent transition-colors">Student Dashboard</div>
+                          <div className="text-[10px] text-ink-faint font-medium">My enrolled cohorts &amp; labs</div>
                         </div>
                       </div>
-                    );
-                  })}
+                      <ChevronRight className="w-4 h-4 text-ink-faint group-hover:text-accent group-hover:translate-x-0.5 transition-all" />
+                    </button>
+                  )}
                 </div>
               </div>
             </div>
@@ -456,11 +339,14 @@ export const Navbar: React.FC<NavbarProps> = ({
             <div className="pt-4 border-t hairline space-y-2.5">
               <button
                 type="button"
-                onClick={handleExploreToBottomForm}
+                onClick={() => {
+                  setIsMobileMenuOpen(false);
+                  onOpenGuidance();
+                }}
                 className="btn btn-accent w-full"
               >
-                <span>Explore All &amp; Fill Consultation Form</span>
-                <Send className="w-4 h-4" />
+                <span>Get Guidance</span>
+                <ArrowRight className="w-4 h-4" />
               </button>
               <div className="text-center text-[10px] text-ink-faint">
                 Direct Mysore Campus (Saraswathipuram) &amp; Live Online Batches

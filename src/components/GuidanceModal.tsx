@@ -22,11 +22,11 @@ export const GuidanceModal: React.FC<GuidanceModalProps> = ({
   onClose,
   defaultTrack = 'Generative AI & LLMs',
 }) => {
+  // Track comes from wherever the dialog was opened (no selector in the form)
   const [track, setTrack] = useState(defaultTrack);
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
-  const [learningMode, setLearningMode] = useState<'offline' | 'online'>('online');
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState('');
 
@@ -53,6 +53,10 @@ export const GuidanceModal: React.FC<GuidanceModalProps> = ({
       setError('Please provide a valid 10-digit mobile number.');
       return;
     }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      setError('Please provide a valid email address.');
+      return;
+    }
     setError('');
     (async () => {
       try {
@@ -62,7 +66,6 @@ export const GuidanceModal: React.FC<GuidanceModalProps> = ({
             phone: phone.trim(),
             email: email.trim(),
             track,
-            learning_mode: learningMode,
           },
         ]);
         if (dbError) {
@@ -135,76 +138,44 @@ export const GuidanceModal: React.FC<GuidanceModalProps> = ({
               </p>
             </div>
 
-            {/* Track selector */}
-            <div>
-              <label className="field-label">Selected Course Track</label>
-              <select value={track} onChange={(e) => setTrack(e.target.value)} className="field">
-                <option value="Generative AI & LLMs">Generative AI &amp; Large Language Models</option>
-                <option value="Gen AI & Multi-Agent Engineering">Gen AI &amp; Multi-Agent Engineering</option>
-                <option value="Autonomous AI Agents & Agentic Workflows">Autonomous AI Agents &amp; Agentic Workflows</option>
-                <option value="Enterprise RAG & Production LLMOps">Enterprise RAG &amp; Production LLMOps</option>
-                <option value="Enterprise RAG & Knowledge Systems">Enterprise RAG &amp; Knowledge Systems</option>
-                <option value="Full Stack Cloud Engineering">Full Stack Cloud Engineering</option>
-                <option value="Data Science & Machine Learning">Data Science &amp; Machine Learning</option>
-              </select>
-            </div>
-
             {/* Name */}
             <div>
-              <label className="field-label">Full Name</label>
+              <label className="field-label" htmlFor="guidance-name">Full Name</label>
               <input
+                id="guidance-name"
                 type="text"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="e.g. Aditi Sharma"
+                autoComplete="name"
                 className="field"
               />
             </div>
 
-            {/* Mobile & Email split */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label className="field-label">Mobile Number</label>
-                <input
-                  type="tel"
-                  value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
-                  placeholder="10-digit number"
-                  className="field font-mono"
-                />
-              </div>
-
-              <div>
-                <label className="field-label">Email Address</label>
-                <input
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="name@example.com"
-                  className="field"
-                />
-              </div>
+            <div>
+              <label className="field-label" htmlFor="guidance-email">Email Address</label>
+              <input
+                id="guidance-email"
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="name@example.com"
+                autoComplete="email"
+                className="field"
+              />
             </div>
 
-            {/* Learning mode selector */}
             <div>
-              <span className="field-label">Preferred Mode</span>
-              <div className="grid grid-cols-2 gap-3">
-                <button
-                  type="button"
-                  onClick={() => setLearningMode('online')}
-                  className={`choice py-2.5 px-3 text-xs font-semibold ${learningMode === 'online' ? 'is-selected' : ''}`}
-                >
-                  Live Online Interactive
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setLearningMode('offline')}
-                  className={`choice py-2.5 px-3 text-xs font-semibold ${learningMode === 'offline' ? 'is-selected' : ''}`}
-                >
-                  In-Person (Mysore Campus)
-                </button>
-              </div>
+              <label className="field-label" htmlFor="guidance-phone">Mobile Number</label>
+              <input
+                id="guidance-phone"
+                type="tel"
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+                placeholder="10-digit number"
+                autoComplete="tel"
+                className="field font-mono"
+              />
             </div>
 
             {error && <p className="text-xs text-rose-500 font-medium">{error}</p>}

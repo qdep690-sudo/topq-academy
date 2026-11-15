@@ -2,20 +2,23 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  *
- * TopQ Academy - IndustryInsights Component
- * AI job-market research laid out as an editorial newsletter page:
- * - Headline, then a three-column row of source statistics in red
- * - "Rise in AI-related jobs" grid of news-clipping cards built from the real
- *   insight text (no screenshots or article links exist for them yet)
- * - Closing statement and call to action
+ * TopQ Academy - IndustryInsights Component (#ai-impact)
+ * "TopQ Intelligence": the AI job-market research section, laid out as an
+ * editorial research publication.
+ * - Masthead + oversized editorial introduction
+ * - Research statistics as report-style metric blocks with count-up figures
+ * - "The signal is clear": the scroll-driven NewsletterFan (unchanged) built
+ *   from real articles in Indian publications (see CLIPPINGS), plus a source
+ *   ledger linking to each original article
  * Content comes from the Supabase `insights` table when it has rows, otherwise
  * from the static list below. Stats are shown exactly as stored.
  */
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { supabase } from '../lib/supabase';
-import { Reveal, SplitWords } from '../lib/anim';
-import { ArrowRight } from 'lucide-react';
+import { Reveal, SplitWords, gsap, prefersReducedMotion } from '../lib/anim';
+import { ArrowUpRight } from 'lucide-react';
+import { NewsletterFan, type NewsletterItem } from './NewsletterFan';
 
 interface Insight {
   org: string;
@@ -23,6 +26,10 @@ interface Insight {
   title: string;
   summary: string;
   stat: string;
+  /** Optional article image / clipping screenshot (newsletter lead image) */
+  image?: string | null;
+  /** Optional link to the source article or report */
+  url?: string | null;
 }
 
 const INSIGHTS: Insight[] = [
@@ -63,6 +70,70 @@ const INSIGHTS: Insight[] = [
   },
 ];
 
+/**
+ * Newsletter spread: real articles from Indian publications on the rise in
+ * AI-related jobs, each shown the way the outlet's own article page presents
+ * it. Headline, section, date and link are taken from the published article.
+ */
+const CLIPPINGS: NewsletterItem[] = [
+  {
+    site: 'telangana-today',
+    org: 'Telangana Today',
+    section: ['News', 'India'],
+    title: 'India’s AI job postings surge nearly 6x since 2019',
+    summary:
+      'A Redseer Strategy Consultants report finds AI job listings in India have grown roughly six-fold since 2019.',
+    date: '20 May 2026',
+    url: 'https://telanganatoday.com/indias-ai-job-postings-surge-nearly-6x-since-2019',
+  },
+  {
+    site: 'free-press-journal',
+    org: 'Free Press Journal',
+    section: ['Business'],
+    title: 'AI-Related Job Postings Increase To 11.7% From 8.2%: Indeed Report',
+    summary: '11.7% of Indian job postings mentioned AI in September 2025, up from 8.2% a year earlier.',
+    date: '23 Oct 2025',
+    url: 'https://www.freepressjournal.in/business/ai-related-job-postings-increase-to-117-from-82-indeed-report',
+  },
+  {
+    site: 'deccan-herald',
+    org: 'Deccan Herald',
+    section: ['Technology', 'Artificial Intelligence'],
+    title: 'Bengaluru leads India in AI deployment talent, accounts for 34% of forward deployed engineers',
+    summary: 'Bengaluru holds 34% of India’s forward deployed engineer talent, more than double the next city.',
+    url: 'https://www.deccanherald.com/technology/artificial-intelligence/bengaluru-leads-india-in-ai-deployment-talent-accounts-for-34-of-forward-deployed-engineers-4207830',
+  },
+  {
+    site: 'business-today',
+    org: 'Business Today',
+    section: ['Technology', 'News'],
+    title: 'Netflix offering Rs 7.4 cr annual salary for position of AI product manager',
+    summary:
+      'Netflix advertised an AI product manager role in its machine learning team paying up to about $900,000 a year.',
+    date: '30 Jul 2023',
+    url: 'https://www.businesstoday.in/technology/news/story/netflix-offering-rs-74-cr-annual-salary-for-position-of-ai-product-manager-391899-2023-07-30',
+  },
+  {
+    site: 'outlook-business',
+    org: 'Outlook Business',
+    section: ['Corporate'],
+    title: 'AI-based Jobs Rise Across Sectors, 71% of White-Collar Employees Using AI: Indeed India MD',
+    summary: 'AI-related hiring, still centred in tech, is now spreading into non-tech industries.',
+    date: '29 Dec 2025',
+    url: 'https://www.outlookbusiness.com/corporate/ai-based-jobs-rise-across-sectors-71-of-white-collar-employees-using-ai-indeed-india-md',
+  },
+  {
+    site: 'storyboard18',
+    org: 'Storyboard18',
+    section: ['How it Works'],
+    title: 'AI roles cross 2.9 lakh in 2025; hiring seen up 32% in 2026',
+    summary:
+      'Over 2.9 lakh AI-linked roles were posted in 2025, with AI hiring projected to rise about 32% in 2026, per foundit.',
+    date: '13 Jan 2026',
+    url: 'https://www.storyboard18.com/how-it-works/ai-roles-cross-2-9-lakh-in-2025-hiring-seen-up-32-in-2026-87532.htm',
+  },
+];
+
 /** Sources featured in the statistics row, in display order. */
 const FEATURED_ORGS = ['World Economic Forum', 'McKinsey Global Institute', 'Stanford FSI & AI Index'];
 
@@ -70,6 +141,52 @@ const FEATURED_ORGS = ['World Economic Forum', 'McKinsey Global Institute', 'Sta
 const splitStat = (stat: string) => {
   const i = stat.indexOf(' ');
   return i === -1 ? { figure: stat, label: '' } : { figure: stat.slice(0, i), label: stat.slice(i + 1) };
+};
+
+/** Split a figure like "$4.4T" into prefix, number and unit so the number can count up. */
+const parseFigure = (figure: string) => {
+  const m = figure.match(/^([^\d]*)(\d+(?:\.\d+)?)(.*)$/);
+  if (!m) return null;
+  return { prefix: m[1], value: parseFloat(m[2]), decimals: (m[2].split('.')[1] ?? '').length, unit: m[3] };
+};
+
+/** Figure that counts up when it scrolls into view, and back down when scrolled past upwards. */
+const MetricFigure: React.FC<{ figure: string }> = ({ figure }) => {
+  const numRef = useRef<HTMLSpanElement | null>(null);
+  const parsed = parseFigure(figure);
+
+  useLayoutEffect(() => {
+    const el = numRef.current;
+    if (!el || !parsed || prefersReducedMotion()) return;
+    const counter = { v: 0 };
+    const render = () => {
+      el.textContent = counter.v.toFixed(parsed.decimals);
+    };
+    render();
+    const ctx = gsap.context(() => {
+      gsap.to(counter, {
+        v: parsed.value,
+        duration: 1.6,
+        ease: 'power2.out',
+        onUpdate: render,
+        scrollTrigger: { trigger: el, start: 'top 90%', toggleActions: 'play none none reverse' },
+      });
+    }, el);
+    return () => {
+      ctx.revert();
+      el.textContent = parsed.value.toFixed(parsed.decimals);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [figure]);
+
+  if (!parsed) return <>{figure}</>;
+  return (
+    <>
+      {parsed.prefix && <span className="text-[var(--brand)]">{parsed.prefix}</span>}
+      <span ref={numRef}>{parsed.value.toFixed(parsed.decimals)}</span>
+      {parsed.unit && <span className="text-[var(--brand)]">{parsed.unit}</span>}
+    </>
+  );
 };
 
 interface IndustryInsightsProps {
@@ -85,7 +202,7 @@ export const IndustryInsights: React.FC<IndustryInsightsProps> = ({ onCta }) => 
       try {
         const { data, error } = await supabase
           .from('insights')
-          .select('org, report, title, summary, stat')
+          .select('*')
           .order('created_at', { ascending: false });
 
         if (!error && data && data.length > 0) {
@@ -104,101 +221,135 @@ export const IndustryInsights: React.FC<IndustryInsightsProps> = ({ onCta }) => 
 
   return (
     <section id="ai-impact" className="relative bg-[var(--surface)] text-ink">
-      <div className="max-w-6xl mx-auto px-5 sm:px-8 lg:px-10 py-16 sm:py-24">
-        {/* Masthead */}
-        <Reveal className="text-center space-y-5">
-          <div className="font-mono text-[11px] uppercase tracking-[0.24em] text-ink-muted">
-            Market Signals &amp; Research
-          </div>
-          <h2 className="font-display text-[2.4rem] sm:text-6xl lg:text-[4.25rem] font-extrabold leading-[1.02] tracking-[-0.035em] text-ink text-balance">
-            <SplitWords text="Total job losses predicted by top companies because of AI" />
-          </h2>
+      <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-10 pt-10 sm:pt-14 pb-16 sm:pb-20">
+        {/* ---------- Masthead ---------- */}
+        <Reveal
+          y={12}
+          className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1 border-b-2 border-[var(--ink)] pb-3 font-mono text-[10.5px] uppercase tracking-[0.22em]"
+        >
+          <span className="font-bold text-ink">
+            TopQ <span className="text-accent">Intelligence</span>
+          </span>
+          <span className="text-ink-muted">AI Job Market &amp; Industry Research</span>
         </Reveal>
+        <div className="flex flex-wrap justify-between gap-x-6 gap-y-1 pt-2 font-mono text-[10px] uppercase tracking-[0.18em] text-ink-faint">
+          <span>Market Signals &amp; Research</span>
+          <span>
+            {featured.length} research sources · {CLIPPINGS.length} publications
+          </span>
+        </div>
 
-        {/* Statistics row */}
-        <div className="mt-14 sm:mt-18 grid grid-cols-1 md:grid-cols-3 border-y border-[var(--line-strong)] divide-y md:divide-y-0 md:divide-x divide-[var(--line-strong)]">
+        {/* ---------- Editorial introduction ---------- */}
+        <div className="mt-8 sm:mt-10 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-end">
+          <h2 className="lg:col-span-8 font-display text-[2.1rem] sm:text-5xl lg:text-[3.6rem] font-black leading-[0.98] tracking-[-0.045em] text-ink text-balance">
+            <SplitWords text="The future of work is being rewritten." className="block" />
+            <SplitWords text="Are you ready?" className="block mt-1" wordClassName={() => 'text-aurora'} delay={0.25} />
+          </h2>
+          <Reveal delay={0.2} className="lg:col-span-4 border-l-2 border-[var(--brand)] pl-5">
+            <p className="text-sm sm:text-base text-ink-muted font-medium leading-relaxed">
+              Explore the research, industry signals and emerging opportunities shaping the next generation of AI
+              engineering careers.
+            </p>
+          </Reveal>
+        </div>
+
+        {/* ---------- Research statistics ---------- */}
+        <div className="mt-8 sm:mt-10 grid grid-cols-1 md:grid-cols-12 border-t-2 border-[var(--ink)]">
           {featured.map((item, i) => {
             const { figure, label } = splitStat(item.stat);
+            const lead = i === 0;
+            const last = i === featured.length - 1;
             return (
-              <Reveal key={item.org} delay={i * 0.12} y={16} className="flex flex-col items-center text-center px-6 py-10 sm:py-12">
-                <div className="flex items-center justify-center h-12 sm:h-14">
-                  <span className="font-display text-[1.05rem] sm:text-lg font-extrabold uppercase tracking-[0.12em] text-ink">
-                    {item.org}
-                  </span>
+              <Reveal
+                key={item.org}
+                delay={i * 0.12}
+                y={18}
+                className={`flex flex-col py-6 sm:py-7 border-[var(--line-strong)] ${last ? '' : 'border-b md:border-b-0'} ${
+                  lead ? 'md:col-span-6 md:pr-10' : `md:col-span-3 md:pl-7 md:border-l ${last ? '' : 'md:pr-7'}`
+                }`}
+              >
+                <div className="flex items-baseline gap-3 font-mono text-[10.5px] uppercase tracking-[0.2em]">
+                  <span className="text-accent font-bold">0{i + 1}</span>
+                  <span className="font-bold text-ink">{item.org}</span>
                 </div>
-                <div className="mt-6 font-display text-5xl sm:text-6xl font-black leading-none tracking-[-0.03em] text-[var(--red)] tabular-nums">
-                  {figure}
+                <div
+                  className={`mt-4 font-display font-black leading-[0.9] tracking-[-0.05em] text-ink tabular-nums whitespace-nowrap ${
+                    lead ? 'text-[4rem] sm:text-[5rem] lg:text-[5.75rem]' : 'text-5xl sm:text-[3.5rem] lg:text-[3.75rem]'
+                  }`}
+                  aria-label={item.stat}
+                >
+                  <MetricFigure figure={figure} />
                 </div>
                 {label && (
-                  <div className="mt-3 font-mono text-[11px] uppercase tracking-[0.18em] text-ink-muted">
+                  <div className="mt-3 font-mono text-[11px] font-bold uppercase tracking-[0.22em] text-accent">
                     {label}
                   </div>
                 )}
-                <div className="mt-5 text-xs text-ink-faint leading-relaxed max-w-[16rem]">
-                  {item.report}
+                <p className={`mt-3 text-[13px] text-ink-muted leading-relaxed ${lead ? 'max-w-md' : ''}`}>{item.summary}</p>
+                <div className="mt-auto pt-4 text-[11px] text-ink-faint">
+                  Source: <span className="italic">{item.report}</span>, {item.org}
                 </div>
               </Reveal>
             );
           })}
         </div>
 
-        {/* News clippings */}
-        <Reveal className="mt-20 sm:mt-28 text-center">
-          <h3 className="font-display text-3xl sm:text-4xl font-extrabold tracking-[-0.03em] text-ink">
-            Rise in AI-related jobs
-          </h3>
-        </Reveal>
+        {/* ---------- Industry signals: newsletter fan ---------- */}
+        <div className="mt-10 sm:mt-14">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-end border-t border-[var(--line-strong)] pt-8 sm:pt-10">
+            <div className="lg:col-span-8">
+              <Reveal y={12} className="font-mono text-[10.5px] font-bold uppercase tracking-[0.22em] text-accent">
+                Industry Signals / Career Intelligence
+              </Reveal>
+              <h3 className="mt-4 font-display text-4xl sm:text-5xl lg:text-[4rem] font-black leading-[0.98] tracking-[-0.04em] text-ink text-balance">
+                <SplitWords text="The signal is clear." className="block" />
+                <SplitWords
+                  text="AI is reshaping the global job market."
+                  className="block mt-1 text-ink-muted"
+                  wordClassName={(w) => (w === 'AI' ? 'text-aurora' : undefined)}
+                  delay={0.2}
+                />
+              </h3>
+            </div>
+            <Reveal delay={0.15} className="lg:col-span-4 lg:text-right">
+              <div className="font-mono text-[10.5px] uppercase tracking-[0.2em] text-ink-muted">
+                The Reading Room · {CLIPPINGS.length} Indian news publications
+              </div>
+              <p className="mt-2 text-sm text-ink-muted leading-relaxed">
+                Real headlines on the rise in AI-related jobs. Bring any clipping forward, or open the original article.
+              </p>
+            </Reveal>
+          </div>
 
-        <Reveal stagger={0.1} y={28} className="mt-10 grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-7">
-          {insights.map((item, idx) => (
-            <article
-              key={`${item.org}-${idx}`}
-              className="group flex flex-col border border-ink bg-[var(--surface)] text-left transition-colors duration-300 hover:border-[var(--accent)]"
-            >
-              {/* Masthead bar, as on a publication page */}
-              <div className="flex items-center justify-between gap-3 border-b border-ink px-4 py-3">
-                <span className="font-display text-[13px] font-extrabold uppercase tracking-[0.06em] text-ink">
-                  {item.org}
+          <div className="mt-10 sm:mt-12">
+            <NewsletterFan items={CLIPPINGS} />
+          </div>
+
+          {/* Source ledger: every clipping's original article */}
+          <Reveal
+            stagger={0.05}
+            y={10}
+            className="mt-10 sm:mt-14 grid grid-cols-2 lg:grid-cols-6 border-t border-[var(--line-strong)]"
+          >
+            {CLIPPINGS.map((c, i) => (
+              <a
+                key={c.org}
+                href={c.url ?? undefined}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group flex flex-col gap-1 py-4 pr-4 border-b lg:border-b-0 border-[var(--line)]"
+              >
+                <span className="font-mono text-[10px] text-ink-faint">0{i + 1}</span>
+                <span className="flex items-center gap-1 text-sm font-bold text-ink group-hover:text-accent transition-colors">
+                  {c.org}
+                  <ArrowUpRight className="w-3.5 h-3.5 opacity-50 group-hover:opacity-100 transition-opacity" />
                 </span>
-                <span className="font-display text-[13px] font-bold text-[var(--red)] whitespace-nowrap tabular-nums">
-                  {item.stat}
-                </span>
-              </div>
+                {c.date && <span className="font-mono text-[10.5px] text-ink-faint">{c.date}</span>}
+              </a>
+            ))}
+          </Reveal>
+        </div>
 
-              {/* Breadcrumb line */}
-              <div className="px-4 pt-3 text-[11px] text-ink-muted">
-                <span className="text-[var(--red)]">Insights</span>
-                <span className="mx-1.5 text-ink-faint">/</span>
-                <span>{item.report}</span>
-              </div>
-
-              <div className="flex flex-1 flex-col px-4 pb-5 pt-3">
-                <h4 className="font-display text-[1.35rem] sm:text-2xl font-extrabold leading-[1.15] tracking-[-0.02em] text-ink">
-                  {item.title}
-                </h4>
-                <p className="mt-4 text-[13px] leading-relaxed text-ink-muted">
-                  {item.summary}
-                </p>
-                <div className="mt-auto pt-5 text-[11px] font-semibold uppercase tracking-[0.1em] text-ink-faint">
-                  {item.org}
-                </div>
-              </div>
-            </article>
-          ))}
-        </Reveal>
-
-        {/* Closing statement */}
-        <Reveal className="mt-24 sm:mt-32 text-center space-y-10">
-          <p className="font-display text-3xl sm:text-5xl font-extrabold leading-[1.1] tracking-[-0.03em] text-ink max-w-4xl mx-auto text-balance">
-            Jobs are moving towards AI enabled people, become AI enabled today.
-          </p>
-          {onCta && (
-            <button onClick={onCta} className="btn btn-primary btn-lg">
-              <span>Get Guidance</span>
-              <ArrowRight className="w-4 h-4" />
-            </button>
-          )}
-        </Reveal>
       </div>
     </section>
   );

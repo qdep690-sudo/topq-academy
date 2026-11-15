@@ -752,6 +752,7 @@ export const AdminPage: React.FC = () => {
                   <thead className="bg-slate-800/80 text-slate-400 font-bold uppercase tracking-wider text-[10px] border-b border-slate-800">
                     <tr>
                       <th className="px-5 py-3.5">Name</th>
+                      <th className="px-5 py-3.5">Email</th>
                       <th className="px-5 py-3.5">Mobile Phone</th>
                       <th className="px-5 py-3.5">Interested Course</th>
                       <th className="px-5 py-3.5">Experience</th>
@@ -761,7 +762,7 @@ export const AdminPage: React.FC = () => {
                   <tbody className="divide-y divide-slate-800/60 text-slate-300">
                     {filteredLeads.length === 0 ? (
                       <tr>
-                        <td colSpan={5} className="px-5 py-12 text-center text-slate-500">
+                        <td colSpan={6} className="px-5 py-12 text-center text-slate-500">
                           No contact leads found.
                         </td>
                       </tr>
@@ -769,9 +770,10 @@ export const AdminPage: React.FC = () => {
                       filteredLeads.map((item, idx) => (
                         <tr key={item.id || idx} className="hover:bg-slate-800/40 transition-colors">
                           <td className="px-5 py-3.5 font-bold text-white">{item.name}</td>
+                          <td className="px-5 py-3.5 text-slate-200">{item.email || '—'}</td>
                           <td className="px-5 py-3.5 font-mono text-orange-400 font-semibold">{item.phone}</td>
-                          <td className="px-5 py-3.5 text-slate-200">{item.course}</td>
-                          <td className="px-5 py-3.5 capitalize">{item.experience}</td>
+                          <td className="px-5 py-3.5 text-slate-200">{item.course || '—'}</td>
+                          <td className="px-5 py-3.5 capitalize">{item.experience || '—'}</td>
                           <td className="px-5 py-3.5 font-mono text-slate-400 text-[11px]">
                             {item.created_at ? new Date(item.created_at).toLocaleString() : 'Recent'}
                           </td>

@@ -15,13 +15,15 @@ interface BandProps {
   className?: string;
   /** Slightly translucent so the scene glows through (hero-adjacent bands) */
   translucent?: boolean;
+  /** Edge-to-edge strip: square corners, no side margins */
+  flush?: boolean;
   id?: string;
 }
 
-export const Band: React.FC<BandProps> = ({ children, className = '', translucent = false, id }) => (
+export const Band: React.FC<BandProps> = ({ children, className = '', translucent = false, flush = false, id }) => (
   <div
     id={id}
-    className={`band-glass band--round ${translucent ? 'band--trans' : ''} relative overflow-clip mx-2 sm:mx-4 lg:mx-6 ${className}`}
+    className={`band-glass ${flush ? '' : 'band--round mx-2 sm:mx-4 lg:mx-6'} ${translucent ? 'band--trans' : ''} relative overflow-clip ${className}`}
   >
     {children}
   </div>

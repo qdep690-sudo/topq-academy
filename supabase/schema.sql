@@ -7,11 +7,17 @@
 create table if not exists public.leads (
     id uuid primary key default gen_random_uuid(),
     name text not null,
+    email text,
     phone text not null,
-    course text not null,
-    experience text not null default 'beginner',
+    course text,
+    experience text default 'beginner',
     created_at timestamptz not null default now()
 );
+
+-- Contact form now collects only name, email and phone.
+alter table public.leads add column if not exists email text;
+alter table public.leads alter column course drop not null;
+alter table public.leads alter column experience drop not null;
 
 alter table public.leads enable row level security;
 drop policy if exists "Allow public lead submissions" on public.leads;
