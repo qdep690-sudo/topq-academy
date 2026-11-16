@@ -569,6 +569,24 @@
   gap: 0.85rem;
 }
 
+/* company logo on alumni cards */
+.aw-wordmark { display: block; height: 14px; width: auto; max-width: 96px; object-fit: contain; }
+.aw-chip { padding: 2px 6px; border-radius: 4px; background: #fff; }
+.aw-chip .aw-wordmark { height: 12px; }
+.aw-badge {
+  display: inline-grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1;
+  color: #fff;
+  background: var(--accent);
+  flex-shrink: 0;
+}
+
 /* spotlight following the pointer */
 .aw-card::before {
   content: '';
@@ -1620,7 +1638,7 @@
   scrollbar-width: none;
 }
 .cert-row::-webkit-scrollbar { display: none; }
-.cert-slot { flex: 0 0 min(84vw, 300px); scroll-snap-align: center; }
+.cert-slot { flex: 0 0 auto; scroll-snap-align: center; }
 .cert-group-num { color: var(--accent); }
 
 /* pinned mode (desktop) */
@@ -1685,128 +1703,34 @@
   position: absolute;
   left: 50%;
   top: 50%;
-  width: 290px;
-  margin: -150px 0 0 -145px;
+  width: max-content; /* centred via GSAP xPercent/yPercent */
   will-change: transform, opacity;
 }
 .is-pinned-mode .cert-slot:hover,
 .is-pinned-mode .cert-slot:focus-within { z-index: 10 !important; }
 
-/* credential document */
+/* credential card: certificate image at its own aspect ratio, fixed height */
 .cert-doc {
-  --cert-ink: #141210;
+  --cert-h: 210px;
   position: relative;
   display: block;
-  height: 300px;
-  padding: 9px;
+  margin: 0;
   overflow: hidden;
-  border-radius: 6px;
-  color: var(--cert-ink);
-  background:
-    repeating-radial-gradient(circle at 105% -10%, rgba(227, 83, 10, 0.07) 0 1px, transparent 1px 9px),
-    repeating-linear-gradient(135deg, rgba(20, 18, 16, 0.025) 0 1px, transparent 1px 7px),
-    linear-gradient(160deg, #fffdf9 0%, #fbf4ea 100%);
+  border-radius: 8px;
+  background: #fff;
   border: 1px solid rgba(20, 18, 16, 0.14);
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.8) inset, 0 24px 50px -26px rgba(20, 18, 16, 0.55);
+  box-shadow: 0 24px 50px -26px rgba(20, 18, 16, 0.55);
   outline: none;
   transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.25, 1), box-shadow 0.35s ease, border-color 0.3s ease;
 }
-.cert-frame {
-  position: relative;
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  padding: 14px 16px 12px;
-  border: 1px solid rgba(20, 18, 16, 0.22);
-  outline: 1px solid rgba(227, 83, 10, 0.35);
-  outline-offset: -5px;
-  border-radius: 3px;
-}
-.cert-head { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
-.cert-logo {
-  display: inline-grid;
-  place-items: center;
-  height: 34px;
-  padding: 0 8px;
-  border-radius: 6px;
-  background: #fff;
-  border: 1px solid rgba(20, 18, 16, 0.08);
-}
-.cert-pathway {
-  font-family: var(--font-mono);
-  font-size: 8.5px;
-  font-weight: 700;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: #c94a0a;
-  text-align: right;
-}
-.cert-level {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  margin-top: 1rem;
-  font-family: var(--font-mono);
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.24em;
-  text-transform: uppercase;
-  color: rgba(20, 18, 16, 0.6);
-}
-.cert-level-rule { width: 18px; height: 2px; background: #ff6a13; }
-.cert-name {
-  margin-top: 0.45rem;
-  font-family: 'Playfair Display', Georgia, 'Times New Roman', serif;
-  font-weight: 700;
-  font-size: 19px;
-  line-height: 1.18;
-  color: var(--cert-ink);
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-.cert-desc {
-  margin-top: 0.5rem;
-  font-size: 12px;
-  line-height: 1.5;
-  color: rgba(20, 18, 16, 0.68);
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-.cert-foot {
-  margin-top: auto;
-  padding-top: 0.6rem;
-  border-top: 1px dashed rgba(20, 18, 16, 0.2);
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  font-size: 10px;
-  font-weight: 600;
-  color: rgba(20, 18, 16, 0.6);
-}
-.cert-provider { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.cert-code {
-  font-family: var(--font-mono);
-  font-size: 9.5px;
-  letter-spacing: 0.08em;
-  padding: 2px 6px;
-  border: 1px solid rgba(20, 18, 16, 0.2);
-  border-radius: 3px;
-}
-.cert-seal {
-  margin-left: auto;
-  display: inline-grid;
-  place-items: center;
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  color: #fff;
-  background: radial-gradient(circle at 35% 30%, #ffb26b, #ff6a13 55%, #c94a0a);
-  box-shadow: 0 0 0 3px rgba(255, 106, 19, 0.18), 0 4px 10px -2px rgba(201, 74, 10, 0.6);
-  flex-shrink: 0;
+.is-pinned-mode .cert-doc { --cert-h: 230px; }
+.cert-doc img {
+  display: block;
+  height: var(--cert-h);
+  width: auto;
+  max-width: min(84vw, 340px);
+  object-fit: contain;
+  user-select: none;
 }
 /* light sweep */
 .cert-sweep {
@@ -1839,7 +1763,7 @@
   .hero-descriptor-rule::after, .hero-caret, .hero-scroll i { animation: none !important; }
 }
 
-/* Footer wordmark (TopQacademY): bold sans run + italic serif capitals */
+/* Footer wordmark (TOPqAcademy): set in the logo's brand sans (Poppins Bold) */
 .footer-wordmark {
   line-height: 0.9;
   /* mask runs from just above the ascenders to just below the descenders */
@@ -1849,14 +1773,6 @@
   font-family: var(--font-brand);
   font-weight: 700;
   letter-spacing: -0.045em;
-}
-.footer-wordmark .wm-serif {
-  font-family: 'Instrument Serif', Georgia, 'Times New Roman', serif;
-  font-style: italic;
-  font-weight: 400;
-  font-size: 1.22em;
-  line-height: 0.74;
-  margin: 0 0.02em 0 -0.01em;
 }
 
 /* --------------------------------------------------------------------------

@@ -57,7 +57,7 @@ export const GenAIPage: React.FC = () => {
         <CourseTracks onOpenSyllabus={(track) => handleOpenEnroll(track)} />
       </Band>
 
-      <div aria-hidden="true" className="h-[16vh] sm:h-[22vh]" />
+      <div aria-hidden="true" className="h-[16svh] sm:h-[22svh]" />
 
       {/* Interactive Neural Architecture Wave + Core Features */}
       <Band>
@@ -67,7 +67,7 @@ export const GenAIPage: React.FC = () => {
         {/* <CoreFeatures /> */}
       </Band>
 
-      <div aria-hidden="true" className="h-[16vh] sm:h-[22vh]" />
+      <div aria-hidden="true" className="h-[16svh] sm:h-[22svh]" />
 
       {/* Contact and Lead Logging */}
       <Band translucent>

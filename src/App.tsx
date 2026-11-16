@@ -7,7 +7,7 @@
  * high-performance 3D Mountain ascent engine, Supabase authentication, and Excel export.
  */
 
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, lazy, Suspense } from 'react';
 import { MountainBackground } from './components/MountainBackground';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
@@ -25,13 +25,18 @@ import { initSmoothScroll } from './lib/smoothScroll';
 
 // Pages
 import { HomePage } from './pages/HomePage';
-import { GenAIPage } from './pages/GenAIPage';
-import { AIImpactPage } from './pages/AIImpactPage';
-import { PlacementDeskPage } from './pages/PlacementDeskPage';
-import { DashboardPage } from './pages/DashboardPage';
-import { AdminPage } from './pages/AdminPage';
-import { LoginPage } from './pages/LoginPage';
-import { RegisterPage } from './pages/RegisterPage';
+// Secondary routes load on demand, so the home page doesn't download admin-only code
+// (xlsx export, Supabase client, auth forms) on first visit.
+const GenAIPage = lazy(() => import('./pages/GenAIPage').then((m) => ({ default: m.GenAIPage })));
+const AIImpactPage = lazy(() => import('./pages/AIImpactPage').then((m) => ({ default: m.AIImpactPage })));
+const PlacementDeskPage = lazy(() => import('./pages/PlacementDeskPage').then((m) => ({ default: m.PlacementDeskPage })));
+const DashboardPage = lazy(() => import('./pages/DashboardPage').then((m) => ({ default: m.DashboardPage })));
+const AdminPage = lazy(() => import('./pages/AdminPage').then((m) => ({ default: m.AdminPage })));
+const LoginPage = lazy(() => import('./pages/LoginPage').then((m) => ({ default: m.LoginPage })));
+const RegisterPage = lazy(() => import('./pages/RegisterPage').then((m) => ({ default: m.RegisterPage })));
+
+/** Saved theme choice ("light" | "dark"); written only when the visitor toggles. */
+const THEME_KEY = 'topq-theme-choice';
 
 function AppContent() {
   const { currentPath, navigate } = useRouter();
@@ -41,14 +46,14 @@ function AppContent() {
     initSmoothScroll();
   }, []);
 
-  // Theme state: dark / light
+  // Theme state: dark by default; light only if the visitor chose it with the toggle.
+  // (New storage key: the old one auto-saved "light" for every past visitor.)
   const [isDark, setIsDark] = useState<boolean>(() => {
-    if (typeof window !== 'undefined') {
-      const saved = localStorage.getItem('topq-theme');
-      if (saved) return saved === 'dark';
-      return window.matchMedia('(prefers-color-scheme: dark)').matches;
+    try {
+      return localStorage.getItem(THEME_KEY) !== 'light';
+    } catch {
+      return true;
     }
-    return false;
   });
 
   // Guidance modal state
@@ -57,14 +62,7 @@ function AppContent() {
 
   // Sync theme with html class
   useEffect(() => {
-    const root = document.documentElement;
-    if (isDark) {
-      root.classList.add('dark');
-      localStorage.setItem('topq-theme', 'dark');
-    } else {
-      root.classList.remove('dark');
-      localStorage.setItem('topq-theme', 'light');
-    }
+    document.documentElement.classList.toggle('dark', isDark);
   }, [isDark]);
 
   // Scroll reveal animation observer
@@ -90,8 +88,17 @@ function AppContent() {
     return () => observer.disconnect();
   }, [currentPath]);
 
+  // Only an explicit toggle is remembered, so the dark default isn't overwritten on load.
   const toggleTheme = useCallback(() => {
-    setIsDark((prev) => !prev);
+    setIsDark((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem(THEME_KEY, next ? 'dark' : 'light');
+      } catch {
+        /* storage unavailable: theme still switches for this visit */
+      }
+      return next;
+    });
   }, []);
 
   const openGuidance = useCallback((trackName?: string) => {
@@ -113,7 +120,7 @@ function AppContent() {
 
   // Dedicated standalone Admin Console (Completely separate from public marketing layout)
   if (currentPath === '/admin' || currentPath === '/admin/' || currentPath.startsWith('/admin')) {
-    return <AdminPage />;
+    return <Suspense fallback={null}><AdminPage /></Suspense>;
   }
 
   const isHome = currentPath === '/' || currentPath === '';
@@ -124,7 +131,7 @@ function AppContent() {
     switch (currentPath) {
       case '/admin':
       case '/admin/':
-        return <AdminPage />;
+        return <Suspense fallback={null}><AdminPage /></Suspense>;
       case '/dashboard':
         return <DashboardPage />;
       case '/login':
@@ -170,7 +177,7 @@ function AppContent() {
 
       {/* Main Routed Page Content (keyed for enter transition) */}
       <main key={currentPath} className="relative z-10 page-enter">
-        {renderCurrentPage()}
+        <Suspense fallback={null}>{renderCurrentPage()}</Suspense>
       </main>
 
       {/* Footer */}

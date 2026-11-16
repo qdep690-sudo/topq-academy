@@ -38,14 +38,14 @@ export const PlacementDeskPage: React.FC = () => {
         <AlumniMarquee />
       </Band>
 
-      <div aria-hidden="true" className="h-[16vh] sm:h-[22vh]" />
+      <div aria-hidden="true" className="h-[16svh] sm:h-[22svh]" />
 
       {/* The TopQ Advantage */}
       <Band>
         <TopQAdvantage />
       </Band>
 
-      <div aria-hidden="true" className="h-[16vh] sm:h-[22vh]" />
+      <div aria-hidden="true" className="h-[16svh] sm:h-[22svh]" />
 
       {/* Verified Reviews & FAQs + Lead Capture */}
       <Band translucent>

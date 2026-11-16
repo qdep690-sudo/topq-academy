@@ -45,9 +45,9 @@ type NavItem =
 /** Homepage sections in the bar (and the drawer), in page order. */
 const HOME_LINKS: Extract<NavItem, { kind: 'section' }>[] = [
   { kind: 'section', id: 'gen-ai', label: 'AI Lab', icon: Cpu, tag: 'Watch a multi-agent AI system at work' },
+  { kind: 'section', id: 'ai-impact', label: 'AI Insights', icon: Sparkles, tag: 'The AI job market, in research & the news' },
   { kind: 'section', id: 'tracks', label: 'Pathways', icon: Route, tag: 'Choose what you want to build' },
   { kind: 'section', id: 'placement', label: 'Why TopQ', icon: Award, tag: 'Mentorship, portfolio & referrals' },
-  { kind: 'section', id: 'ai-impact', label: 'AI Insights', icon: Sparkles, tag: 'The AI job market, in research & the news' },
   { kind: 'section', id: 'alumni', label: 'Alumni', icon: Users, tag: 'Meet the minds building the future' },
 ];
 

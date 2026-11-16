@@ -21,10 +21,10 @@ const NAV_SECTIONS: NavSection[] = [
   { id: 'hero', label: 'Overview', zone: 'Alpine Base Camp', altitude: '1,200m' },
   // page order; the zones/altitudes keep climbing top to bottom
   { id: 'gen-ai', label: 'Gen AI Matrix', zone: 'Alpine Valley Stream', altitude: '1,300m' },
-  { id: 'tracks', label: 'Learning Tracks', zone: 'Alpine Stream', altitude: '1,500m' },
-  { id: 'placement', label: 'TopQ Advantage', zone: 'Misty Pine Ridge', altitude: '1,990m' },
-  { id: 'certifications', label: 'Certifications', zone: 'Glacier Cirque', altitude: '4,010m' },
-  { id: 'ai-impact', label: 'AI Impact', zone: 'The Summit Pass', altitude: '4,400m' },
+  { id: 'ai-impact', label: 'AI Impact', zone: 'Alpine Stream', altitude: '1,500m' },
+  { id: 'tracks', label: 'Learning Tracks', zone: 'Misty Pine Ridge', altitude: '1,990m' },
+  { id: 'placement', label: 'TopQ Advantage', zone: 'Glacier Cirque', altitude: '4,010m' },
+  { id: 'certifications', label: 'Certifications', zone: 'The Summit Pass', altitude: '4,400m' },
   { id: 'alumni', label: 'Alumni Network', zone: 'Summit Pinnacle', altitude: '4,800m' },
 ];
 

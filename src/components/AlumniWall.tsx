@@ -4,101 +4,74 @@
  *
  * TopQ Academy - AlumniWall Component (#alumni)
  * "Meet the Minds Building the Future": a simple, single row of compact
- * alumni cards (initials, name, role, company) drifting slowly; pauses on
+ * alumni cards (initials, name, company logo) drifting slowly; pauses on
  * hover, can be dragged / swiped, idles off screen. Reduced motion: a grid.
  *
- * ALUMNI entries marked `sample: true` are illustrative placeholders, not real
- * graduates. While any remain, the wall shows a visible "illustrative
- * profiles" note. Replace them with real alumni (and drop the flag) before
- * presenting these as genuine testimonials.
+ * Company logos: simple-icons marks where available; otherwise official
+ * wordmarks from Wikimedia Commons in /public/assets/logos/companies
+ * (with a light variant for dark mode where the original is dark text);
+ * companies with no published logo get a lettered badge.
  */
 
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { siAccenture, siInfosys, siTcs, siWipro, siZoho, type SimpleIcon } from 'simple-icons';
+import { siInfosys, type SimpleIcon } from 'simple-icons';
 import { gsap, prefersReducedMotion } from '../lib/anim';
+
+type CompanyLogo =
+  /** square mark (simple-icons), shown next to the company name */
+  | { kind: 'icon'; icon: SimpleIcon }
+  /** small square image mark, shown next to the company name */
+  | { kind: 'mark'; src: string }
+  /** full wordmark image that replaces the name; `darkSrc` for dark mode */
+  | { kind: 'wordmark'; src: string; darkSrc?: string; /** logo has a white background: sit it on a white chip */ chip?: boolean };
 
 interface Alumnus {
   name: string;
-  role: string;
   company: string;
-  /** Company mark (simple-icons, CC0) when one is available */
-  logo?: SimpleIcon;
+  /** Company logo; a lettered badge is shown when absent */
+  logo?: CompanyLogo;
   /** Optional profile photo URL; initials are used when absent */
   photo?: string;
-  testimonial: string;
-  milestone: string;
-  /** Illustrative placeholder, not a real graduate */
-  sample?: boolean;
 }
 
+const LOGO_DIR = '/assets/logos/companies';
+const INFOSYS: CompanyLogo = { kind: 'icon', icon: siInfosys };
+const DELOITTE: CompanyLogo = { kind: 'wordmark', src: `${LOGO_DIR}/deloitte.svg`, darkSrc: `${LOGO_DIR}/deloitte-dark.svg` };
+const ECOLAB: CompanyLogo = { kind: 'wordmark', src: `${LOGO_DIR}/ecolab.svg` };
+const PHILIPS: CompanyLogo = { kind: 'wordmark', src: `${LOGO_DIR}/philips.svg` };
+const IBM: CompanyLogo = { kind: 'wordmark', src: `${LOGO_DIR}/ibm.svg` };
+const LINQWAY: CompanyLogo = { kind: 'mark', src: `${LOGO_DIR}/linqway.png` };
+const SCHNEIDER: CompanyLogo = { kind: 'wordmark', src: `${LOGO_DIR}/schneider.svg` };
+const EDUFOTIA: CompanyLogo = { kind: 'mark', src: `${LOGO_DIR}/edufotia.png` };
+const AWS: CompanyLogo = { kind: 'wordmark', src: `${LOGO_DIR}/aws.svg`, darkSrc: `${LOGO_DIR}/aws-dark.svg` };
+const LILLY: CompanyLogo = { kind: 'wordmark', src: `${LOGO_DIR}/lilly.svg` };
+const DATAMATRIX: CompanyLogo = { kind: 'wordmark', src: `${LOGO_DIR}/datamatrix.png`, chip: true };
+
 const ALUMNI: Alumnus[] = [
-  {
-    name: 'Ananya Krishnan',
-    role: 'AI Engineer',
-    company: 'Infosys',
-    logo: siInfosys,
-    testimonial:
-      'The LangGraph and RAG modules were exactly what interviewers asked about. Shipping a capstone with tracing and evaluations gave me real work to walk through in every round.',
-    milestone: 'Placed within 60 days of the capstone',
-    sample: true,
-  },
-  {
-    name: 'Rohit Sharma',
-    role: 'ML Engineer',
-    company: 'Wipro',
-    logo: siWipro,
-    testimonial:
-      'I came from manual testing. Weekly code reviews and 1-on-1 mentorship helped me ship a fine-tuned SLM project I could actually demo to hiring teams.',
-    milestone: 'Moved from QA into ML engineering',
-    sample: true,
-  },
-  {
-    name: 'Meghana Rao',
-    role: 'Gen AI Developer',
-    company: 'TCS',
-    logo: siTcs,
-    testimonial:
-      'The mock interviews felt harder than the real ones. By the time I sat for TCS, system design for agent pipelines felt familiar instead of frightening.',
-    milestone: 'First AI role straight after graduation',
-    sample: true,
-  },
-  {
-    name: 'Karthik Gowda',
-    role: 'Agentic Workflow Developer',
-    company: 'Accenture',
-    logo: siAccenture,
-    testimonial:
-      'Learning to evaluate RAG properly, not just build it, is what got me noticed. The guardrails and LLMOps work translated directly into client projects.',
-    milestone: 'Joined the Gen AI practice team',
-    sample: true,
-  },
-  {
-    name: 'Sneha Patil',
-    role: 'LLMOps Engineer',
-    company: 'Zoho',
-    logo: siZoho,
-    testimonial:
-      'The LLMOps and evaluation track mapped straight onto my job. I set up an evaluation harness for my team within my first month.',
-    milestone: 'Built an eval harness in month one',
-    sample: true,
-  },
-  {
-    name: 'Arjun Menon',
-    role: 'AI Solutions Developer',
-    company: 'Freshworks',
-    testimonial:
-      'I was in customer support with basic Python. The structured path from fundamentals to multi-agent systems made the career switch feel possible.',
-    milestone: 'Switched careers from support to AI',
-    sample: true,
-  },
+  { name: 'Nikhil', company: 'Deloitte', logo: DELOITTE },
+  { name: 'Supritha R', company: 'Infosys', logo: INFOSYS },
+  { name: 'Tejaswi', company: 'Ecolab', logo: ECOLAB },
+  { name: 'Rohith', company: 'Deloitte', logo: DELOITTE },
+  { name: 'Sushmitha K', company: 'Linqway Techniks', logo: LINQWAY },
+  { name: 'Sanvi S', company: 'Linqway Techniks', logo: LINQWAY },
+  { name: 'Suppreeth M', company: 'Edufotia', logo: EDUFOTIA },
+  { name: 'Tarun R', company: 'Infosys', logo: INFOSYS },
+  { name: 'Likitha P Shet', company: 'Deloitte', logo: DELOITTE },
+  { name: 'Sagarika', company: 'Schneider Electric', logo: SCHNEIDER },
+  { name: 'Nikitha', company: 'Philips', logo: PHILIPS },
+  { name: 'Pooja', company: 'AWS', logo: AWS },
+  { name: 'Ujwal', company: 'DataMatrix', logo: DATAMATRIX },
+  { name: 'Shashikanth', company: 'IBM', logo: IBM },
+  { name: 'Spoorthi', company: 'Infosys', logo: INFOSYS },
+  { name: 'Varun', company: 'Vitegar' },
+  { name: 'Chiranthan', company: 'Agamin AI' },
+  { name: 'Mahesh', company: 'Eli Lilly', logo: LILLY }, 
 ];
 
-const initials = (name: string) =>
-  name
-    .split(' ')
-    .map((p) => p[0])
-    .slice(0, 2)
-    .join('');
+const initials = (name: string) => {
+  const parts = name.split(' ').filter(Boolean);
+  return (parts.length > 1 ? parts[0][0] + parts[parts.length - 1][0] : parts[0].slice(0, 2)).toUpperCase();
+};
 
 const AVATAR_TONES = [
   'linear-gradient(140deg, #ff8a3d, #e3530a)',
@@ -131,30 +104,46 @@ const Avatar: React.FC<{ person: Alumnus; index: number; size: number }> = ({ pe
     </span>
   );
 
-const Company: React.FC<{ person: Alumnus }> = ({ person }) => (
-  <span className="inline-flex items-center gap-1.5 text-xs font-bold text-ink">
-    {person.logo && (
-      <svg viewBox="0 0 24 24" className="w-4 h-4 shrink-0 text-ink" aria-hidden="true">
-        <path d={person.logo.path} fill={isDarkHex(person.logo.hex) ? 'currentColor' : `#${person.logo.hex}`} />
-      </svg>
-    )}
-    {person.company}
-  </span>
-);
+const Company: React.FC<{ person: Alumnus }> = ({ person }) => {
+  const { logo, company } = person;
+  if (logo?.kind === 'wordmark') {
+    return (
+      <span className={`inline-flex items-center h-5 ${logo.chip ? 'aw-chip' : ''}`} title={company}>
+        <img src={logo.src} alt={company} className={`aw-wordmark ${logo.darkSrc ? 'dark:hidden' : ''}`} loading="lazy" draggable={false} />
+        {logo.darkSrc && (
+          <img src={logo.darkSrc} alt={company} className="aw-wordmark hidden dark:block" loading="lazy" draggable={false} />
+        )}
+      </span>
+    );
+  }
+  return (
+    <span className="inline-flex items-center gap-1.5 h-5 text-xs font-bold text-ink">
+      {logo?.kind === 'icon' ? (
+        <svg viewBox="0 0 24 24" className="w-4 h-4 shrink-0 text-ink" aria-hidden="true">
+          <path d={logo.icon.path} fill={isDarkHex(logo.icon.hex) ? 'currentColor' : `#${logo.icon.hex}`} />
+        </svg>
+      ) : logo?.kind === 'mark' ? (
+        <img src={logo.src} alt="" aria-hidden="true" className="w-4 h-4 shrink-0 object-contain" width={16} height={16} loading="lazy" draggable={false} />
+      ) : (
+        <span aria-hidden="true" className="aw-badge">{company[0]}</span>
+      )}
+      {company}
+    </span>
+  );
+};
 
-/** Compact alumni card: initials, name, role and company. */
+/** Compact alumni card: initials, name and company. */
 const AlumniCard: React.FC<{ person: Alumnus; index: number; hidden?: boolean }> = ({ person, index, hidden }) => (
   <article
     className="aw-card aw-card--simple"
     tabIndex={hidden ? -1 : 0}
     aria-hidden={hidden || undefined}
-    aria-label={hidden ? undefined : `${person.name}, ${person.role} at ${person.company}`}
+    aria-label={hidden ? undefined : `${person.name} at ${person.company}`}
   >
     <Avatar person={person} index={index} size={44} />
     <div className="min-w-0">
       <div className="text-[15px] font-bold leading-tight text-ink truncate">{person.name}</div>
-      <div className="mt-0.5 text-[12px] text-ink-muted truncate">{person.role}</div>
-      <div className="mt-1">
+      <div className="mt-1.5">
         <Company person={person} />
       </div>
     </div>
@@ -295,7 +284,6 @@ const MarqueeRow: React.FC<{
 export const AlumniWall: React.FC = () => {
   const rootRef = useRef<HTMLElement | null>(null);
   const [reduced] = useState(() => prefersReducedMotion());
-  // const hasSamples = ALUMNI.some((a) => a.sample);
 
   // Staggered entrance: copy first, then each row slides in from its travel side.
   useLayoutEffect(() => {
@@ -351,12 +339,6 @@ export const AlumniWall: React.FC = () => {
         </div>
       )}
 
-      {/* Sample-profile note (hidden for now):
-      {hasSamples && (
-        <p className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-10 mt-4 text-[11px] italic text-ink-faint">
-          * Illustrative alumni profiles, shown as examples of TopQ learning journeys.
-        </p>
-      )} */}
     </section>
   );
 };

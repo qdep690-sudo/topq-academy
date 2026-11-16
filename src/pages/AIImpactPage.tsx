@@ -36,7 +36,7 @@ export const AIImpactPage: React.FC = () => {
         <IndustryInsights onCta={() => setIsEnrollOpen(true)} />
       </Band>
 
-      <div aria-hidden="true" className="h-[16vh] sm:h-[22vh]" />
+      <div aria-hidden="true" className="h-[16svh] sm:h-[22svh]" />
 
       {/* Lead capture */}
       <Band translucent>

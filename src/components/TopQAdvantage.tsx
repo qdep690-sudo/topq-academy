@@ -17,7 +17,7 @@ import { Reveal, gsap, prefersReducedMotion } from '../lib/anim';
 
 const STATS = [
   { value: '1:1', label: 'Personal AI Mentorship', desc: 'Customized learning pace with dedicated technical staff' },
-  { value: '₹6–13L', label: 'Projected Salary Band', desc: 'Entry to mid-level Gen AI engineer packages in India', note: true },
+  { value: '₹6–30L', label: 'Projected Salary Band', desc: 'Entry to mid-level Gen AI engineer packages in India', note: true },
   { value: '50+', label: 'Top Tech Companies', desc: 'Active recruitment tie-ups and referral partnerships' },
 ];
 
@@ -48,7 +48,7 @@ const ADVANTAGES = [
   },
 ];
 
-/** Renders a value like "₹6–13L" with every number in it wrapped so it can count up. */
+/** Renders a value like "₹6–30L" with every number in it wrapped so it can count up. */
 const StatValue: React.FC<{ value: string }> = ({ value }) => (
   <>
     {value.split(/(\d+)/).map((part, i) =>
@@ -207,7 +207,7 @@ export const TopQAdvantage: React.FC = () => {
 
         {/* Footnote */}
         <p className="mt-10 sm:mt-12 pt-5 border-t border-[var(--line)] text-[11px] text-ink-faint italic max-w-3xl">
-          * Projected salary bands (₹6–13L) and referral pipeline figures based on 2024–2025 entry-to-mid career
+          * Projected salary bands (₹6–30L) and referral pipeline figures based on 2024–2025 entry-to-mid career
           Generative AI and LLMOps compensation benchmarks in India.
         </p>
       </div>

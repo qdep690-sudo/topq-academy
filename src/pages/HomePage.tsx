@@ -29,7 +29,7 @@ interface HomePageProps {
 
 /** Open window onto the site-wide mountain background between content panels */
 const MountainGap: React.FC = () => (
-  <div aria-hidden="true" className="h-[22vh] sm:h-[30vh]" />
+  <div aria-hidden="true" className="h-[22svh] sm:h-[30svh]" />
 );
 
 export const HomePage: React.FC<HomePageProps> = ({ onOpenGuidance, onExploreTracks }) => {
@@ -45,6 +45,13 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenGuidance, onExploreTra
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-20 sm:pb-24">
           <GenAIArchitecture />
         </div>
+      </Band>
+
+      <MountainGap />
+
+      {/* Band 1b: AI Insights — research signals */}
+      <Band>
+        <IndustryInsights onCta={() => onOpenGuidance()} />
       </Band>
 
       <MountainGap />
@@ -76,12 +83,6 @@ export const HomePage: React.FC<HomePageProps> = ({ onOpenGuidance, onExploreTra
         <Certifications />
       </Band>
 
-      <MountainGap />
-
-      {/* Band 4b: Research signals */}
-      <Band>
-        <IndustryInsights onCta={() => onOpenGuidance()} />
-      </Band>
 
       <MountainGap />
 

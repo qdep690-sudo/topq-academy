@@ -80,6 +80,8 @@ const BrandRevealScene = lazy(() => import('../cinematic/BrandRevealScene'));
 
 /** Full cinematic mode (sticky frame + scroll fly-through) needs room for the copy beside the stats. */
 const WIDE = '(min-width: 1280px)';
+/** Smallest screen that loads the 3D brand scene (tablets and up). */
+const CINE_MIN = '(min-width: 768px)';
 
 export const HeroSection: React.FC<HeroSectionProps> = ({ onExploreTracks }) => {
   const rootRef = useRef<HTMLElement | null>(null);
@@ -89,7 +91,10 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onExploreTracks }) => 
   const titleRef = useRef<HTMLHeadingElement | null>(null);
 
   // 3D needs WebGL and motion; otherwise the CSS emblem version below is used.
-  const [cine] = useState(() => typeof window !== 'undefined' && canUseWebGL() && !prefersReducedMotion());
+  // Phones get the CSS emblem: the 3D scene (~1 MB, most of the main-thread time) delayed the hero there.
+  const [cine] = useState(
+    () => typeof window !== 'undefined' && window.matchMedia(CINE_MIN).matches && canUseWebGL() && !prefersReducedMotion()
+  );
   const [low] = useState(() => typeof window !== 'undefined' && isLowPower());
   const [wide, setWide] = useState(() => typeof window !== 'undefined' && window.matchMedia(WIDE).matches);
   const [active, setActive] = useState(true);

@@ -7,7 +7,7 @@
  * students can prepare for, shown as premium credential documents.
  *
  * Desktop (lg+, motion allowed): the section pins while the visitor scrolls.
- * Four credentials from four different providers fly in as a tilted stack,
+ * Five sample certificates from five providers fly in as a tilted stack,
  * then fan out in 3D. Fully scrubbed, so scrolling up reverses it.
  * Smaller screens / reduced motion: a swipeable row of credentials that
  * deal in on scroll.
@@ -16,47 +16,26 @@
  */
 
 import React, { useLayoutEffect, useRef } from 'react';
-import { Award } from 'lucide-react';
 import { gsap, prefersReducedMotion } from '../lib/anim';
-import { CERTIFICATIONS, PROVIDERS, ProviderLogo, type Certification, type Provider } from '../data/certifications';
+import { CERTIFICATIONS, type Certification } from '../data/certifications';
 
-const CARD_W = 290;
+/** Widest card (landscape certificate) in pinned mode, used to size the fan. */
+const CARD_W = 330;
 
-/** One certification per provider, shown together as a single set. */
-const ITEMS = CERTIFICATIONS.map((cert) => ({
-  cert,
-  provider: PROVIDERS.find((p) => p.id === cert.provider)!,
-})).filter((x) => Boolean(x.provider));
-
-const CertDoc: React.FC<{ cert: Certification; provider: Provider }> = ({ cert, provider }) => (
-  <article className="cert-doc" tabIndex={0} aria-label={`${cert.name}, ${cert.level}, by ${provider.name}`}>
-    <div className="cert-frame">
-      <header className="cert-head">
-        <span className="cert-logo">
-          <ProviderLogo provider={provider} height={22} />
-        </span>
-        <span className="cert-pathway">
-          Preparation pathway
-        </span>
-      </header>
-
-      <div className="cert-level">
-        <span className="cert-level-rule" aria-hidden="true" />
-        {cert.level}
-      </div>
-      <h4 className="cert-name">{cert.name}</h4>
-      <p className="cert-desc">{cert.desc}</p>
-
-      <footer className="cert-foot">
-        <span className="cert-provider">{provider.name}</span>
-        {cert.code && <span className="cert-code">{cert.code}</span>}
-        <span className="cert-seal" aria-hidden="true">
-          <Award className="w-4 h-4" />
-        </span>
-      </footer>
-    </div>
+/** One certificate image, framed as a credential card at its own aspect ratio. */
+const CertCard: React.FC<{ cert: Certification }> = ({ cert }) => (
+  <figure className="cert-doc" tabIndex={0} aria-label={`${cert.name}, by ${cert.provider}`}>
+    <img
+      src={cert.src}
+      width={cert.width}
+      height={cert.height}
+      alt={`Sample ${cert.provider} certificate: ${cert.name}`}
+      loading="lazy"
+      decoding="async"
+      draggable={false}
+    />
     <span className="cert-sweep" aria-hidden="true" />
-  </article>
+  </figure>
 );
 
 export const Certifications: React.FC = () => {
@@ -75,8 +54,10 @@ export const Certifications: React.FC = () => {
       if (reduced) return;
       section.classList.add('is-pinned-mode');
       const slots = gsap.utils.toArray<HTMLElement>('.cert-slot', stage);
-      const spread = () => Math.min(210, (stage.clientWidth - CARD_W) / 3);
-      gsap.set(slots, { autoAlpha: 0, transformPerspective: 1400, transformOrigin: '50% 90%' });
+      const mid = (slots.length - 1) / 2;
+      const spread = () => Math.min(190, (stage.clientWidth - CARD_W) / (slots.length - 1));
+      // cards differ in width (landscape vs portrait), so centre each on its own box
+      gsap.set(slots, { xPercent: -50, yPercent: -50, autoAlpha: 0, transformPerspective: 1400, transformOrigin: '50% 90%' });
 
       const tl = gsap.timeline({
         defaults: { ease: 'power3.inOut' },
@@ -90,9 +71,8 @@ export const Certifications: React.FC = () => {
         },
       });
 
-      const mid = (slots.length - 1) / 2;
       slots.forEach((s, j) => {
-        const d = j - mid; // -1.5 .. 1.5
+        const d = j - mid; // -2 .. 2
         // fly in to a tilted stack
         tl.fromTo(
           s,
@@ -103,7 +83,7 @@ export const Certifications: React.FC = () => {
         // fan out
         tl.to(
           s,
-          { x: () => d * spread(), y: d * d * 16, rotation: d * 5.5, rotationY: d * -10, rotationX: 0, duration: 1 },
+          { x: () => d * spread(), y: d * d * 10, rotation: d * 4.5, rotationY: d * -10, rotationX: 0, duration: 1 },
           1.2
         );
       });
@@ -145,20 +125,24 @@ export const Certifications: React.FC = () => {
           <p className="mt-5 text-base sm:text-lg text-ink-muted font-medium leading-relaxed max-w-md">
             Build expertise. Validate your skills. Stand out in the AI industry.
           </p>
+          <p className="cert-disclaimer">
+            Sample certificates shown for illustration. Certifications are issued by the respective providers;
+            TopQ Academy prepares you for them.
+          </p>
         </div>
 
         {/* Credential stage */}
-        <div ref={stageRef} className="cert-stage" role="list" aria-label="Certification pathways from four providers">
+        <div ref={stageRef} className="cert-stage" role="list" aria-label="Sample certificates from five providers">
           <div className="cert-group">
             <div className="cert-row">
-              {ITEMS.map(({ provider, cert }, i) => (
+              {CERTIFICATIONS.map((cert, i) => (
                 <div
                   key={cert.name}
                   className="cert-slot"
                   role="listitem"
-                  style={{ zIndex: 10 - Math.round(Math.abs(i - (ITEMS.length - 1) / 2) * 2) }}
+                  style={{ zIndex: 10 - Math.round(Math.abs(i - (CERTIFICATIONS.length - 1) / 2) * 2) }}
                 >
-                  <CertDoc cert={cert} provider={provider} />
+                  <CertCard cert={cert} />
                 </div>
               ))}
             </div>

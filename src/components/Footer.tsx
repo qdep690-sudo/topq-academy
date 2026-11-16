@@ -5,7 +5,7 @@
  * TopQ Academy - Footer Component
  * Inverted editorial footer: brand + tappable contact details (maps, dialer,
  * mail), link columns for what is on the site today, legal links, and a
- * giant TopQacademY wordmark whose letters rise into place, scrubbed to scroll.
+ * giant TOPqAcademy wordmark whose letters rise into place, scrubbed to scroll.
  */
 
 import React, { useLayoutEffect, useRef } from 'react';
@@ -74,18 +74,14 @@ const LINK_COLUMNS: { title: string; links: { label: string; href: string }[] }[
 ];
 
 /**
- * Mixed-type wordmark: the lowercase run is set in the bold brand sans,
- * the two capitals (Q, Y) switch to an italic display serif — font, case
- * and colour all change together on the accent letters.
+ * Wordmark set entirely in the logo's bold brand sans (Poppins Bold),
+ * spelled like the logo, with the q in brand orange.
  */
-const WORDMARK = 'TopQacademY'.split('').map((ch, i) => {
-  const accent = ch === 'Q' || ch === 'Y';
-  return {
-    ch,
-    color: ch === 'Q' ? BRAND_ORANGE : 'currentColor',
-    className: i === 0 ? 'wm-sans' : accent ? 'wm-serif' : 'wm-sans',
-  };
-});
+const WORDMARK = 'TOPqAcademy'.split('').map((ch) => ({
+  ch,
+  color: ch === 'q' ? BRAND_ORANGE : 'currentColor',
+  className: 'wm-sans',
+}));
 
 /** Oversized wordmark sized to span its container exactly. */
 const Wordmark: React.FC = () => {
@@ -235,7 +231,7 @@ export const Footer: React.FC<FooterProps> = () => {
           ))}
         </div>
 
-        {/* Giant TopQacademY wordmark — rises into place on scroll */}
+        {/* Giant TOPqAcademy wordmark — rises into place on scroll */}
         <Wordmark />
 
         {/* Bottom line */}
