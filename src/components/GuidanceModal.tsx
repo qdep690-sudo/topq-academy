@@ -8,7 +8,7 @@
  */
 
 import React, { useState, useEffect } from 'react';
-import { X, Send, CheckCircle2, Download, ShieldCheck, BookOpen } from 'lucide-react';
+import { X, Send, CheckCircle2, ShieldCheck, BookOpen } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 
 interface GuidanceModalProps {
@@ -20,7 +20,7 @@ interface GuidanceModalProps {
 export const GuidanceModal: React.FC<GuidanceModalProps> = ({
   isOpen,
   onClose,
-  defaultTrack = 'Generative AI & LLMs',
+  defaultTrack = '',
 }) => {
   // Track comes from wherever the dialog was opened (no selector in the form)
   const [track, setTrack] = useState(defaultTrack);
@@ -32,9 +32,7 @@ export const GuidanceModal: React.FC<GuidanceModalProps> = ({
 
   // Sync track when defaultTrack changes or modal opens
   useEffect(() => {
-    if (defaultTrack) {
-      setTrack(defaultTrack);
-    }
+    setTrack(defaultTrack);
     if (isOpen) {
       setSubmitted(false);
       setError('');
@@ -104,21 +102,16 @@ export const GuidanceModal: React.FC<GuidanceModalProps> = ({
               Guidance Session Scheduled!
             </h3>
             <p className="text-xs sm:text-sm text-ink-muted max-w-md mx-auto leading-relaxed">
-              Thank you, <strong className="text-ink">{name}</strong>! We've sent the complete
-              syllabus for <span className="text-accent font-semibold">{track}</span> to your
-              phone and email. A senior mentor will contact you for your 1:1 call.
+              Thank you, <strong className="text-ink">{name}</strong>! We've received your request
+              {track && (
+                <>
+                  {' '}for <span className="text-accent font-semibold">{track}</span>
+                </>
+              )}
+              . A senior mentor will contact you for your 1:1 call.
             </p>
             <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
-              <button
-                onClick={() => {
-                  alert('Downloading TopQ Gen AI Detailed Syllabus (PDF)...');
-                }}
-                className="btn btn-accent btn-sm w-full sm:w-auto"
-              >
-                <Download className="w-4 h-4" />
-                <span>Download Syllabus (PDF)</span>
-              </button>
-              <button onClick={onClose} className="btn btn-ghost btn-sm w-full sm:w-auto">
+              <button onClick={onClose} className="btn btn-accent btn-sm w-full sm:w-auto">
                 Done
               </button>
             </div>
@@ -130,7 +123,7 @@ export const GuidanceModal: React.FC<GuidanceModalProps> = ({
                 <BookOpen className="w-3.5 h-3.5 text-accent" /> TopQ Career Counseling
               </div>
               <h3 id="modal-title" className="font-display text-2xl font-bold text-ink">
-                Get 1:1 Guidance &amp; Syllabus
+                Get 1:1 Guidance
               </h3>
               <p className="text-xs text-ink-muted leading-relaxed">
                 Discuss your background with our AI architects to select the right
@@ -181,7 +174,7 @@ export const GuidanceModal: React.FC<GuidanceModalProps> = ({
             {error && <p className="text-xs text-rose-500 font-medium">{error}</p>}
 
             <button type="submit" className="btn btn-accent w-full !py-3.5">
-              <span>Submit Request &amp; Download Syllabus</span>
+              <span>Submit</span>
               <Send className="w-4 h-4" />
             </button>
 

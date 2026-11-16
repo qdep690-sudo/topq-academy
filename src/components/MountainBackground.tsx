@@ -21,7 +21,7 @@
 
 import React, { useLayoutEffect, useMemo, useRef, useState, useEffect } from 'react';
 import { gsap, ScrollTrigger, prefersReducedMotion } from '../lib/anim';
-import { JOURNEY_ZONES } from '../data/journey';
+import { JOURNEY_ZONES, COURSE_STEPS, TRAIL_TOPICS } from '../data/journey';
 import { setJourneyState } from '../lib/journeyProgress';
 
 /* ------------------------------------------------------------------ */
@@ -132,6 +132,8 @@ const TRAIL_TOTAL = SEG_LENGTHS.reduce((a, b) => a + b, 0);
 const CUMULATIVE = SEG_LENGTHS.reduce<number[]>((acc, l) => [...acc, acc[acc.length - 1] + l], [0]);
 /** Page progress at which the climber reaches each zone cairn. */
 const ZONE_FRACTIONS = ZONE_POINT_INDEX.map((i) => CUMULATIVE[i] / TRAIL_TOTAL);
+/** Page progress at which the climber reaches each course signpost. */
+const COURSE_FRACTIONS = COURSE_STEPS.map((c) => CUMULATIVE[c.point] / TRAIL_TOTAL);
 
 /** Altitude and zone for a given climb progress (piecewise between cairns). */
 const altitudeAt = (p: number) => {
@@ -249,8 +251,10 @@ export const MountainBackground: React.FC<MountainBackgroundProps> = ({ isDark }
   const warmRef = useRef<SVGPathElement | null>(null);
   const baseFogRef = useRef<SVGGElement | null>(null);
   const worldCloudsRef = useRef<SVGGElement | null>(null);
-  const labelsRef = useRef<SVGGElement | null>(null);
   const markerDotRefs = useRef<(SVGCircleElement | null)[]>([]);
+  const coursesRef = useRef<SVGGElement | null>(null);
+  const courseBoardRefs = useRef<(SVGRectElement | null)[]>([]);
+  const courseStepRefs = useRef<(SVGTextElement | null)[]>([]);
   const markerFlagRefs = useRef<(SVGPathElement | null)[]>([]);
 
   const skyDayRef = useRef<HTMLDivElement | null>(null);
@@ -413,7 +417,6 @@ export const MountainBackground: React.FC<MountainBackgroundProps> = ({ isDark }
       gsap.set(trailWalkRef.current, {
         attr: { 'stroke-width': px(3.4), 'stroke-dasharray': L, 'stroke-dashoffset': L },
       });
-      if (labelsRef.current) labelsRef.current.style.display = labelsVisible ? '' : 'none';
       gsap.set(climberScaleRef.current, { scale: climberScale, svgOrigin: '0 0' });
       gsap.set(flagSwingRef.current, { svgOrigin: '5 -92' });
       gsap.set(raiseArmRef.current, { svgOrigin: '1 -31', rotation: 70 }); // flag held low until the summit
@@ -424,6 +427,11 @@ export const MountainBackground: React.FC<MountainBackgroundProps> = ({ isDark }
         gsap.set(el, { attr: { r: i === 0 ? 7 : 5, fill: i === 0 ? '#FF6A13' : '#e8ecf3' } })
       );
       markerFlagRefs.current.forEach((el, i) => gsap.set(el, { attr: { fill: i === 0 ? '#FF6A13' : '#9aa6bb' } }));
+      // Course signposts follow the zone labels: on phones they'd be cut off at the screen edge
+      if (coursesRef.current) coursesRef.current.style.display = labelsVisible ? '' : 'none';
+      courseBoardRefs.current.forEach((el) => gsap.set(el, { attr: { stroke: 'rgba(255,255,255,0.35)' } }));
+      courseStepRefs.current.forEach((el) => gsap.set(el, { attr: { fill: '#9aa6bb' } }));
+      gsap.set(coursesRef.current, { opacity: 0 });
 
       const p0 = trail.getPointAtLength(0);
       const pA = trail.getPointAtLength(L * 0.01);
@@ -432,8 +440,6 @@ export const MountainBackground: React.FC<MountainBackgroundProps> = ({ isDark }
       // A scrubbed timeline doesn't render until the first scroll: place the climber
       // at base camp explicitly so the first frame is already correct.
       gsap.set(climberRef.current, { x: p0.x, y: p0.y });
-      // Zone labels are only legible once the camera moves in on the climber
-      gsap.set(labelsRef.current, { opacity: 0 });
 
       if (reduced) {
         // Static establishing shot; the climber waits at base camp. Progress is
@@ -562,6 +568,12 @@ export const MountainBackground: React.FC<MountainBackgroundProps> = ({ isDark }
         tl.to(markerFlagRefs.current[i], { attr: { fill: '#FF6A13' }, duration: 0.008 }, f - 0.004);
       });
 
+      /* 6b. Course signposts light up step by step as the climber reaches them */
+      COURSE_FRACTIONS.forEach((f, i) => {
+        tl.to(courseBoardRefs.current[i], { attr: { stroke: '#FF6A13' }, duration: 0.008 }, f - 0.004);
+        tl.to(courseStepRefs.current[i], { attr: { fill: '#FF6A13' }, duration: 0.008 }, f - 0.004);
+      });
+
       /* 7. On arrival the climber stops, raises an arm and the flag rises */
       tl.to(legFrontRef.current, { rotation: 0, duration: 0.01 }, WALK_END);
       tl.to(legBackRef.current, { rotation: 0, duration: 0.01 }, WALK_END);
@@ -572,9 +584,9 @@ export const MountainBackground: React.FC<MountainBackgroundProps> = ({ isDark }
          time-based celebration above (render() starts it on arrival) */
       tl.to(raiseArmRef.current, { opacity: 1, duration: 0.005 }, WALK_END);
 
-      /* 7b. Zone labels fade in once zoomed in on the climber, out for the panorama */
-      tl.to(labelsRef.current, { opacity: 1, duration: 0.08 }, 0.06);
-      tl.to(labelsRef.current, { opacity: 0, duration: 0.06 }, 0.9);
+      /* 7b. Course signposts fade in once zoomed in on the climber, out for the panorama */
+      tl.to(coursesRef.current, { opacity: 1, duration: 0.08 }, 0.06);
+      tl.to(coursesRef.current, { opacity: 0, duration: 0.06 }, 0.9);
 
       /* 8. Atmosphere: dawn → day → sunrise gold at the summit */
       tl.to(veilRef.current, { opacity: 0, duration: 0.06 }, 0.01);
@@ -790,17 +802,38 @@ export const MountainBackground: React.FC<MountainBackgroundProps> = ({ isDark }
             <circle ref={(el) => { markerDotRefs.current[i] = el; }} cx={x} cy={y} r={5} fill="#e8ecf3" stroke="rgba(10,14,24,0.5)" strokeWidth="2" />
           </g>
         ))}
-        <g ref={labelsRef}>
+        {/* Course signposts: the learning steps on the way to the summit */}
+        <g ref={coursesRef}>
+          {/* Topic labels at the cairns */}
           {cairns.map(([x, y], i) => {
             const left = x < WORLD_W / 2;
-            const zone = JOURNEY_ZONES[i];
+            const topic = TRAIL_TOPICS[i];
             return (
-              <g key={`l${i}`} transform={`translate(${left ? x - 18 : x + 26} ${y - 24})`} textAnchor={left ? 'end' : 'start'}>
+              <g key={`t${i}`} transform={`translate(${left ? x - 18 : x + 26} ${y - 24})`} textAnchor={left ? 'end' : 'start'}>
                 <text fontSize="17" fontFamily="JetBrains Mono, monospace" letterSpacing="2.5" fill="rgba(255,255,255,0.9)" fontWeight="600" paintOrder="stroke" stroke="rgba(10,14,24,0.45)" strokeWidth="3">
-                  {zone.name.toUpperCase()}
+                  {topic.name.toUpperCase()}
                 </text>
                 <text y="21" fontSize="15" fontFamily="JetBrains Mono, monospace" fill="#FFB547" paintOrder="stroke" stroke="rgba(10,14,24,0.45)" strokeWidth="3">
-                  {zone.altitude.toLocaleString('en-IN')} M
+                  {topic.note}
+                </text>
+              </g>
+            );
+          })}
+          {COURSE_STEPS.map((c, i) => {
+            const [x, y] = TRAIL_POINTS[c.point];
+            const right = c.point !== 10; // the last one sits left, clear of the summit label
+            const w = Math.round(c.name.length * 10.6 + 30);
+            const bx = right ? x + 22 : x - 22 - w;
+            const by = y - 84;
+            return (
+              <g key={`c${i}`}>
+                <line x1={x + (right ? 12 : -12)} y1={y + 2} x2={x + (right ? 12 : -12)} y2={by + 58} stroke="#7a5a3a" strokeWidth="3" strokeLinecap="round" />
+                <rect ref={(el) => { courseBoardRefs.current[i] = el; }} x={bx} y={by} width={w} height={58} rx={8} fill="rgba(10,14,24,0.72)" strokeWidth="2" />
+                <text ref={(el) => { courseStepRefs.current[i] = el; }} x={bx + 14} y={by + 22} fontSize="13" fontFamily="JetBrains Mono, monospace" letterSpacing="2" fontWeight="600">
+                  {`STEP ${String(i + 1).padStart(2, '0')}`}
+                </text>
+                <text x={bx + 14} y={by + 45} fontSize="18" fontFamily="Inter, sans-serif" fontWeight="600" fill="rgba(255,255,255,0.95)">
+                  {c.name}
                 </text>
               </g>
             );

@@ -58,7 +58,8 @@ function AppContent() {
 
   // Guidance modal state
   const [isGuidanceOpen, setIsGuidanceOpen] = useState(false);
-  const [selectedTrack, setSelectedTrack] = useState('Gen AI & Multi-Agent Engineering');
+  // Empty unless the dialog is opened from a specific course
+  const [selectedTrack, setSelectedTrack] = useState('');
 
   // Sync theme with html class
   useEffect(() => {
@@ -102,7 +103,7 @@ function AppContent() {
   }, []);
 
   const openGuidance = useCallback((trackName?: string) => {
-    if (trackName) setSelectedTrack(trackName);
+    setSelectedTrack(trackName ?? '');
     setIsGuidanceOpen(true);
   }, []);
 

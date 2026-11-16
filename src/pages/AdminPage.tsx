@@ -813,7 +813,7 @@ export const AdminPage: React.FC = () => {
                             <div className="text-orange-400 font-mono">{item.phone}</div>
                             <div className="text-[11px] text-slate-400">{item.email || 'No email'}</div>
                           </td>
-                          <td className="px-5 py-3.5 text-slate-200">{item.track}</td>
+                          <td className="px-5 py-3.5 text-slate-200">{item.track || '-'}</td>
                           <td className="px-5 py-3.5 capitalize">
                             <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-800 text-slate-300 border border-slate-700">
                               {item.learning_mode}

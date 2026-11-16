@@ -128,7 +128,7 @@ export const ExcelExportModal: React.FC<ExcelExportModalProps> = ({
         'Name': g.name || 'N/A',
         'Phone': g.phone || 'N/A',
         'Email': g.email || 'N/A',
-        'Requested Track': g.track || 'N/A',
+        'Requested Track': g.track || '-',
         'Learning Mode': g.learning_mode || 'N/A',
         'Submission Date': g.created_at ? new Date(g.created_at).toLocaleString() : 'N/A',
       }));

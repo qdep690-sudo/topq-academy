@@ -21,3 +21,35 @@ export const JOURNEY_ZONES: AscentZone[] = [
   { name: 'Glacier Cirque', altitude: 4010 },
   { name: 'TopQ Summit Pinnacle', altitude: 4800 },
 ];
+
+export interface CourseStep {
+  /** Trail anchor index (in MountainBackground) the signpost stands at. */
+  point: number;
+  name: string;
+}
+
+/** Learning steps posted along the trail between the zone cairns (base → summit). */
+export const COURSE_STEPS: CourseStep[] = [
+  { point: 1, name: 'Python & Data Foundations' },
+  { point: 3, name: 'Machine Learning' },
+  { point: 5, name: 'Deep Learning & NLP' },
+  { point: 7, name: 'Generative AI & LLMs' },
+  { point: 9, name: 'RAG & Vector Search' },
+  { point: 10, name: 'AI Agents & Agentic AI' },
+];
+
+export interface TrailTopic {
+  name: string;
+  /** Short orange caption under the name. */
+  note: string;
+}
+
+/** Topics labelled at the six trail cairns (base → summit), beside the course signposts. */
+export const TRAIL_TOPICS: TrailTopic[] = [
+  { name: 'Git & GitHub', note: 'Version control' },
+  { name: 'SQL & Databases', note: 'Data querying' },
+  { name: 'Math & Statistics', note: 'ML foundations' },
+  { name: 'Prompt Engineering', note: 'LLM workflows' },
+  { name: 'Docker & Cloud', note: 'Deployment' },
+  { name: 'Capstone Project', note: 'Placement ready' },
+];
