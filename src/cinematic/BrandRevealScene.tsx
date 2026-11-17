@@ -449,8 +449,8 @@ function CameraRig() {
 
     const I = brandState.intro;
     const s = eased.current;
-    // 1) re-centre on the mark (first third), 2) dolly through the bowl (passes it at s ≈ 0.73)
-    const aim = smooth(clamp01(s / 0.34));
+    // 1) once the copy has faded (s ≈ 0.14), re-centre on the mark, 2) dolly through the bowl (passes it at s ≈ 0.73)
+    const aim = smooth(clamp01((s - 0.14) / 0.24));
     const d = clamp01((s - 0.2) / 0.6);
     const dolly = d * d;
     const restZ = REST_Z + (1 - I.camera) * 5.5;

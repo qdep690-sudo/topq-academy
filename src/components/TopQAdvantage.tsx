@@ -207,8 +207,8 @@ export const TopQAdvantage: React.FC = () => {
 
         {/* Footnote */}
         <p className="mt-10 sm:mt-12 pt-5 border-t border-[var(--line)] text-[11px] text-ink-faint italic max-w-3xl">
-          * Projected salary bands (₹6–30L) and referral pipeline figures based on 2024–2025 entry-to-mid career
-          Generative AI and LLMOps compensation benchmarks in India.
+          {/* * Projected salary bands (₹6–30L) and referral pipeline figures based on 2024–2025 entry-to-mid career
+          Generative AI and LLMOps compensation benchmarks in India. */}
         </p>
       </div>
     </section>

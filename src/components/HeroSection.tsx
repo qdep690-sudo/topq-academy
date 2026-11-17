@@ -16,9 +16,10 @@
  */
 
 import React, { Suspense, lazy, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { ArrowRight, Check } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { Reveal, SplitWords, gsap, prefersReducedMotion } from '../lib/anim';
 import { HeroOrbit } from './HeroOrbit';
+import { HERO_ROLES, HeroCareerTags, HeroStats, useRoleCycle } from './HeroExtras';
 import { scrollToSection } from '../lib/sectionNav';
 import { BRAND_ORANGE } from './BrandLogo';
 import { brandState, resetBrandState } from '../cinematic/brandState';
@@ -35,30 +36,35 @@ const COPY_AT_3D = 5.7; // logo builds, the welcome holds, then the content arri
 /** Hero reveals are timed from mount, not from scrolling into view (the hero can be taller than a phone screen). */
 const HERO_START = 'top 400%';
 
-/** A number that counts up once, after `delay` seconds (shown final under reduced motion). */
-const FactNumber: React.FC<{ to: number; delay: number }> = ({ to, delay }) => {
-  const ref = useRef<HTMLSpanElement | null>(null);
-  useLayoutEffect(() => {
-    const el = ref.current;
-    if (!el || prefersReducedMotion()) return;
-    const c = { v: 0 };
-    el.textContent = '0';
-    const tw = gsap.to(c, {
-      v: to,
-      duration: 1.6,
-      delay,
-      ease: 'power2.out',
-      onUpdate: () => {
-        el.textContent = String(Math.round(c.v));
-      },
-    });
-    return () => {
-      tw.kill();
-      el.textContent = String(to);
-    };
-  }, [to, delay]);
-  return <span ref={ref}>{to}</span>;
-};
+/**
+ * The cycling job role. Every role sits in the same grid cell, so the line
+ * always reserves the size of the longest one: no layout shift on change.
+ * Controlled by useRoleCycle (shared with the career tags and the pathway).
+ */
+const RoleRotator: React.FC<{ index: number; prev: number }> = ({ index, prev }) => (
+  <span className="hero-roles">
+    <span className="sr-only">{HERO_ROLES.join(', ')}</span>
+    {HERO_ROLES.map((role, i) => {
+      let n = 0; // running letter index, drives the stagger
+      return (
+        <span key={role} aria-hidden="true" className={`hero-role hero-accent${i === index ? ' is-active' : i === prev ? ' is-leaving' : ''}`}>
+          {role.split(' ').map((word, w) => (
+            <React.Fragment key={w}>
+              {w > 0 && ' '}
+              <span className="hero-role-word">
+                {Array.from(word).map((ch, c) => (
+                  <span key={c} className="hero-role-ch" style={{ ['--i' as string]: n++ }}>
+                    {ch}
+                  </span>
+                ))}
+              </span>
+            </React.Fragment>
+          ))}
+        </span>
+      );
+    })}
+  </span>
+);
 
 /** The TopQ mark, built from parts so it can assemble itself. */
 const HeroEmblem: React.FC = () => (
@@ -77,6 +83,22 @@ const HeroEmblem: React.FC = () => (
 );
 
 const BrandRevealScene = lazy(() => import('../cinematic/BrandRevealScene'));
+
+/**
+ * The welcome intro plays once per page load. Coming back to the homepage
+ * (client-side navigation) or resizing shows the finished state; only a
+ * full refresh resets this module flag and replays it.
+ */
+let introPlayed = false;
+/** Copy delay (seconds) when the intro is skipped. */
+const COPY_AT_SKIP = 0.2;
+
+/** Puts the 3D intro straight into its finished state. */
+const finishIntro = () => {
+  Object.keys(brandState.intro).forEach((k) => {
+    brandState.intro[k as keyof typeof brandState.intro] = 1;
+  });
+};
 
 /** Full cinematic mode (sticky frame + scroll fly-through) needs room for the copy beside the stats. */
 const WIDE = '(min-width: 1280px)';
@@ -98,12 +120,16 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onExploreTracks }) => 
   const [low] = useState(() => typeof window !== 'undefined' && isLowPower());
   const [wide, setWide] = useState(() => typeof window !== 'undefined' && window.matchMedia(WIDE).matches);
   const [active, setActive] = useState(true);
+  // captured at mount: has the welcome intro already played during this page load?
+  const [skipIntro] = useState(() => introPlayed);
   // the 3D intro and the copy wait for the scene to be ready (or a timeout), so they play in sync
-  const [go, setGo] = useState(() => !cine);
-  const copyAt = cine ? COPY_AT_3D : COPY_AT;
+  const [go, setGo] = useState(() => !cine || skipIntro);
+  const copyAt = skipIntro ? COPY_AT_SKIP : cine ? COPY_AT_3D : COPY_AT;
+  // one role, shared by the headline, the career tags and the pathway
+  const cycle = useRoleCycle(go ? copyAt : null);
 
   useLayoutEffect(() => {
-    if (!cine) return;
+    if (!cine || skipIntro) return;
     brandState.ready = false;
     brandState.onReady = () => setGo(true);
     const t = window.setTimeout(() => setGo(true), 6000);
@@ -111,7 +137,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onExploreTracks }) => 
       brandState.onReady = null;
       window.clearTimeout(t);
     };
-  }, [cine]);
+  }, [cine, skipIntro]);
 
   const scrollToNext = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -196,10 +222,13 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onExploreTracks }) => 
         /* ---- Scene 01 intro: the light trail draws the mark, then WELCOME ---- */
         resetBrandState();
         const I = brandState.intro;
+        const replay = introPlayed;
+        introPlayed = true;
+        if (replay) finishIntro();
         // 0–2.6s the light trail builds the mark · 2.5s WELCOME rises and holds
         // ~4.9s the welcome recedes as the mark glides up · 5.7s the content arrives
         const intro = gsap
-          .timeline({ delay: 0.25 })
+          .timeline({ delay: 0.25, paused: replay })
           .to(I, { camera: 1, duration: 3.4, ease: 'power2.out' }, 0)
           .to(I, { trail: 1, duration: 1.4, ease: 'power2.inOut' }, 0)
           .to(I, { tile: 1, duration: 0.9, ease: 'back.out(1.5)' }, 0.8)
@@ -232,7 +261,8 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onExploreTracks }) => 
                 },
               },
             })
-            .fromTo('.hero-lift, .hero-scroll', { y: 0, autoAlpha: 1 }, { y: -160, autoAlpha: 0, duration: 0.32, ease: 'power1.in' }, 0)
+            // the copy clears out first (gone by ~14%), only then does the camera turn to the mark
+            .fromTo('.hero-lift, .hero-scroll', { y: 0, autoAlpha: 1 }, { y: -90, autoAlpha: 0, duration: 0.14, ease: 'power2.in' }, 0)
             .fromTo('.hero-flare', { autoAlpha: 0 }, { autoAlpha: 0.9, duration: 0.12, ease: 'power2.in' }, 0.62)
             .to('.hero-flare', { autoAlpha: 0, duration: 0.12 }, 0.76)
             .fromTo('.hero-frame', { autoAlpha: 1 }, { autoAlpha: 0, duration: 0.12, ease: 'none' }, 0.88);
@@ -247,8 +277,10 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onExploreTracks }) => 
         return () => ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach((ev) => window.removeEventListener(ev, hurry));
       }
 
-      /* ---- fallback: the CSS mark assembles and fires its arrow ---- */
-      gsap
+      /* ---- fallback: the CSS mark assembles and fires its arrow (once per page load) ---- */
+      const replayEmblem = introPlayed;
+      introPlayed = true;
+      if (!replayEmblem) gsap
         .timeline({ delay: 0.15 })
         .fromTo('.he-tile', { scale: 0.55, autoAlpha: 0, transformOrigin: '50% 50%' }, { scale: 1, autoAlpha: 1, duration: 0.55, ease: 'back.out(1.7)' })
         .fromTo('.he-bowl', { strokeDasharray: 1, strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.5, ease: 'power2.inOut' }, 0.3)
@@ -277,7 +309,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onExploreTracks }) => 
       ref={rootRef}
       id="hero"
       className={`hero-stage hero-night dark relative isolate text-ink ${cineWide ? 'hero-cine' : 'overflow-hidden'}`}
-      aria-label="Welcome to TopQ Academy"
+      aria-label="Welcome to TOPq Academy"
     >
       <div ref={frameRef} className="hero-frame">
         {/* Night sky (also the backdrop while the 3D loads) */}
@@ -307,30 +339,23 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onExploreTracks }) => 
           {/* remounts when the scene is ready, so every reveal plays after the welcome */}
           <div key={go ? 'go' : 'wait'} className={go ? undefined : 'invisible'}>
             <Reveal start={HERO_START} y={8} delay={copyAt - 0.15} className="hero-kicker" data-hero-copy>
-              <span>TopQ Academy</span>
+              <span>TOPq Academy</span>
               <span aria-hidden="true" className="hero-kicker-dot" />
               <span>AI Engineering &amp; Technology</span>
             </Reveal>
 
             <h1 ref={titleRef} data-hero-copy className="hero-headline">
-              <span className="sr-only">Welcome to TopQ Academy. </span>
+              <span className="sr-only">Welcome to TOPq Academy. </span>
               <span className="block">
-                <SplitWords start={HERO_START}
-                  text="Learn In–Demand Skills."
-                  delay={copyAt}
-                  wordClassName={(w) => (w === 'In–Demand' || w === 'Skills.' ? 'hero-accent' : undefined)}
-                />
+                <SplitWords start={HERO_START} text="Become a" delay={copyAt} />
               </span>
-              <span className="block">
-                <SplitWords start={HERO_START} text="Build Your Tech Career." delay={copyAt + 0.15} />
-              </span>
+              <Reveal as="span" start={HERO_START} delay={copyAt + 0.15} y={18} className="block">
+                <RoleRotator index={cycle.index} prev={cycle.prev} />
+              </Reveal>
             </h1>
 
-            <Reveal start={HERO_START} delay={copyAt + 0.4} y={12}>
-              <p data-hero-copy className="hero-lede">
-                Build production-grade Gen AI systems, RAG pipelines, autonomous multi-agent swarms with LangGraph,
-                and prepare for your next career with industry certification in Mysore.
-              </p>
+            <Reveal start={HERO_START} delay={copyAt + 0.4} y={12} data-hero-copy>
+              <HeroCareerTags cycle={cycle} />
             </Reveal>
 
             <Reveal start={HERO_START} delay={copyAt + 0.55} y={12} className="hero-actions">
@@ -340,42 +365,11 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onExploreTracks }) => 
               </button>
             </Reveal>
 
-            {/* Proof points: one quiet facts row (the whole row, hairline included, fades in together) */}
-            <Reveal start={HERO_START} delay={copyAt + 0.75} y={10} data-hero-copy>
-              <div className="hero-facts">
-              <div className="hero-fact">
-                <div className="hero-fact-num">
-                  <FactNumber to={95} delay={copyAt + 0.9} />
-                  <span className="hero-fact-unit">%</span>
-                </div>
-                <div className="hero-fact-label">Placement Rate</div>
-                <div className="hero-fact-note">Within 120 days of cohort completion</div>
-              </div>
-              <div className="hero-fact">
-                <div className="hero-fact-num">
-                  <FactNumber to={500} delay={copyAt + 1.0} />
-                  <span className="hero-fact-unit">+</span>
-                </div>
-                <div className="hero-fact-label">Hiring Partners</div>
-                <div className="hero-fact-note">Startups to Fortune 500 tech enterprises</div>
-              </div>
-              <ul className="hero-fact hero-fact--list">
-                {['100% Placement Assistance*', 'Hands-on Experience', 'Internship Opportunities'].map((label) => (
-                  <li key={label}>
-                    <Check className="w-3.5 h-3.5 shrink-0" strokeWidth={2.5} />
-                    <span>{label}</span>
-                  </li>
-                ))}
-              </ul>
-              </div>
+            {/* Proof points: three separate cards (ring · network · checklist), arriving one after another */}
+            <Reveal start={HERO_START} delay={copyAt + 0.75} y={14} stagger={0.12} className="hero-stats" data-hero-copy>
+              <HeroStats at={copyAt + 0.9} />
             </Reveal>
 
-            <Reveal start={HERO_START} delay={copyAt + 1.0} y={6}>
-              <p data-hero-copy className="hero-footnote">
-                * Placement assistance includes unlimited 1:1 resume audits, portfolio reviews, and direct referral
-                interview rounds with partner tech firms until placement.
-              </p>
-            </Reveal>
           </div>
         </div>
 
