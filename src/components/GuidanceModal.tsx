@@ -9,7 +9,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { X, Send, CheckCircle2, ShieldCheck, BookOpen } from 'lucide-react';
-import { supabase } from '../lib/supabase';
+import { getSupabase } from '../lib/supabase';
 
 interface GuidanceModalProps {
   isOpen: boolean;
@@ -58,7 +58,7 @@ export const GuidanceModal: React.FC<GuidanceModalProps> = ({
     setError('');
     (async () => {
       try {
-        const { error: dbError } = await supabase.from('guidance_requests').insert([
+        const { error: dbError } = await (await getSupabase()).from('guidance_requests').insert([
           {
             name: name.trim(),
             phone: phone.trim(),

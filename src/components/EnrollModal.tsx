@@ -9,7 +9,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { X, CheckCircle2, ShieldCheck, Sparkles, GraduationCap } from 'lucide-react';
-import { supabase } from '../lib/supabase';
+import { getSupabase } from '../lib/supabase';
 import { useAuth } from '../context/AuthContext';
 
 interface EnrollModalProps {
@@ -72,7 +72,7 @@ export const EnrollModal: React.FC<EnrollModalProps> = ({
 
     setIsSubmitting(true);
     try {
-      const { error } = await supabase.from('course_enrollments').insert([
+      const { error } = await (await getSupabase()).from('course_enrollments').insert([
         {
           user_id: user?.id || null,
           user_name: name.trim(),

@@ -18,7 +18,7 @@ import { Reveal, gsap, prefersReducedMotion } from '../lib/anim';
 const STATS = [
   { value: '1:1', label: 'Personal AI Mentorship', desc: 'Customized learning pace with dedicated technical staff' },
   { value: '₹6–30L', label: 'Projected Salary Band', desc: 'Entry to mid-level Gen AI engineer packages in India', note: true },
-  { value: '50+', label: 'Top Tech Companies', desc: 'Active recruitment tie-ups and referral partnerships' },
+  { value: '500+', label: 'Top Tech Companies', desc: 'Active recruitment tie-ups and referral partnerships' },
 ];
 
 const ADVANTAGES = [

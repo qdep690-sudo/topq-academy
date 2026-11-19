@@ -3,29 +3,35 @@
  * SPDX-License-Identifier: Apache-2.0
  * 
  * TopQ Academy - MountainScrollProgress Component
- * Thin progress bar at the very top of the viewport (z-[60]) with an altitude
- * badge. It mirrors the site-wide MountainBackground climber: progress, altitude
- * and zone come from the shared journey store published by the master timeline,
+ * Thin progress bar at the very top of the viewport (z-[60]) with a course-step
+ * badge ("Step 2 / 6 · Machine Learning"). It mirrors the MountainBackground climber:
+ * progress and step come from the shared journey store published by the master timeline,
  * so the bar and the climber can never disagree.
  */
 
 import React, { useEffect, useRef } from 'react';
 import { subscribeJourney, JourneyState } from '../lib/journeyProgress';
+import { COURSE_STEPS } from '../data/journey';
+
+const TOTAL_STEPS = COURSE_STEPS.length;
+const stepLabel = (step: number) => `Step ${step} / ${TOTAL_STEPS}`;
+/** Before the first signpost, name the course the climber is heading to. */
+const stepNameLabel = (step: number, name: string) => (step === 0 ? `Next: ${COURSE_STEPS[0].name}` : name);
 
 export const MountainScrollProgress: React.FC = () => {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const fillRef = useRef<HTMLDivElement | null>(null);
   const tipRef = useRef<HTMLDivElement | null>(null);
   const badgeRef = useRef<HTMLDivElement | null>(null);
-  const altTextRef = useRef<HTMLSpanElement | null>(null);
-  const zoneTextRef = useRef<HTMLSpanElement | null>(null);
+  const stepTextRef = useRef<HTMLSpanElement | null>(null);
+  const stepNameRef = useRef<HTMLSpanElement | null>(null);
   const pctTextRef = useRef<HTMLSpanElement | null>(null);
 
   const scrollTimeoutRef = useRef<number | null>(null);
   const isHoveredRef = useRef(false);
 
   useEffect(() => {
-    const updateScrollProgress = ({ progress: rawProgress, altitude, zone }: JourneyState) => {
+    const updateScrollProgress = ({ progress: rawProgress, step, stepName }: JourneyState) => {
       const pct = Math.min(99.6, rawProgress * 100);
 
       // Direct GPU-accelerated DOM updates (zero React re-renders)
@@ -41,16 +47,16 @@ export const MountainScrollProgress: React.FC = () => {
         badgeRef.current.style.transform = 'translateX(-50%) translateY(0)';
       }
 
-      if (altTextRef.current) {
-        altTextRef.current.textContent = `${altitude.toLocaleString('en-IN')} m`;
+      if (stepTextRef.current) {
+        stepTextRef.current.textContent = stepLabel(step);
       }
 
       if (pctTextRef.current) {
         pctTextRef.current.textContent = `${Math.round(rawProgress * 100)}%`;
       }
 
-      if (zoneTextRef.current) {
-        zoneTextRef.current.textContent = zone;
+      if (stepNameRef.current) {
+        stepNameRef.current.textContent = stepNameLabel(step, stepName);
       }
 
       // Hide badge after scrolling stops unless hovered
@@ -65,7 +71,7 @@ export const MountainScrollProgress: React.FC = () => {
       }, 1400);
     };
 
-    // Mirror the climber: same master timeline progress, altitude and zone
+    // Mirror the climber: same master timeline progress and course step
     const unsubscribe = subscribeJourney(updateScrollProgress);
 
     return () => {
@@ -155,12 +161,11 @@ export const MountainScrollProgress: React.FC = () => {
             >
               <path d="m8 3 4 8 5-5 5 15H2L8 3z" />
             </svg>
-            <span ref={altTextRef}>1,200 m</span>
+            <span ref={stepTextRef}>{stepLabel(0)}</span>
           </span>
-          <span className="text-ink-faint">/ 4,800 m</span>
           <span className="w-1 h-1 rounded-full bg-[var(--line-strong)]" />
-          <span ref={zoneTextRef} className="font-semibold text-ink-muted">
-            Alpine Valley Stream
+          <span ref={stepNameRef} className="font-semibold text-ink-muted">
+            {stepNameLabel(0, '')}
           </span>
           <span
             ref={pctTextRef}

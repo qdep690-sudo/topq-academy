@@ -15,38 +15,21 @@
 import React, { useLayoutEffect, useRef } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { Reveal, gsap, prefersReducedMotion } from '../lib/anim';
+import { PATHWAYS } from '../data/pathways';
+import { COURSES, coursePath } from '../data/courses';
+import { Link } from '../lib/router';
+
+/** Course page for a pathway, once that course is published (src/data/courses.ts).
+ *  On the dev server (npm run dev) drafts are linked too, so they can be previewed;
+ *  same rule as the course route in App.tsx. */
+const publishedCourseHref = (pathwayName: string) => {
+  const c = COURSES.find((x) => x.pathway === pathwayName && (x.published || import.meta.env.DEV));
+  return c ? coursePath(c) : null;
+};
 
 interface CourseTracksProps {
   onOpenSyllabus: (trackName: string) => void;
 }
-
-type PathwayId = 'genai' | 'mlengineer' | 'datascience';
-
-const PATHWAYS: {
-  id: PathwayId;
-  index: string;
-  name: string;
-  desc: string;
-}[] = [
-  {
-    id: 'genai',
-    index: '01',
-    name: 'GenAI & Agents',
-    desc: 'Master real-world Generative AI, autonomous agents with LangGraph, fine-tuning, and enterprise RAG systems with guaranteed placement mentorship.',
-  },
-  {
-    id: 'mlengineer',
-    index: '02',
-    name: 'AI & ML Engineer',
-    desc: 'Train, deploy, and monitor machine learning models end to end, with MLOps pipelines, model serving, and production-grade evaluation.',
-  },
-  {
-    id: 'datascience',
-    index: '03',
-    name: 'Data Science & Data Engineer',
-    desc: 'Build data pipelines and warehouses, then turn them into predictive models and analytics with Python, SQL, Spark, and Airflow.',
-  },
-];
 
 /* Flagship track data, commented out for now
 interface FlagshipTrack {
@@ -136,6 +119,14 @@ const RouteCard: React.FC<{ pathway: (typeof PATHWAYS)[number]; i: number; onSyl
         <span>Get the syllabus</span>
         <ArrowRight className="w-4 h-4" />
       </button>
+      {publishedCourseHref(pathway.name) && (
+        <Link
+          href={publishedCourseHref(pathway.name)!}
+          className="ml-4 text-sm font-semibold text-accent underline-offset-4 hover:underline"
+        >
+          Pathway details
+        </Link>
+      )}
     </div>
     <svg viewBox="0 0 520 140" preserveAspectRatio="none" className="route-ridge" aria-hidden="true">
       <path d={RIDGES[i % RIDGES.length]} className="route-ridge-fill" />

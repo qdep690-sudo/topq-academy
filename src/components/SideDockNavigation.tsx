@@ -13,19 +13,17 @@ import { scrollToSection as goToSectionOnPage } from '../lib/sectionNav';
 interface NavSection {
   id: string;
   label: string;
-  zone: string;
-  altitude: string;
 }
 
 const NAV_SECTIONS: NavSection[] = [
-  { id: 'hero', label: 'Overview', zone: 'Alpine Base Camp', altitude: '1,200m' },
-  // page order; the zones/altitudes keep climbing top to bottom
-  { id: 'gen-ai', label: 'Gen AI Matrix', zone: 'Alpine Valley Stream', altitude: '1,300m' },
-  { id: 'ai-impact', label: 'AI Impact', zone: 'Alpine Stream', altitude: '1,500m' },
-  { id: 'tracks', label: 'Learning Tracks', zone: 'Misty Pine Ridge', altitude: '1,990m' },
-  { id: 'placement', label: 'TopQ Advantage', zone: 'Glacier Cirque', altitude: '4,010m' },
-  { id: 'certifications', label: 'Certifications', zone: 'The Summit Pass', altitude: '4,400m' },
-  { id: 'alumni', label: 'Alumni Network', zone: 'Summit Pinnacle', altitude: '4,800m' },
+  // page order, top to bottom
+  { id: 'hero', label: 'Overview' },
+  { id: 'gen-ai', label: 'Gen AI Matrix' },
+  { id: 'ai-impact', label: 'AI Impact' },
+  { id: 'tracks', label: 'Learning Tracks' },
+  { id: 'placement', label: 'TopQ Advantage' },
+  { id: 'certifications', label: 'Certifications' },
+  { id: 'alumni', label: 'Alumni Network' },
 ];
 
 export const SideDockNavigation: React.FC = () => {
@@ -97,12 +95,7 @@ export const SideDockNavigation: React.FC = () => {
                     : 'opacity-0 translate-x-2'
                 }`}
               >
-                <div className="surface-raised rounded-xl py-1.5 px-3 shadow-lg text-left whitespace-nowrap space-y-0.5">
-                  <div className="flex items-center gap-1.5 text-[10px] font-mono font-bold text-accent uppercase tracking-wider">
-                    <span>{section.zone}</span>
-                    <span className="text-ink-faint">·</span>
-                    <span>{section.altitude}</span>
-                  </div>
+                <div className="surface-raised rounded-xl py-1.5 px-3 shadow-lg text-left whitespace-nowrap">
                   <div className="text-xs font-bold text-ink">
                     {section.label}
                   </div>
@@ -118,7 +111,7 @@ export const SideDockNavigation: React.FC = () => {
                 onFocus={() => setHoveredId(section.id)}
                 onBlur={() => setHoveredId(null)}
                 className="relative p-1 rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
-                aria-label={`Jump to ${section.label} (${section.zone}, ${section.altitude})`}
+                aria-label={`Jump to ${section.label}`}
                 aria-current={isActive ? 'location' : undefined}
               >
                 <span

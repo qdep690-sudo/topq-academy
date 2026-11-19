@@ -15,7 +15,7 @@
  */
 
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { supabase } from '../lib/supabase';
+import { getSupabase } from '../lib/supabase';
 import { Reveal, SplitWords, gsap, prefersReducedMotion } from '../lib/anim';
 import { ArrowUpRight } from 'lucide-react';
 import { NewsletterFan, type NewsletterItem } from './NewsletterFan';
@@ -200,7 +200,7 @@ export const IndustryInsights: React.FC<IndustryInsightsProps> = ({ onCta }) => 
   useEffect(() => {
     async function loadInsights() {
       try {
-        const { data, error } = await supabase
+        const { data, error } = await (await getSupabase())
           .from('insights')
           .select('*')
           .order('created_at', { ascending: false });

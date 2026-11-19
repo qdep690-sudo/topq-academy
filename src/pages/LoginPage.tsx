@@ -57,9 +57,9 @@ export const LoginPage: React.FC = () => {
             <Sparkles className="w-3.5 h-3.5" />
             <span>TopQ Academy Portal</span>
           </div>
-          <h2 className="font-display text-3xl font-bold text-white tracking-tight">
+          <h1 className="font-display text-3xl font-bold text-white tracking-tight">
             Welcome Back
-          </h2>
+          </h1>
           <p className="text-xs text-zinc-400">
             Sign in to access your course syllabus, labs, and cohort updates.
           </p>

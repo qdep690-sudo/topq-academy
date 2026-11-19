@@ -209,7 +209,11 @@ export const Navbar: React.FC<NavbarProps> = ({
                   </span>
                 </button>
                 <button
-                  onClick={logout}
+                  onClick={async () => {
+                    await logout();
+                    // the dashboard is for signed-in students only
+                    if (currentPath === '/dashboard') navigate('/');
+                  }}
                   title="Sign out"
                   className="p-2 rounded-full text-ink-faint hover:text-rose-500 hover:bg-rose-500/10 transition-colors cursor-pointer"
                 >

@@ -12,16 +12,10 @@
 import React, { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { HeartHandshake } from 'lucide-react';
 import { gsap, prefersReducedMotion } from '../lib/anim';
+import { HERO_ROLES } from '../data/heroRoles';
 
-/** Careers the headline cycles through ("Become a …"). */
-export const HERO_ROLES = [
-  'Gen AI Engineer',
-  'AI Engineer',
-  'ML Engineer',
-  'Data Scientist',
-  'Data Engineer',
-  'Forward Deployed Engineer',
-];
+export { HERO_ROLES };
+
 /** How long each role stays on screen (ms). */
 const ROLE_HOLD = 2600;
 

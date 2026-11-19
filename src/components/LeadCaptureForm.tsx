@@ -9,7 +9,7 @@
 
 import React, { useState } from 'react';
 import { Send, CheckCircle2, MapPin, AlertCircle } from 'lucide-react';
-import { supabase } from '../lib/supabase';
+import { getSupabase } from '../lib/supabase';
 import { Reveal } from '../lib/anim';
 
 export const LeadCaptureForm: React.FC = () => {
@@ -44,7 +44,7 @@ export const LeadCaptureForm: React.FC = () => {
     setIsSubmitting(true);
     (async () => {
       try {
-        const { error } = await supabase.from('leads').insert([
+        const { error } = await (await getSupabase()).from('leads').insert([
           {
             name: name.trim(),
             email: email.trim(),

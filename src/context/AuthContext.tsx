@@ -7,8 +7,8 @@
  */
 
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import { supabase } from '../lib/supabase';
-import type { User, Session } from '@supabase/supabase-js';
+import { getSupabase } from '../lib/supabase';
+import type { User, Session, SupabaseClient } from '@supabase/supabase-js';
 
 export interface UserProfile {
   id: string;
@@ -61,33 +61,61 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   useEffect(() => {
-    // 1. Get initial session
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      setSession(session);
-      setUser(session?.user ?? null);
-      if (session?.user) {
-        fetchOrCreateProfile(session.user);
-      } else {
-        setLoading(false);
-      }
-    });
+    let cancelled = false;
+    let unsubscribe: (() => void) | undefined;
 
-    // 2. Listen for auth state changes
-    const {
-      data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, session) => {
-      setSession(session);
-      setUser(session?.user ?? null);
-      if (session?.user) {
-        fetchOrCreateProfile(session.user);
-      } else {
-        syncProfile(null);
-        setLoading(false);
+    // The cached profile renders instantly; the session check waits for an idle
+    // moment so the Supabase SDK never competes with the first paint.
+    const init = async () => {
+      let supabase: SupabaseClient;
+      try {
+        supabase = await getSupabase();
+      } catch (err) {
+        console.warn('Auth unavailable:', err);
+        if (!cancelled) setLoading(false);
+        return;
       }
-    });
+      if (cancelled) return;
+
+      // 1. Get initial session
+      supabase.auth.getSession().then(({ data: { session } }) => {
+        if (cancelled) return;
+        setSession(session);
+        setUser(session?.user ?? null);
+        if (session?.user) {
+          fetchOrCreateProfile(session.user);
+        } else {
+          setLoading(false);
+        }
+      });
+
+      // 2. Listen for auth state changes
+      const {
+        data: { subscription },
+      } = supabase.auth.onAuthStateChange((_event, session) => {
+        setSession(session);
+        setUser(session?.user ?? null);
+        if (session?.user) {
+          fetchOrCreateProfile(session.user);
+        } else {
+          syncProfile(null);
+          setLoading(false);
+        }
+      });
+      unsubscribe = () => subscription.unsubscribe();
+    };
+
+    // Safari has no requestIdleCallback; fall back to a short timeout there.
+    const hasIdle = typeof window.requestIdleCallback === 'function';
+    const idleId = hasIdle
+      ? window.requestIdleCallback(() => void init(), { timeout: 2000 })
+      : window.setTimeout(() => void init(), 300);
 
     return () => {
-      subscription.unsubscribe();
+      cancelled = true;
+      if (hasIdle) window.cancelIdleCallback(idleId);
+      else window.clearTimeout(idleId);
+      unsubscribe?.();
     };
   }, []);
 
@@ -103,7 +131,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       };
 
       // The database is the source of truth for role. Read it first so login never overwrites it.
-      const { data: existing } = await supabase
+      const { data: existing } = await (await getSupabase())
         .from('user_registrations')
         .select('role')
         .eq('id', authUser.id)
@@ -113,7 +141,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         newProfile.role = existing.role as UserProfile['role'];
       } else {
         // First login: create the row as a student. Admins are promoted in SQL, never by the app.
-        await supabase.from('user_registrations').insert([
+        await (await getSupabase()).from('user_registrations').insert([
           {
             id: authUser.id,
             name: newProfile.name,
@@ -137,7 +165,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const cleanEmail = email.trim().toLowerCase();
 
       // 1. Authenticate with Supabase Auth
-      const { data, error } = await supabase.auth.signInWithPassword({
+      const { data, error } = await (await getSupabase()).auth.signInWithPassword({
         email: cleanEmail,
         password,
       });
@@ -162,14 +190,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     phone?: string
   ): Promise<{ error?: string }> => {
     try {
-      const { data, error } = await supabase.auth.signUp({
+      const { data, error } = await (await getSupabase()).auth.signUp({
         email: email.trim(),
         password,
         options: {
           data: {
             full_name: name.trim(),
             phone: phone?.trim(),
-            role: email.toLowerCase().includes('admin') ? 'admin' : 'student',
           },
         },
       });
@@ -185,13 +212,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           name: name.trim(),
           email: email.trim(),
           phone: phone?.trim(),
-          role: email.toLowerCase().includes('admin') ? 'admin' : 'student',
+          // Every sign-up is a student. Admins are promoted in the database only.
+          role: 'student',
         };
         syncProfile(newProf);
 
         // Best effort: record in public.user_registrations
         try {
-          await supabase.from('user_registrations').insert([
+          await (await getSupabase()).from('user_registrations').insert([
             {
               id: registeredUser.id,
               name: newProf.name,
@@ -217,7 +245,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const logout = async () => {
     try {
-      await supabase.auth.signOut();
+      await (await getSupabase()).auth.signOut();
     } catch (e) {
       console.warn('Logout error', e);
     }
@@ -226,7 +254,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setSession(null);
   };
 
-  const isAdmin = profile?.role === 'admin' || (profile?.email?.toLowerCase().includes('admin') ?? false);
+  // Role comes only from the database (user_registrations.role), never from the email address.
+  const isAdmin = profile?.role === 'admin';
 
   return (
     <AuthContext.Provider

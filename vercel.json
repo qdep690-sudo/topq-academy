@@ -1,9 +1,37 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "rewrites": [
+  "cleanUrls": true,
+  "trailingSlash": false,
+  "redirects": [
     {
-      "source": "/(.*)",
-      "destination": "/index.html"
+      "source": "/:path*",
+      "has": [{ "type": "host", "value": "www.topqacademy.com" }],
+      "destination": "https://topqacademy.com/:path*",
+      "permanent": true
+    },
+    { "source": "/tracks", "destination": "/genai", "permanent": true },
+    { "source": "/curriculum", "destination": "/genai", "permanent": true },
+    { "source": "/placement", "destination": "/placementdesk", "permanent": true }
+  ],
+  "rewrites": [
+    { "source": "/login", "destination": "/shell.html" },
+    { "source": "/register", "destination": "/shell.html" },
+    { "source": "/dashboard", "destination": "/shell.html" },
+    { "source": "/admin", "destination": "/shell.html" },
+    { "source": "/admin/:path*", "destination": "/shell.html" }
+  ],
+  "headers": [
+    {
+      "source": "/assets/:file([^/]+\\.(?:js|css))",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
+    },
+    {
+      "source": "/(login|register|dashboard|admin|shell)",
+      "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
+    },
+    {
+      "source": "/admin/:path*",
+      "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
     }
   ]
 }

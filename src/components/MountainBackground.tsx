@@ -21,7 +21,7 @@
 
 import React, { useLayoutEffect, useMemo, useRef, useState, useEffect } from 'react';
 import { gsap, ScrollTrigger, prefersReducedMotion } from '../lib/anim';
-import { JOURNEY_ZONES, COURSE_STEPS, TRAIL_TOPICS } from '../data/journey';
+import { COURSE_STEPS, TRAIL_TOPICS } from '../data/journey';
 import { setJourneyState } from '../lib/journeyProgress';
 
 /* ------------------------------------------------------------------ */
@@ -135,26 +135,15 @@ const ZONE_FRACTIONS = ZONE_POINT_INDEX.map((i) => CUMULATIVE[i] / TRAIL_TOTAL);
 /** Page progress at which the climber reaches each course signpost. */
 const COURSE_FRACTIONS = COURSE_STEPS.map((c) => CUMULATIVE[c.point] / TRAIL_TOTAL);
 
-/** Altitude and zone for a given climb progress (piecewise between cairns). */
-const altitudeAt = (p: number) => {
-  let alt = JOURNEY_ZONES[0].altitude;
-  for (let i = 0; i < ZONE_FRACTIONS.length - 1; i++) {
-    const f0 = ZONE_FRACTIONS[i];
-    const f1 = ZONE_FRACTIONS[i + 1];
-    if (p >= f0) {
-      const t = clamp((p - f0) / (f1 - f0), 0, 1);
-      alt = lerp(JOURNEY_ZONES[i].altitude, JOURNEY_ZONES[i + 1].altitude, t);
-    }
-  }
-  const altitude = Math.round(alt / 10) * 10;
-  // Zone = last cairn reached; the epsilon matches the 10 m altitude rounding so
-  // the name switches exactly when the altitude reads the cairn's height.
-  let zoneIdx = 0;
-  ZONE_FRACTIONS.forEach((f, i) => {
-    if (p + 0.003 >= f) zoneIdx = i;
+/** Course step reached for a given climb progress. Uses the same threshold as the
+ *  signpost highlight in the timeline (f - 0.004), so the count changes exactly
+ *  when a "STEP 0x" board lights up. */
+const stepAt = (p: number) => {
+  let step = 0;
+  COURSE_FRACTIONS.forEach((f, i) => {
+    if (p >= f - 0.004) step = i + 1;
   });
-  if (altitude >= JOURNEY_ZONES[JOURNEY_ZONES.length - 1].altitude) zoneIdx = JOURNEY_ZONES.length - 1;
-  return { altitude, zone: JOURNEY_ZONES[zoneIdx].name };
+  return { step, stepName: step ? COURSE_STEPS[step - 1].name : '' };
 };
 
 const MOUNTAIN_D =
@@ -402,8 +391,7 @@ export const MountainBackground: React.FC<MountainBackgroundProps> = ({ isDark }
       const r = Math.round(p * 1000) / 1000;
       if (r === lastPub) return;
       lastPub = r;
-      const { altitude, zone } = altitudeAt(p);
-      setJourneyState({ progress: r, altitude, zone });
+      setJourneyState({ progress: r, ...stepAt(p) });
     };
 
     // the summit celebration runs outside the scrubbed timeline; killed on cleanup

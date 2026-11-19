@@ -158,12 +158,12 @@ export const SplitWords: React.FC<SplitWordsProps> = ({
   const words = text.split(' ');
 
   return (
+    // One copy of the text: the animated words themselves (with their spaces), so
+    // search engines and screen readers read the heading once, not twice.
     <Comp ref={ref} className={className}>
-      <span className="sr-only">{text}</span>
       {words.map((word, i) => (
         <span
           key={i}
-          aria-hidden="true"
           className="inline-block overflow-hidden align-bottom pb-[0.08em] -mb-[0.08em]"
         >
           <span data-word className={`inline-block ${wordClassName?.(word, i) ?? ''}`}>

@@ -1,0 +1,9 @@
+# TopQ Academy - https://topqacademy.com
+# Private pages (/login, /register, /dashboard, /admin) are kept out of search
+# with an X-Robots-Tag: noindex header (see vercel.json), not with Disallow,
+# so crawlers can still read that directive.
+
+User-agent: *
+Allow: /
+
+Sitemap: https://topqacademy.com/sitemap.xml

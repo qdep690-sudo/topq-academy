@@ -24,9 +24,10 @@ import {
   Layers,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import { supabase } from '../lib/supabase';
+import { getSupabase } from '../lib/supabase';
 import { useRouter } from '../lib/router';
 import { EnrollModal } from '../components/EnrollModal';
+import { WHATSAPP_URL } from '../data/contact';
 
 export const DashboardPage: React.FC = () => {
   const { user, profile, logout } = useAuth();
@@ -40,7 +41,7 @@ export const DashboardPage: React.FC = () => {
     setLoading(true);
     try {
       if (user?.id || profile?.email) {
-        const query = supabase.from('course_enrollments').select('*');
+        const query = (await getSupabase()).from('course_enrollments').select('*');
         if (user?.id) {
           query.or(`user_id.eq.${user.id},user_email.eq.${profile?.email || user.email}`);
         } else if (profile?.email) {
@@ -301,7 +302,7 @@ export const DashboardPage: React.FC = () => {
             </a>
 
             <a
-              href="https://wa.me/9199845042209"
+              href={WHATSAPP_URL}
               target="_blank"
               rel="noopener noreferrer"
               className="flex items-center justify-between p-3 rounded-xl border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"

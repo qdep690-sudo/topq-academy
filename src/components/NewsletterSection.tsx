@@ -14,7 +14,7 @@
 
 import React, { useState } from 'react';
 import { Mail, Sparkles, BookOpen, Briefcase, Send, CheckCircle2, AlertCircle } from 'lucide-react';
-import { supabase } from '../lib/supabase';
+import { getSupabase } from '../lib/supabase';
 import { Reveal } from '../lib/anim';
 
 type TopicId = 'cohorts' | 'curriculum' | 'placement';
@@ -74,7 +74,7 @@ export const NewsletterSection: React.FC = () => {
 
     setStatus('submitting');
     try {
-      const { error } = await supabase.from('newsletter_subscribers').insert([
+      const { error } = await (await getSupabase()).from('newsletter_subscribers').insert([
         {
           email: cleanEmail,
           name: name.trim() || null,

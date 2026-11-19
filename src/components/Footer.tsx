@@ -9,11 +9,13 @@
  */
 
 import React, { useLayoutEffect, useRef } from 'react';
-import { MapPin, Phone, Mail } from 'lucide-react';
+import { MapPin, Phone, Mail, Instagram, Facebook } from 'lucide-react';
 import { gsap, prefersReducedMotion } from '../lib/anim';
 import { BrandLogo, BRAND_ORANGE } from './BrandLogo';
 import { useGoHome, useGoToSection } from '../lib/sectionNav';
 import { useRouter } from '../lib/router';
+import { ADDRESS, PHONE_DISPLAY, EMAIL, INSTAGRAM_URL, FACEBOOK_URL, WHATSAPP_URL } from '../data/contact';
+import { WhatsAppGlyph } from './WhatsAppButton';
 
 interface FooterProps {
   onOpenGuidance: () => void;
@@ -21,9 +23,6 @@ interface FooterProps {
 }
 
 /** Contact details, each opening the right app: maps, dialer, mail. */
-const ADDRESS = '1st main, Saraswathipuram, Mysore, KA 570009';
-const PHONE_DISPLAY = '+91 99845042209';
-const EMAIL = 'topqacademy@gmail.com';
 const CONTACTS = [
   {
     icon: MapPin,
@@ -35,6 +34,13 @@ const CONTACTS = [
   { icon: Mail, label: EMAIL, href: `mailto:${EMAIL}`, external: false },
 ];
 
+/** Social profiles; an entry with an empty URL (not set yet) is not shown. */
+const SOCIALS: { label: string; href: string; icon: React.ComponentType<{ className?: string }> }[] = [
+  { label: 'Instagram', href: INSTAGRAM_URL, icon: Instagram },
+  { label: 'WhatsApp', href: WHATSAPP_URL, icon: WhatsAppGlyph },
+  { label: 'Facebook', href: FACEBOOK_URL, icon: Facebook },
+].filter((s) => s.href);
+
 /**
  * Links: `#id` = homepage section, `/path#id` = section on another page,
  * `/path` = page. '#' alone = no page yet (shown as plain text).
@@ -44,7 +50,7 @@ const LINK_COLUMNS: { title: string; links: { label: string; href: string }[] }[
     // the learning pathways on the site today
     title: 'Programs',
     links: [
-      { label: 'GenAI & Agents', href: '#tracks' },
+      { label: 'GenAI & Agents', href: '/genai' }, // dedicated page (crawlable link)
       { label: 'AI & ML Engineer', href: '#tracks' },
       { label: 'Data Science & Data Engineer', href: '#tracks' },
     ],
@@ -55,7 +61,7 @@ const LINK_COLUMNS: { title: string; links: { label: string; href: string }[] }[
       { label: 'Gen AI Systems & Agent Pipelines', href: '#gen-ai' },
       { label: 'The TopQ Advantage', href: '#placement' },
       { label: 'Certifications', href: '#certifications' },
-      { label: 'AI Job Market Research', href: '#ai-impact' },
+      { label: 'AI Job Market Research', href: '/aiimpact' }, // dedicated page (crawlable link)
       { label: 'Alumni Network', href: '#alumni' },
       { label: 'Placement Desk', href: '/placementdesk' },
       { label: 'Student FAQs', href: '/placementdesk#faq' },
@@ -197,6 +203,22 @@ export const Footer: React.FC<FooterProps> = () => {
                 </li>
               ))}
             </ul>
+            <ul className="flex items-center gap-2.5 pt-1" aria-label="TopQ Academy on social media">
+              {SOCIALS.map(({ label, href, icon: Icon }) => (
+                <li key={label}>
+                  <a
+                    href={href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`TopQ Academy on ${label}`}
+                    title={label}
+                    className="grid place-items-center w-9 h-9 rounded-full border border-white/15 opacity-80 hover:opacity-100 hover:text-[var(--accent-2)] hover:border-[var(--accent-2)] transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-2)]"
+                  >
+                    <Icon className="w-4 h-4" />
+                  </a>
+                </li>
+              ))}
+            </ul>
           </div>
 
           {LINK_COLUMNS.map((col) => (
@@ -236,7 +258,7 @@ export const Footer: React.FC<FooterProps> = () => {
 
         {/* Bottom line */}
         <div className="pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] opacity-55 sm:pr-48">
-          <div>© {new Date().getFullYear()} TopQ Academy. All rights reserved.</div>
+          <div>© {new Date().getFullYear()} TOPq Academy. All rights reserved.</div>
           <div>Built with precision for modern AI engineers.</div>
         </div>
       </div>

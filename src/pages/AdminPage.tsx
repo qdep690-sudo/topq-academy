@@ -40,7 +40,7 @@ import {
   Eye,
   EyeOff,
 } from 'lucide-react';
-import { supabase } from '../lib/supabase';
+import { getSupabase } from '../lib/supabase';
 import { useAuth } from '../context/AuthContext';
 import { ExcelExportModal } from '../components/ExcelExportModal';
 import { useRouter } from '../lib/router';
@@ -72,28 +72,28 @@ export const AdminPage: React.FC = () => {
     setLoading(true);
     try {
       // 1. Fetch Course Enrollments
-      const { data: enrollData } = await supabase
+      const { data: enrollData } = await (await getSupabase())
         .from('course_enrollments')
         .select('*')
         .order('created_at', { ascending: false });
       if (enrollData) setEnrollments(enrollData);
 
       // 2. Fetch Contact Leads
-      const { data: leadsData } = await supabase
+      const { data: leadsData } = await (await getSupabase())
         .from('leads')
         .select('*')
         .order('created_at', { ascending: false });
       if (leadsData) setLeads(leadsData);
 
       // 3. Fetch Guidance Requests
-      const { data: guidanceData } = await supabase
+      const { data: guidanceData } = await (await getSupabase())
         .from('guidance_requests')
         .select('*')
         .order('created_at', { ascending: false });
       if (guidanceData) setGuidance(guidanceData);
 
       // 4. Fetch User Registrations
-      const { data: regData } = await supabase
+      const { data: regData } = await (await getSupabase())
         .from('user_registrations')
         .select('*')
         .order('created_at', { ascending: false });
@@ -132,8 +132,8 @@ export const AdminPage: React.FC = () => {
     } else {
       // Check if user is a TopQ Administrator: read the role straight from the database,
       // since the profile state isn't updated yet inside this handler.
-      const { data: { user: authedUser } } = await supabase.auth.getUser();
-      const { data: reg } = await supabase
+      const { data: { user: authedUser } } = await (await getSupabase()).auth.getUser();
+      const { data: reg } = await (await getSupabase())
         .from('user_registrations')
         .select('role')
         .eq('id', authedUser?.id ?? '')

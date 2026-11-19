@@ -8,6 +8,7 @@
  */
 
 import React, { useState, useEffect, useCallback, lazy, Suspense } from 'react';
+import type { ComponentType } from 'react';
 import { MountainBackground } from './components/MountainBackground';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
@@ -22,18 +23,74 @@ import { AuthProvider } from './context/AuthContext';
 import { refreshScrollTriggers } from './lib/anim';
 import { scrollToSection } from './lib/sectionNav';
 import { initSmoothScroll } from './lib/smoothScroll';
+import { resolveSeo } from './seo/routes';
+import { applySeo } from './seo/applySeo';
+import { COURSES, findCourse } from './data/courses';
 
 // Pages
 import { HomePage } from './pages/HomePage';
 // Secondary routes load on demand, so the home page doesn't download admin-only code
 // (xlsx export, Supabase client, auth forms) on first visit.
-const GenAIPage = lazy(() => import('./pages/GenAIPage').then((m) => ({ default: m.GenAIPage })));
-const AIImpactPage = lazy(() => import('./pages/AIImpactPage').then((m) => ({ default: m.AIImpactPage })));
-const PlacementDeskPage = lazy(() => import('./pages/PlacementDeskPage').then((m) => ({ default: m.PlacementDeskPage })));
-const DashboardPage = lazy(() => import('./pages/DashboardPage').then((m) => ({ default: m.DashboardPage })));
-const AdminPage = lazy(() => import('./pages/AdminPage').then((m) => ({ default: m.AdminPage })));
-const LoginPage = lazy(() => import('./pages/LoginPage').then((m) => ({ default: m.LoginPage })));
-const RegisterPage = lazy(() => import('./pages/RegisterPage').then((m) => ({ default: m.RegisterPage })));
+
+/**
+ * A lazily loaded page that can also be loaded ahead of time. Once preload()
+ * has finished, the page renders synchronously (no Suspense fallback), which
+ * is what lets the router swap pages in one commit without a blank frame.
+ */
+function lazyPage<P extends object>(load: () => Promise<ComponentType<P>>) {
+  let Loaded: ComponentType<P> | null = null;
+  let pending: Promise<ComponentType<P>> | null = null;
+  const preload = () =>
+    (pending ??= load().then(
+      (C) => (Loaded = C),
+      (err) => {
+        pending = null; // allow a retry after a network error
+        throw err;
+      }
+    ));
+  const Lazy = lazy(() => preload().then((C) => ({ default: C })));
+  const Page = (props: P) => (Loaded ? <Loaded {...props} /> : <Lazy {...props} />);
+  return Object.assign(Page, { preload });
+}
+
+const GenAIPage = lazyPage(() => import('./pages/GenAIPage').then((m) => m.GenAIPage));
+const AIImpactPage = lazyPage(() => import('./pages/AIImpactPage').then((m) => m.AIImpactPage));
+const PlacementDeskPage = lazyPage(() => import('./pages/PlacementDeskPage').then((m) => m.PlacementDeskPage));
+const DashboardPage = lazyPage(() => import('./pages/DashboardPage').then((m) => m.DashboardPage));
+const AdminPage = lazyPage(() => import('./pages/AdminPage').then((m) => m.AdminPage));
+const LoginPage = lazyPage(() => import('./pages/LoginPage').then((m) => m.LoginPage));
+const RegisterPage = lazyPage(() => import('./pages/RegisterPage').then((m) => m.RegisterPage));
+const CoursePage = lazyPage(() => import('./pages/CoursePage').then((m) => m.CoursePage));
+
+/** Courses that have a page here: published ones everywhere, drafts on the dev server only. */
+const routableCourse = (path: string) => {
+  const course = path.startsWith('/courses/') ? findCourse(path) : undefined;
+  return course && (course.published || import.meta.env.DEV) ? course : undefined;
+};
+
+/** Loads the code for a route (paths are already normalized by the router). */
+const preloadRoute = (path: string): Promise<unknown> | void => {
+  if (path.startsWith('/admin')) return AdminPage.preload();
+  switch (path) {
+    case '/genai':
+      return GenAIPage.preload();
+    case '/aiimpact':
+      return AIImpactPage.preload();
+    case '/placementdesk':
+      return PlacementDeskPage.preload();
+    case '/dashboard':
+      return DashboardPage.preload();
+    case '/login':
+      return LoginPage.preload();
+    case '/register':
+      return RegisterPage.preload();
+    default:
+      if (routableCourse(path)) return CoursePage.preload();
+  }
+};
+
+/** Holds the page's place while a chunk loads on a direct visit (no footer jump, no homepage). */
+const RouteFallback = () => <div className="min-h-screen" aria-busy="true" />;
 
 /** Saved theme choice ("light" | "dark"); written only when the visitor toggles. */
 const THEME_KEY = 'topq-theme-choice';
@@ -45,6 +102,25 @@ function AppContent() {
   useEffect(() => {
     initSmoothScroll();
   }, []);
+
+  // Once the visit has settled, fetch the public pages' code in the background
+  // so that moving between them is instant (private pages load on demand).
+  useEffect(() => {
+    const warm = () => {
+      for (const p of ['/genai', '/aiimpact', '/placementdesk']) void Promise.resolve(preloadRoute(p)).catch(() => {});
+      if (COURSES.some((c) => c.published || import.meta.env.DEV)) void CoursePage.preload().catch(() => {});
+    };
+    const t = window.setTimeout(() => {
+      if (typeof window.requestIdleCallback === 'function') window.requestIdleCallback(warm, { timeout: 4000 });
+      else warm();
+    }, 3000);
+    return () => window.clearTimeout(t);
+  }, []);
+
+  // Per-route title, description, robots, canonical and social tags
+  useEffect(() => {
+    applySeo(resolveSeo(currentPath));
+  }, [currentPath]);
 
   // Theme state: dark by default; light only if the visitor chose it with the toggle.
   // (New storage key: the old one auto-saved "light" for every past visitor.)
@@ -121,7 +197,7 @@ function AppContent() {
 
   // Dedicated standalone Admin Console (Completely separate from public marketing layout)
   if (currentPath === '/admin' || currentPath === '/admin/' || currentPath.startsWith('/admin')) {
-    return <Suspense fallback={null}><AdminPage /></Suspense>;
+    return <Suspense fallback={<RouteFallback />}><AdminPage /></Suspense>;
   }
 
   const isHome = currentPath === '/' || currentPath === '';
@@ -130,9 +206,6 @@ function AppContent() {
   // Render matching page according to URL
   const renderCurrentPage = () => {
     switch (currentPath) {
-      case '/admin':
-      case '/admin/':
-        return <Suspense fallback={null}><AdminPage /></Suspense>;
       case '/dashboard':
         return <DashboardPage />;
       case '/login':
@@ -148,13 +221,19 @@ function AppContent() {
       case '/placementdesk':
       case '/placement':
         return <PlacementDeskPage />;
-      default:
+      default: {
+        // Course landing pages: published ones everywhere, drafts on the dev server only
+        const course = routableCourse(currentPath);
+        if (course) {
+          return <CoursePage key={course.slug} course={course} onOpenGuidance={openGuidance} />;
+        }
         return (
           <HomePage
             onOpenGuidance={openGuidance}
             onExploreTracks={scrollToTracks}
           />
         );
+      }
     }
   };
 
@@ -178,7 +257,7 @@ function AppContent() {
 
       {/* Main Routed Page Content (keyed for enter transition) */}
       <main key={currentPath} className="relative z-10 page-enter">
-        <Suspense fallback={null}>{renderCurrentPage()}</Suspense>
+        <Suspense fallback={<RouteFallback />}>{renderCurrentPage()}</Suspense>
       </main>
 
       {/* Footer */}
@@ -203,7 +282,7 @@ function AppContent() {
 export default function App() {
   return (
     <AuthProvider>
-      <RouterProvider>
+      <RouterProvider preload={preloadRoute}>
         <AppContent />
       </RouterProvider>
     </AuthProvider>
