@@ -18,7 +18,10 @@ import { CERTIFICATIONS } from '../src/data/certifications.ts';
 import { HERO_ROLES } from '../src/data/heroRoles.ts';
 import { ADDRESS, EMAIL, FACEBOOK_URL, INSTAGRAM_URL, PHONE_DISPLAY, WHATSAPP_URL } from '../src/data/contact.ts';
 import { ROUTES, SITE_NAME, TAGLINE } from '../src/seo/routes.ts';
-import { findCourse, type Course } from '../src/data/courses.ts';
+import { COURSES, coursePath, findCourse, type Course } from '../src/data/courses.ts';
+import { PLACEMENT_HERO } from '../src/data/placement.ts';
+import { findLegalPage, type LegalPage } from '../src/data/legal.ts';
+import { BLOG_INDEX, blogPath, findBlogPost, formatDate, publishedPosts, type BlogPost } from '../src/data/blog.ts';
 
 const esc = (s: string) =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -27,7 +30,7 @@ const section = (heading: string, body = '') => `<section><h2>${esc(heading)}</h
 const p = (text: string) => `<p>${esc(text)}</p>`;
 
 function nav(): string {
-  const links = ROUTES.filter((r) => r.public)
+  const links = ROUTES.filter((r) => r.public && !r.post)
     .map((r) => `<li><a href="${r.path}">${esc(r.breadcrumb ?? 'Home')}</a></li>`)
     .join('');
   return `<nav aria-label="Main"><ul>${links}</ul></nav>`;
@@ -112,9 +115,9 @@ const PAGES: Record<string, () => string> = {
   // PlacementDeskPage
   '/placementdesk': () =>
     hero(
-      '100% Career & Placement Guarantee Support',
-      'TopQ Placement Desk & Hiring Partner Ecosystem',
-      'From technical mock rounds with senior architects to direct interview rounds across our 500+ enterprise network in Bengaluru, Mysore, and remote global hubs.'
+      PLACEMENT_HERO.kicker,
+      `${PLACEMENT_HERO.titleLine1} ${PLACEMENT_HERO.titleLine2}`,
+      PLACEMENT_HERO.description
     ) + ecosystem() + advantage() + alumni() + faq() + leadCapture(),
 };
 
@@ -133,10 +136,66 @@ function coursePage(c: Course): string {
   );
 }
 
+// LegalPage (src/pages/LegalPage.tsx) - same sections, same order
+function legalPage(l: LegalPage): string {
+  return (
+    hero(l.lastUpdated ? `Last updated · ${l.lastUpdated}` : 'TopQ Academy · Legal', `${l.titleLine1} ${l.titleLine2}`, l.intro) +
+    l.sections
+      .map((s) =>
+        section(
+          s.heading,
+          (s.items ? `<ul>${s.items.map((i) => `<li>${esc(i)}</li>`).join('')}</ul>` : '') + (s.paragraphs ?? []).map(p).join('')
+        )
+      )
+      .join('')
+  );
+}
+
+// BlogIndexPage (src/pages/BlogPage.tsx)
+function blogIndex(): string {
+  return (
+    hero('TopQ Academy · Blog', `${BLOG_INDEX.titleLine1} ${BLOG_INDEX.titleLine2}`, BLOG_INDEX.intro) +
+    publishedPosts()
+      .map(
+        (b) =>
+          `<article><h2><a href="${blogPath(b)}">${esc(b.title)}</a></h2>` +
+          `<p><time datetime="${b.datePublished}">${esc(formatDate(b.datePublished))}</time> · ${esc(b.category)}</p>${p(b.excerpt)}</article>`
+      )
+      .join('')
+  );
+}
+
+// BlogPostPage (src/pages/BlogPage.tsx) - same sections, same order
+function blogPost(b: BlogPost): string {
+  const c = COURSES.find((x) => x.slug === b.relatedCourse && x.published);
+  return (
+    `<article><header>${p(`${b.category} · ${formatDate(b.datePublished)}`)}<h1>${esc(b.title)}</h1>${p(b.excerpt)}</header>` +
+    b.sections
+      .map((s) =>
+        section(s.heading, (s.paragraphs ?? []).map(p).join('') + (s.items ? `<ul>${s.items.map((i) => `<li>${esc(i)}</li>`).join('')}</ul>` : ''))
+      )
+      .join('') +
+    (c ? `<p><a href="${coursePath(c)}">Explore the ${esc(c.shortName)} pathway</a></p>` : '') +
+    `<p><a href="${BLOG_INDEX.path}">More guides on the TopQ Academy blog</a></p></article>`
+  );
+}
+
 /** Static body HTML for a public route, or null if the route has none. */
 export function renderPage(path: string): string | null {
   const course = findCourse(path);
-  const page = PAGES[path] ?? (course ? () => coursePage(course) : undefined);
+  const legal = findLegalPage(path);
+  const post = findBlogPost(path);
+  const page =
+    PAGES[path] ??
+    (path === BLOG_INDEX.path
+      ? blogIndex
+      : course
+        ? () => coursePage(course)
+        : legal
+          ? () => legalPage(legal)
+          : post
+            ? () => blogPost(post)
+            : undefined);
   if (!page) return null;
   return `${nav()}<main>${page()}</main>${footer()}`;
 }

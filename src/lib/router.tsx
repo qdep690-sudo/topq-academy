@@ -18,7 +18,7 @@
 
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
-import { scrollToY } from './smoothScroll';
+import { scrollToElement, scrollToY } from './smoothScroll';
 
 interface RouterContextType {
   currentPath: string;
@@ -56,7 +56,6 @@ export const normalizePath = (rawPath: string) => {
 const LEAVE_MS = 160;
 /** A chunk that takes longer than this shows the progress bar. */
 const PROGRESS_DELAY_MS = 250;
-const NAV_OFFSET = 80;
 
 const reducedMotion = () =>
   typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -75,7 +74,7 @@ const scrollToHash = (hash: string) => {
   const attempt = () => {
     const el = document.getElementById(id);
     if (el) {
-      scrollToY(el.getBoundingClientRect().top + window.scrollY - NAV_OFFSET);
+      scrollToElement(el);
       return;
     }
     if (tries++ < 60) requestAnimationFrame(attempt);

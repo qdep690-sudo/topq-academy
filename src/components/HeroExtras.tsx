@@ -13,6 +13,7 @@ import React, { useCallback, useEffect, useId, useLayoutEffect, useRef, useState
 import { HeartHandshake } from 'lucide-react';
 import { gsap, prefersReducedMotion } from '../lib/anim';
 import { HERO_ROLES } from '../data/heroRoles';
+import { HIRING_PARTNER_COUNT } from '../data/placement';
 
 export { HERO_ROLES };
 
@@ -176,12 +177,19 @@ const PartnersCard: React.FC<{ at: number }> = ({ at }) => (
         <circle key={i} cx={n.x} cy={n.y} r={n.r} className={i === 0 ? 'hs-net-hub' : 'hs-net-node'} style={{ ['--n' as string]: i }} />
       ))}
     </svg>
+    {/* Count shown only once verified (src/data/placement.ts) */}
     <div className="hs-num">
-      <FactNumber to={500} delay={at} />
-      <span className="hero-fact-unit">+</span>
+      {HIRING_PARTNER_COUNT ? (
+        <>
+          <FactNumber to={HIRING_PARTNER_COUNT} delay={at} />
+          <span className="hero-fact-unit">+</span>
+        </>
+      ) : (
+        'Direct'
+      )}
     </div>
-    <div className="hs-label">Hiring Partners</div>
-    <div className="hs-note">Startups to Fortune 500 tech enterprises</div>
+    <div className="hs-label">{HIRING_PARTNER_COUNT ? 'Hiring Partners' : 'Hiring Referrals'}</div>
+    <div className="hs-note">Interview referrals to our hiring partner companies</div>
   </div>
 );
 

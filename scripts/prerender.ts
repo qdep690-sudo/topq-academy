@@ -21,6 +21,8 @@ import { ROUTES, NOINDEX, absoluteUrl, type RouteSeo } from '../src/seo/routes.t
 import { JSON_LD_ID, serializeJsonLd, structuredDataFor } from '../src/seo/structuredData.ts';
 import { renderPage } from './seo-pages.ts';
 import { COURSES, missingSections } from '../src/data/courses.ts';
+import { LEGAL_PAGES, legalPageProblems } from '../src/data/legal.ts';
+import { BLOG_POSTS, blogPostProblems } from '../src/data/blog.ts';
 
 const DIST = path.resolve('dist');
 const template = fs.readFileSync(path.join(DIST, 'index.html'), 'utf8');
@@ -93,6 +95,22 @@ for (const c of COURSES.filter((x) => x.published)) {
   const missing = missingSections(c);
   if (missing.length) {
     throw new Error(`prerender: course "${c.slug}" is published but missing: ${missing.join(', ')} (src/data/courses.ts)`);
+  }
+}
+
+// Legal pages go live only after review: no open [TO CONFIRM: ...] markers, a Last updated date.
+for (const p of LEGAL_PAGES.filter((x) => x.published)) {
+  const problems = legalPageProblems(p);
+  if (problems.length) {
+    throw new Error(`prerender: legal page "${p.path}" is published but not ready: ${problems.join('; ')} (src/data/legal.ts)`);
+  }
+}
+
+// Blog posts: valid dates and a description short enough for search results.
+for (const p of BLOG_POSTS.filter((x) => x.published)) {
+  const problems = blogPostProblems(p);
+  if (problems.length) {
+    throw new Error(`prerender: blog post "${p.slug}" is published but not ready: ${problems.join('; ')} (src/data/blog.ts)`);
   }
 }
 

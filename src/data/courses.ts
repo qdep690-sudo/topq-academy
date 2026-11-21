@@ -39,7 +39,7 @@ export interface Course {
   /** Keywords this page targets (for reference; not output as meta keywords). */
   targets: string[];
   mode: string;
-  /** e.g. "16 weeks" - leave empty until confirmed. */
+  /** e.g. "12 weeks (3 months)" - leave empty until confirmed. */
   duration: string;
   overview: string[];
   curriculum: { title: string; topics: string[] }[];
@@ -56,17 +56,18 @@ const MODE_FAQ: CourseFaq = {
   a: 'Both options are available. You can join offline batches at our campus in Saraswathipuram, Mysore, or join live interactive online batches.',
 };
 
-/** Confirmed by the academy (Nov 2026) for all three pathways. */
-const DURATION = '3–6 months';
+/** Confirmed by the academy (20 Nov 2026): 12 weeks (3 months) for all three pathways. */
+const DURATION = '12 weeks (3 months)';
+/** Same duration as ISO 8601, for Course structured data. */
+export const DURATION_ISO = 'P12W';
 
 /** Module list as supplied by the academy: one title per module, no sub-topics yet. */
 const modules = (titles: string[]) => titles.map((title) => ({ title, topics: [] as string[] }));
 
 /*
- * DRAFT CONTENT (Nov 2026): curriculum, tools, projects and FAQ questions were
- * supplied by the academy as a suggested outline, "subject to verification
- * against the actual training syllabus". FAQ answers only restate that outline.
- * Keep `published: false` until the syllabus is verified, then flip it to true.
+ * CONTENT (Nov 2026): curriculum, tools, projects and FAQ questions were
+ * supplied by the academy and confirmed against the syllabus on 20 Nov 2026,
+ * so all three pages are published. FAQ answers only restate that outline.
  * No placement statistics, hiring-partner numbers or accreditation claims here.
  */
 export const COURSES: Course[] = [
@@ -76,7 +77,7 @@ export const COURSES: Course[] = [
     titleLine1: 'Generative AI &',
     titleLine2: 'AI Agents Pathway',
     shortName: 'Generative AI & Agents',
-    published: false,
+    published: true,
     seoTitle: 'Generative AI & AI Agents Course | TopQ Academy',
     seoDescription:
       'Learn LLM APIs, prompt engineering, RAG, vector databases and AI agents with tool calling, then build and deploy GenAI projects. Online or in Mysore.',
@@ -124,7 +125,7 @@ export const COURSES: Course[] = [
     titleLine1: 'AI & Machine Learning',
     titleLine2: 'Engineering Pathway',
     shortName: 'AI & ML Engineering',
-    published: false,
+    published: true,
     seoTitle: 'AI & Machine Learning Engineering Course | TopQ Academy',
     seoDescription:
       'Learn to train, deploy and monitor machine learning models end to end, with MLOps pipelines, model serving and evaluation. Online or in Mysore.',
@@ -168,7 +169,7 @@ export const COURSES: Course[] = [
     titleLine1: 'Data Science &',
     titleLine2: 'Data Engineering Pathway',
     shortName: 'Data Science & Data Engineering',
-    published: false,
+    published: true,
     seoTitle: 'Data Science & Data Engineering Course | TopQ Academy',
     seoDescription:
       'Build data pipelines and warehouses, then turn them into predictive models and analytics with Python, SQL, Spark and Airflow. Online or in Mysore.',

@@ -39,3 +39,41 @@ export const scrollToY = (y: number, opts: { immediate?: boolean } = {}) => {
     window.scrollTo({ top: y, behavior: (opts.immediate ? 'instant' : 'smooth') as ScrollBehavior });
   }
 };
+
+/** Height kept clear for the sticky navbar when scrolling to a section. */
+export const NAV_OFFSET = 80;
+
+const targetTop = (el: HTMLElement) => el.getBoundingClientRect().top + window.scrollY - NAV_OFFSET;
+
+/**
+ * Smooth-scroll so `el` sits just below the navbar. A freshly rendered page can
+ * still shift while the scroll runs (entrance animations, ScrollTrigger
+ * refresh, long journeys through pinned sections), so once the scroll has
+ * settled the landing spot is verified and corrected.
+ */
+export const scrollToElement = (el: HTMLElement) => {
+  scrollToY(targetTop(el));
+  let last = window.scrollY;
+  let moved = false;
+  let still = 0;
+  let frames = 0;
+  const settle = () => {
+    const y = window.scrollY;
+    if (Math.abs(y - last) >= 1) {
+      moved = true;
+      still = 0;
+    } else {
+      still++;
+    }
+    last = y;
+    frames++;
+    const settled = (moved || frames > 30) && still >= 8;
+    if (settled || frames > 360) {
+      const off = el.getBoundingClientRect().top - NAV_OFFSET;
+      if (Math.abs(off) > 24) scrollToY(targetTop(el), { immediate: true });
+      return;
+    }
+    requestAnimationFrame(settle);
+  };
+  requestAnimationFrame(settle);
+};

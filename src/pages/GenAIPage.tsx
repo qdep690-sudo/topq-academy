@@ -40,14 +40,14 @@ export const GenAIPage: React.FC = () => {
           className="btn btn-accent"
         >
           <GraduationCap className="w-4 h-4" />
-          <span>Enroll in 16-Week Cohort</span>
+          <span>Enroll in 12-Week Cohort</span>
         </button>
 
         <button
           onClick={() => navigate('/curriculum')}
           className="btn btn-ghost surface-raised !border-0"
         >
-          <span>Explore 16-Week Syllabus</span>
+          <span>Explore 12-Week Syllabus</span>
           <ArrowRight className="w-4 h-4" />
         </button>
       </PageHero>

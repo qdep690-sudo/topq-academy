@@ -11,6 +11,8 @@
  */
 
 import { COURSES, coursePath } from '../data/courses.ts';
+import { LEGAL_PAGES } from '../data/legal.ts';
+import { BLOG_INDEX, BLOG_POSTS, blogPath } from '../data/blog.ts';
 
 export const SITE_URL = 'https://topqacademy.com';
 export const SITE_NAME = 'TopQ Academy';
@@ -31,6 +33,10 @@ export interface RouteSeo {
   breadcrumb?: string;
   /** Set for course landing pages (slug in src/data/courses.ts). */
   course?: string;
+  /** Set for blog posts (slug in src/data/blog.ts). */
+  post?: string;
+  /** Blog index page. */
+  blogIndex?: boolean;
 }
 
 export const ROUTES: RouteSeo[] = [
@@ -106,6 +112,34 @@ export const ROUTES: RouteSeo[] = [
     public: c.published,
     breadcrumb: c.shortName,
     course: c.slug,
+  })),
+  // Privacy Policy / Terms: indexed and in the sitemap only once reviewed and published.
+  ...LEGAL_PAGES.map((p) => ({
+    path: p.path,
+    title: p.seoTitle,
+    description: p.seoDescription,
+    robots: p.published ? INDEX : NOINDEX,
+    public: p.published,
+    breadcrumb: p.shortName,
+  })),
+  // Blog: index is public once any post is published; each post once published.
+  {
+    path: BLOG_INDEX.path,
+    title: BLOG_INDEX.seoTitle,
+    description: BLOG_INDEX.seoDescription,
+    robots: BLOG_POSTS.some((p) => p.published) ? INDEX : NOINDEX,
+    public: BLOG_POSTS.some((p) => p.published),
+    breadcrumb: BLOG_INDEX.shortName,
+    blogIndex: true,
+  },
+  ...BLOG_POSTS.map((p) => ({
+    path: blogPath(p),
+    title: p.seoTitle,
+    description: p.seoDescription,
+    robots: p.published ? INDEX : NOINDEX,
+    public: p.published,
+    breadcrumb: p.shortName,
+    post: p.slug,
   })),
 ];
 

@@ -22,7 +22,7 @@ import { Link } from '../lib/router';
 /** Course page for a pathway, once that course is published (src/data/courses.ts).
  *  On the dev server (npm run dev) drafts are linked too, so they can be previewed;
  *  same rule as the course route in App.tsx. */
-const publishedCourseHref = (pathwayName: string) => {
+export const publishedCourseHref = (pathwayName: string) => {
   const c = COURSES.find((x) => x.pathway === pathwayName && (x.published || import.meta.env.DEV));
   return c ? coursePath(c) : null;
 };
@@ -49,7 +49,7 @@ const FLAGSHIPS: FlagshipTrack[] = [
     meta: [
       { label: 'Learning Mode', value: 'Project-led' },
       { label: 'Level', value: 'Beginner to Advanced' },
-      { label: 'Duration', value: '12–16 Weeks (Mysore & Online)' },
+      { label: 'Duration', value: '12 Weeks (Mysore & Online)' },
       { label: 'Enrollment', value: 'Open for Next Cohort', accent: true },
     ],
     syllabus: [
@@ -69,7 +69,7 @@ const FLAGSHIPS: FlagshipTrack[] = [
     meta: [
       { label: 'Learning Mode', value: 'Engineering-led' },
       { label: 'Level', value: 'Intermediate to Advanced' },
-      { label: 'Duration', value: '12–16 Weeks (Mysore & Online)' },
+      { label: 'Duration', value: '12 Weeks (Mysore & Online)' },
       { label: 'Enrollment', value: 'Open for Next Cohort', accent: true },
     ],
     syllabus: [

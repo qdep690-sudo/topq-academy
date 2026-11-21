@@ -18,7 +18,7 @@ export const PATHWAYS: {
     id: 'genai',
     index: '01',
     name: 'GenAI & Agents',
-    desc: 'Master real-world Generative AI, autonomous agents with LangGraph, fine-tuning, and enterprise RAG systems with guaranteed placement mentorship.',
+    desc: 'Master real-world Generative AI, autonomous agents with LangGraph, fine-tuning, and enterprise RAG systems with dedicated placement mentorship.',
   },
   {
     id: 'mlengineer',

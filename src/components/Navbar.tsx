@@ -6,7 +6,8 @@
  * Editorial floating navigation:
  * - Brand wordmark, homepage section links, theme switch, signed-in session, Get Guidance
  * - Elevates to a raised surface once the page is scrolled
- * - Small screens: a drawer with the same five homepage section links
+ * - Blog: an animated pill with a latest-guides preview (NavBlog.tsx)
+ * - Small screens: a drawer with a featured blog card and the five homepage section links
  */
 
 import React, { useState, useEffect } from 'react';
@@ -28,6 +29,7 @@ import { useRouter } from '../lib/router';
 import { useAuth } from '../context/AuthContext';
 import { BrandLogo } from './BrandLogo';
 import { useGoHome, useGoToSection } from '../lib/sectionNav';
+import { NavBlogDesktop, NavBlogDrawer, blogInNav } from './NavBlog';
 
 interface NavbarProps {
   isDark: boolean;
@@ -164,7 +166,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           </a>
 
           {/* Homepage sections (other pages live in the menu drawer) */}
-          <nav aria-label="Homepage sections" className="hidden lg:flex items-center gap-8 text-[0.8125rem] font-semibold">
+          <nav aria-label="Main" className="hidden lg:flex items-center gap-6 xl:gap-8 text-[0.8125rem] font-semibold">
             {HOME_LINKS.map((link) => {
               const active = activeSection === link.id;
               return (
@@ -190,6 +192,12 @@ export const Navbar: React.FC<NavbarProps> = ({
                 </a>
               );
             })}
+            {blogInNav() && (
+              <>
+                <span aria-hidden="true" className="h-5 w-px bg-[var(--line-strong)] -mx-3" />
+                <NavBlogDesktop />
+              </>
+            )}
           </nav>
 
           {/* Actions */}
@@ -303,7 +311,10 @@ export const Navbar: React.FC<NavbarProps> = ({
                 </button>
               </div>
 
-              {/* The five homepage sections, nothing else */}
+              {/* Featured: the blog */}
+              <NavBlogDrawer onGo={() => setIsMobileMenuOpen(false)} />
+
+              {/* The five homepage sections */}
               <nav aria-label="Homepage sections" className="space-y-1.5">
                 {HOME_LINKS.map((item) => {
                   const Icon = item.icon;

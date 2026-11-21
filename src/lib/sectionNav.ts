@@ -12,41 +12,12 @@
 
 import { useCallback } from 'react';
 import { useRouter } from './router';
-import { scrollToY } from './smoothScroll';
-
-const NAV_OFFSET = 80;
-
-const targetTop = (el: HTMLElement) => el.getBoundingClientRect().top + window.scrollY - NAV_OFFSET;
+import { scrollToElement, scrollToY } from './smoothScroll';
 
 export const scrollToSection = (id: string): boolean => {
   const el = document.getElementById(id);
   if (!el) return false;
-  scrollToY(targetTop(el));
-  // Once the scroll has settled (long journeys through pinned sections can take
-  // a few seconds), verify the landing spot and snap if it drifted or was cut short.
-  let last = window.scrollY;
-  let moved = false;
-  let still = 0;
-  let frames = 0;
-  const settle = () => {
-    const y = window.scrollY;
-    if (Math.abs(y - last) >= 1) {
-      moved = true;
-      still = 0;
-    } else {
-      still++;
-    }
-    last = y;
-    frames++;
-    const settled = (moved || frames > 30) && still >= 8;
-    if (settled || frames > 360) {
-      const off = el.getBoundingClientRect().top - NAV_OFFSET;
-      if (Math.abs(off) > 24) scrollToY(targetTop(el), { immediate: true });
-      return;
-    }
-    requestAnimationFrame(settle);
-  };
-  requestAnimationFrame(settle);
+  scrollToElement(el);
   return true;
 };
 

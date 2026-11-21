@@ -6,6 +6,8 @@
  * Plain data (no JSX/React) so the build-time prerender script can import it.
  */
 
+import { partnerCountPrefix } from './placement.ts';
+
 export const FAQS = [
   {
     q: 'What are the prerequisites for the Gen AI & Multi-Agent engineering tracks?',
@@ -17,11 +19,11 @@ export const FAQS = [
   },
   {
     q: 'How does the 100% placement assistance work?',
-    a: 'Our Placement Desk conducts 1:1 technical mock interviews, resume and GitHub audits, and schedules direct interview rounds with our 500+ hiring partner enterprises until you successfully receive an offer.',
+    a: `Our Placement Desk conducts 1:1 technical mock interviews, resume and GitHub audits, and schedules direct interview rounds with our ${partnerCountPrefix()}hiring partner companies until you successfully receive an offer.`,
   },
   {
-    q: 'Will I receive an accredited certification upon completion?',
-    a: 'Yes. Upon successfully defending your Capstone Project before our industry panel, you receive the accredited TopQ Professional Certificate in Generative & Agentic AI with verifiable credentials.',
+    q: 'Will I receive a certificate upon completion?',
+    a: 'Yes. Upon successfully defending your Capstone Project before our industry panel, you receive the TopQ Professional Certificate in Generative & Agentic AI, issued by TopQ Academy.',
   },
   {
     q: 'Are no-cost EMI and installment options supported?',

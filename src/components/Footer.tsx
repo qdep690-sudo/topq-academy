@@ -16,6 +16,14 @@ import { useGoHome, useGoToSection } from '../lib/sectionNav';
 import { useRouter } from '../lib/router';
 import { ADDRESS, PHONE_DISPLAY, EMAIL, INSTAGRAM_URL, FACEBOOK_URL, WHATSAPP_URL } from '../data/contact';
 import { WhatsAppGlyph } from './WhatsAppButton';
+import { publishedCourseHref } from './CourseTracks';
+import { findLegalPage } from '../data/legal';
+
+/** A legal page's link once it is published (drafts on the dev server only), else '#' (plain text). */
+const legalHref = (path: string) => {
+  const page = findLegalPage(path);
+  return page && (page.published || import.meta.env.DEV) ? page.path : '#';
+};
 
 interface FooterProps {
   onOpenGuidance: () => void;
@@ -47,12 +55,13 @@ const SOCIALS: { label: string; href: string; icon: React.ComponentType<{ classN
  */
 const LINK_COLUMNS: { title: string; links: { label: string; href: string }[] }[] = [
   {
-    // the learning pathways on the site today
+    // the learning pathways on the site today: each links to its course page
+    // as soon as that course is published (src/data/courses.ts)
     title: 'Programs',
     links: [
-      { label: 'GenAI & Agents', href: '/genai' }, // dedicated page (crawlable link)
-      { label: 'AI & ML Engineer', href: '#tracks' },
-      { label: 'Data Science & Data Engineer', href: '#tracks' },
+      { label: 'GenAI & Agents', href: publishedCourseHref('GenAI & Agents') ?? '/genai' },
+      { label: 'AI & ML Engineer', href: publishedCourseHref('AI & ML Engineer') ?? '#tracks' },
+      { label: 'Data Science & Data Engineer', href: publishedCourseHref('Data Science & Data Engineer') ?? '#tracks' },
     ],
   },
   {
@@ -62,6 +71,7 @@ const LINK_COLUMNS: { title: string; links: { label: string; href: string }[] }[
       { label: 'The TopQ Advantage', href: '#placement' },
       { label: 'Certifications', href: '#certifications' },
       { label: 'AI Job Market Research', href: '/aiimpact' }, // dedicated page (crawlable link)
+      { label: 'Blog & Career Guides', href: '/blog' },
       { label: 'Alumni Network', href: '#alumni' },
       { label: 'Placement Desk', href: '/placementdesk' },
       { label: 'Student FAQs', href: '/placementdesk#faq' },
@@ -70,11 +80,9 @@ const LINK_COLUMNS: { title: string; links: { label: string; href: string }[] }[
   {
     title: 'Legal & Policy',
     links: [
-      { label: 'Privacy Policy', href: '#' },
-      { label: 'Terms of Enrollment', href: '#' },
-      { label: 'Placement Guarantee Terms', href: '#' },
-      { label: 'Student Code of Conduct', href: '#' },
-      { label: 'Refund & Deferral Policy', href: '#' },
+      // Linked once reviewed and published (src/data/legal.ts)
+      { label: 'Privacy Policy', href: legalHref('/privacy-policy') },
+      { label: 'Terms & Conditions', href: legalHref('/terms') },
     ],
   },
 ];

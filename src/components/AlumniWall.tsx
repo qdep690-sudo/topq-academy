@@ -327,7 +327,7 @@ export const AlumniWall: React.FC = () => {
         </div>
       ) : (
         <div className="aw-wall mt-6 sm:mt-8">
-          <MarqueeRow label="TopQ alumni" speed={28} direction={-1}>
+          <MarqueeRow label="TopQ alumni" speed={100} direction={-1}>
             {(hidden) =>
               ALUMNI.map((p, i) => (
                 <div role={hidden ? undefined : 'listitem'} key={p.name}>

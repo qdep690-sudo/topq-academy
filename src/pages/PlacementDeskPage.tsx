@@ -14,6 +14,7 @@ import { EnrollModal } from '../components/EnrollModal';
 import { PageHero } from '../components/PageHero';
 import { Band } from '../components/Band';
 import { Award, GraduationCap } from 'lucide-react';
+import { PLACEMENT_HERO } from '../data/placement';
 
 export const PlacementDeskPage: React.FC = () => {
   const [isEnrollOpen, setIsEnrollOpen] = useState(false);
@@ -21,11 +22,11 @@ export const PlacementDeskPage: React.FC = () => {
   return (
     <div className="text-left pb-10">
       <PageHero
-        kicker="100% Career & Placement Guarantee Support"
+        kicker={PLACEMENT_HERO.kicker}
         kickerIcon={Award}
-        titleLine1="TopQ Placement Desk &"
-        titleLine2="Hiring Partner Ecosystem"
-        description="From technical mock rounds with senior architects to direct interview rounds across our 500+ enterprise network in Bengaluru, Mysore, and remote global hubs."
+        titleLine1={PLACEMENT_HERO.titleLine1}
+        titleLine2={PLACEMENT_HERO.titleLine2}
+        description={PLACEMENT_HERO.description}
       >
         <button onClick={() => setIsEnrollOpen(true)} className="btn btn-accent">
           <GraduationCap className="w-4 h-4" />

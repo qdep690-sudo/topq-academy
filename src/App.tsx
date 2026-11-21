@@ -26,6 +26,8 @@ import { initSmoothScroll } from './lib/smoothScroll';
 import { resolveSeo } from './seo/routes';
 import { applySeo } from './seo/applySeo';
 import { COURSES, findCourse } from './data/courses';
+import { findLegalPage } from './data/legal';
+import { BLOG_INDEX, BLOG_POSTS, findBlogPost } from './data/blog';
 
 // Pages
 import { HomePage } from './pages/HomePage';
@@ -61,11 +63,28 @@ const AdminPage = lazyPage(() => import('./pages/AdminPage').then((m) => m.Admin
 const LoginPage = lazyPage(() => import('./pages/LoginPage').then((m) => m.LoginPage));
 const RegisterPage = lazyPage(() => import('./pages/RegisterPage').then((m) => m.RegisterPage));
 const CoursePage = lazyPage(() => import('./pages/CoursePage').then((m) => m.CoursePage));
+const LegalPage = lazyPage(() => import('./pages/LegalPage').then((m) => m.LegalPage));
+// Both blog views live in one chunk
+const BlogIndexPage = lazyPage(() => import('./pages/BlogPage').then((m) => m.BlogIndexPage));
+const BlogPostPage = lazyPage(() => import('./pages/BlogPage').then((m) => m.BlogPostPage));
 
 /** Courses that have a page here: published ones everywhere, drafts on the dev server only. */
 const routableCourse = (path: string) => {
   const course = path.startsWith('/courses/') ? findCourse(path) : undefined;
   return course && (course.published || import.meta.env.DEV) ? course : undefined;
+};
+
+/** Privacy Policy / Terms: same rule as courses (drafts on the dev server only). */
+const routableLegal = (path: string) => {
+  const page = findLegalPage(path);
+  return page && (page.published || import.meta.env.DEV) ? page : undefined;
+};
+
+/** Blog: index once any post is visible; posts published everywhere, drafts on the dev server only. */
+const blogVisible = () => BLOG_POSTS.some((p) => p.published || import.meta.env.DEV);
+const routablePost = (path: string) => {
+  const post = path.startsWith(`${BLOG_INDEX.path}/`) ? findBlogPost(path) : undefined;
+  return post && (post.published || import.meta.env.DEV) ? post : undefined;
 };
 
 /** Loads the code for a route (paths are already normalized by the router). */
@@ -86,6 +105,9 @@ const preloadRoute = (path: string): Promise<unknown> | void => {
       return RegisterPage.preload();
     default:
       if (routableCourse(path)) return CoursePage.preload();
+      if (routableLegal(path)) return LegalPage.preload();
+      if (path === BLOG_INDEX.path && blogVisible()) return BlogIndexPage.preload();
+      if (routablePost(path)) return BlogPostPage.preload();
   }
 };
 
@@ -107,7 +129,7 @@ function AppContent() {
   // so that moving between them is instant (private pages load on demand).
   useEffect(() => {
     const warm = () => {
-      for (const p of ['/genai', '/aiimpact', '/placementdesk']) void Promise.resolve(preloadRoute(p)).catch(() => {});
+      for (const p of ['/genai', '/aiimpact', '/placementdesk', BLOG_INDEX.path]) void Promise.resolve(preloadRoute(p)).catch(() => {});
       if (COURSES.some((c) => c.published || import.meta.env.DEV)) void CoursePage.preload().catch(() => {});
     };
     const t = window.setTimeout(() => {
@@ -227,6 +249,11 @@ function AppContent() {
         if (course) {
           return <CoursePage key={course.slug} course={course} onOpenGuidance={openGuidance} />;
         }
+        const legal = routableLegal(currentPath);
+        if (legal) return <LegalPage key={legal.slug} page={legal} />;
+        if (currentPath === BLOG_INDEX.path && blogVisible()) return <BlogIndexPage />;
+        const post = routablePost(currentPath);
+        if (post) return <BlogPostPage key={post.slug} post={post} onOpenGuidance={openGuidance} />;
         return (
           <HomePage
             onOpenGuidance={openGuidance}

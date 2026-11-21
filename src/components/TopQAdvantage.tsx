@@ -14,11 +14,15 @@
 import React, { useLayoutEffect, useRef } from 'react';
 import { UserCheck, GitBranch, Video, Send } from 'lucide-react';
 import { Reveal, gsap, prefersReducedMotion } from '../lib/anim';
+import { HIRING_PARTNER_COUNT } from '../data/placement';
 
 const STATS = [
   { value: '1:1', label: 'Personal AI Mentorship', desc: 'Customized learning pace with dedicated technical staff' },
   { value: '₹6–30L', label: 'Projected Salary Band', desc: 'Entry to mid-level Gen AI engineer packages in India', note: true },
-  { value: '500+', label: 'Top Tech Companies', desc: 'Active recruitment tie-ups and referral partnerships' },
+  // Partner count shown only once verified (src/data/placement.ts)
+  HIRING_PARTNER_COUNT
+    ? { value: `${HIRING_PARTNER_COUNT}+`, label: 'Top Tech Companies', desc: 'Active recruitment tie-ups and referral partnerships' }
+    : { value: 'Direct', label: 'Hiring Partner Referrals', desc: 'Active recruitment tie-ups and referral partnerships' },
 ];
 
 const ADVANTAGES = [

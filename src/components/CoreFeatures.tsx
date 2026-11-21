@@ -11,6 +11,7 @@
 import React from 'react';
 import { Terminal, Briefcase, Users, FolderGit2, ArrowUpRight } from 'lucide-react';
 import { Reveal } from '../lib/anim';
+import { partnerCountPrefix } from '../data/placement';
 
 const FEATURES = [
   {
@@ -27,7 +28,7 @@ const FEATURES = [
     id: 'placement',
     index: '02',
     title: '100% Placement Assistance',
-    desc: 'Dedicated placement desk connects you with 500+ tech hiring partners, scheduling direct technical interviews and offer negotiation.',
+    desc: `Dedicated placement desk connects you with ${partnerCountPrefix()}tech hiring partners, scheduling direct technical interviews and offer negotiation.`,
     icon: Briefcase,
     stat: '₹6–13L Band',
     wide: false,

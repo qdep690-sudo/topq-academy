@@ -199,34 +199,34 @@ export const DashboardPage: React.FC = () => {
             </div>
           )}
 
-          {/* 16-Week Roadmap Milestone Steps */}
+          {/* 12-Week Roadmap Milestone Steps */}
           <div className="p-6 rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 space-y-4">
             <h3 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
               <Layers className="w-4 h-4 text-orange-500" />
-              <span>16-Week Cohort Milestones</span>
+              <span>12-Week Cohort Milestones</span>
             </h3>
 
             <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs">
               <div className="p-3.5 rounded-xl bg-orange-500/10 border border-orange-500/20 space-y-1">
-                <div className="font-bold text-orange-700 dark:text-orange-400">Phase 1: Weeks 1-4</div>
+                <div className="font-bold text-orange-700 dark:text-orange-400">Phase 1: Weeks 1-3</div>
                 <div className="font-bold text-slate-900 dark:text-white text-xs">Transformers &amp; vLLM</div>
                 <div className="text-[11px] text-slate-500">Tokens, attention, local model serving</div>
               </div>
 
               <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-1">
-                <div className="font-bold text-slate-600 dark:text-slate-400">Phase 2: Weeks 5-8</div>
+                <div className="font-bold text-slate-600 dark:text-slate-400">Phase 2: Weeks 4-6</div>
                 <div className="font-bold text-slate-900 dark:text-white text-xs">Enterprise RAG</div>
                 <div className="text-[11px] text-slate-500">Vector search, hybrid rerankers</div>
               </div>
 
               <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-1">
-                <div className="font-bold text-slate-600 dark:text-slate-400">Phase 3: Weeks 9-12</div>
+                <div className="font-bold text-slate-600 dark:text-slate-400">Phase 3: Weeks 7-9</div>
                 <div className="font-bold text-slate-900 dark:text-white text-xs">Multi-Agent Swarms</div>
                 <div className="text-[11px] text-slate-500">LangGraph, MCP, human-in-the-loop</div>
               </div>
 
               <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-1">
-                <div className="font-bold text-slate-600 dark:text-slate-400">Phase 4: Weeks 13-16</div>
+                <div className="font-bold text-slate-600 dark:text-slate-400">Phase 4: Weeks 10-12</div>
                 <div className="font-bold text-slate-900 dark:text-white text-xs">Capstone &amp; Defense</div>
                 <div className="text-[11px] text-slate-500">Live production audit &amp; placement</div>
               </div>
@@ -296,7 +296,7 @@ export const DashboardPage: React.FC = () => {
             >
               <div className="flex items-center gap-2.5">
                 <Download className="w-4 h-4 text-orange-500" />
-                <span className="font-semibold text-slate-700 dark:text-slate-300">Download 16-Week Syllabus</span>
+                <span className="font-semibold text-slate-700 dark:text-slate-300">Download 12-Week Syllabus</span>
               </div>
               <ArrowRight className="w-4 h-4 text-slate-400" />
             </a>
