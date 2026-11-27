@@ -17,12 +17,15 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { ROUTES, NOINDEX, absoluteUrl, type RouteSeo } from '../src/seo/routes.ts';
+import { ROUTES, NOINDEX, DEFAULT_OG_IMAGE, absoluteUrl, type RouteSeo } from '../src/seo/routes.ts';
 import { JSON_LD_ID, serializeJsonLd, structuredDataFor } from '../src/seo/structuredData.ts';
 import { renderPage } from './seo-pages.ts';
 import { COURSES, missingSections } from '../src/data/courses.ts';
 import { LEGAL_PAGES, legalPageProblems } from '../src/data/legal.ts';
 import { BLOG_POSTS, blogPostProblems } from '../src/data/blog.ts';
+import { ADMISSIONS, TRAINERS_PAGE, admissionsProblems, trainersProblems } from '../src/data/sitePages.ts';
+import { ANALYTICS_POLICY_DATE, analyticsEnabled } from '../src/data/analytics.ts';
+import { FEATURED_ORGS, INSIGHTS, insightProblems } from '../src/data/insights.ts';
 
 const DIST = path.resolve('dist');
 const template = fs.readFileSync(path.join(DIST, 'index.html'), 'utf8');
@@ -60,18 +63,32 @@ function buildHtml(seo: RouteSeo, body: string | null): string {
     ['name', 'twitter:title', seo.title],
     ['name', 'twitter:description', seo.description],
   ];
+  // Social preview image: the page's own (checked to exist below) or the site default.
+  const image = seo.ogImage ?? DEFAULT_OG_IMAGE;
+  metas.push(
+    ['property', 'og:image', absoluteUrl(image.src)],
+    ['property', 'og:image:width', String(image.width)],
+    ['property', 'og:image:height', String(image.height)],
+    ['property', 'og:image:alt', image.alt],
+    ['name', 'twitter:image', absoluteUrl(image.src)]
+  );
   for (const [kind, key, value] of metas) {
     html = replaceOne(html, metaTag(kind, key), `<meta ${kind}="${key}" content="${attr(value)}" />`, `meta ${key}`);
   }
-  if (indexable) {
-    const url = absoluteUrl(seo.path);
-    html = replaceOne(
-      html,
-      /<meta property="og:type" content="website" ?\/?>/,
-      `<meta property="og:type" content="website" />\n    <meta property="og:url" content="${attr(url)}" />\n    <link rel="canonical" href="${attr(url)}" />`,
-      'og:type'
+  // og:type ("article" for blog posts), then article dates, og:url and canonical for indexable pages.
+  const head: string[] = [`<meta property="og:type" content="${seo.article ? 'article' : 'website'}" />`];
+  if (indexable && seo.article) {
+    head.push(
+      `<meta property="article:published_time" content="${attr(seo.article.publishedTime)}" />`,
+      `<meta property="article:modified_time" content="${attr(seo.article.modifiedTime)}" />`,
+      `<meta property="article:section" content="${attr(seo.article.section)}" />`
     );
   }
+  if (indexable) {
+    const url = absoluteUrl(seo.path);
+    head.push(`<meta property="og:url" content="${attr(url)}" />`, `<link rel="canonical" href="${attr(url)}" />`);
+  }
+  html = replaceOne(html, /<meta property="og:type" content="website" ?\/?>/, head.join('\n    '), 'og:type');
   const jsonLd = structuredDataFor(seo);
   if (jsonLd) {
     html = replaceOne(
@@ -80,6 +97,10 @@ function buildHtml(seo: RouteSeo, body: string | null): string {
       `  <script type="application/ld+json" id="${JSON_LD_ID}">${serializeJsonLd(jsonLd)}</script>\n  </head>`,
       '</head>'
     );
+  }
+  // The italic serif is only painted early by the homepage headline; elsewhere it loads on demand.
+  if (seo.path !== '/') {
+    html = replaceOne(html, /\n\s*<link rel="preload" href="\/fonts\/playfair-display-italic-latin\.woff2"[^>]*>/, '', 'Playfair preload');
   }
   if (body) {
     html = replaceOne(html, ROOT_EMPTY, `<div id="root"><div class="seo-fallback">${body}</div></div>`, '#root');
@@ -106,11 +127,49 @@ for (const p of LEGAL_PAGES.filter((x) => x.published)) {
   }
 }
 
+// Fees & Admissions and Trainers go live only with real details (src/data/sitePages.ts).
+if (ADMISSIONS.published && admissionsProblems().length) {
+  throw new Error(`prerender: /admissions is published but missing: ${admissionsProblems().join(', ')} (src/data/sitePages.ts)`);
+}
+if (TRAINERS_PAGE.published && trainersProblems().length) {
+  throw new Error(`prerender: /trainers is published but missing: ${trainersProblems().join(', ')} (src/data/sitePages.ts)`);
+}
+
+// Research figures: each must name its report, link to it (https) and read "<figure> <label>".
+for (const i of INSIGHTS) {
+  const problems = insightProblems(i);
+  if (problems.length) throw new Error(`prerender: research figure "${i.stat}" (${i.org}) is not publishable: ${problems.join('; ')} (src/data/insights.ts)`);
+}
+for (const org of FEATURED_ORGS) {
+  if (!INSIGHTS.some((i) => i.org === org)) throw new Error(`prerender: featured source "${org}" has no figure in src/data/insights.ts`);
+}
+
+// Analytics needs its go-live date, which the Privacy Policy shows as "Last updated".
+if (analyticsEnabled() && !ANALYTICS_POLICY_DATE) {
+  throw new Error('prerender: GA4_MEASUREMENT_ID is set but ANALYTICS_POLICY_DATE is empty (src/data/analytics.ts)');
+}
+
 // Blog posts: valid dates and a description short enough for search results.
 for (const p of BLOG_POSTS.filter((x) => x.published)) {
   const problems = blogPostProblems(p);
   if (problems.length) {
     throw new Error(`prerender: blog post "${p.slug}" is published but not ready: ${problems.join('; ')} (src/data/blog.ts)`);
+  }
+}
+
+// Page-specific social images must be real files (public/ is copied into dist/ by Vite).
+for (const route of ROUTES.filter((r) => r.public && r.ogImage)) {
+  const src = route.ogImage!.src;
+  if (!src.startsWith('/') || !fs.existsSync(path.join(DIST, src))) {
+    throw new Error(`prerender: ogImage "${src}" for ${route.path} not found in public/`);
+  }
+}
+
+// Sitemap dates must be real calendar dates (yyyy-mm-dd).
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+for (const route of ROUTES.filter((r) => r.public && r.lastmod)) {
+  if (!ISO_DATE.test(route.lastmod!) || Number.isNaN(Date.parse(route.lastmod!))) {
+    throw new Error(`prerender: lastmod "${route.lastmod}" for ${route.path} is not a yyyy-mm-dd date`);
   }
 }
 
@@ -130,11 +189,17 @@ fs.writeFileSync(
 );
 written.push('shell.html');
 
-// Sitemap from the same registry (no <lastmod>: a build date would not reflect real content changes).
+// Sitemap from the same registry. <lastmod> only where the content carries a real date
+// (blog posts, the blog index, legal pages); never the build date.
 const sitemap =
   '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
   ROUTES.filter((r) => r.public && r.robots.startsWith('index'))
-    .map((r) => `  <url>\n    <loc>${text(absoluteUrl(r.path))}</loc>\n  </url>\n`)
+    .map(
+      (r) =>
+        `  <url>\n    <loc>${text(absoluteUrl(r.path))}</loc>\n` +
+        (r.lastmod ? `    <lastmod>${r.lastmod}</lastmod>\n` : '') +
+        '  </url>\n'
+    )
     .join('') +
   '</urlset>\n';
 fs.writeFileSync(path.join(DIST, 'sitemap.xml'), sitemap);

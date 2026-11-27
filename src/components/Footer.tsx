@@ -14,10 +14,11 @@ import { gsap, prefersReducedMotion } from '../lib/anim';
 import { BrandLogo, BRAND_ORANGE } from './BrandLogo';
 import { useGoHome, useGoToSection } from '../lib/sectionNav';
 import { useRouter } from '../lib/router';
-import { ADDRESS, PHONE_DISPLAY, EMAIL, INSTAGRAM_URL, FACEBOOK_URL, WHATSAPP_URL } from '../data/contact';
+import { ACADEMY_SUMMARY, ADDRESS, PHONE_DISPLAY, EMAIL, INSTAGRAM_URL, FACEBOOK_URL, WHATSAPP_URL } from '../data/contact';
 import { WhatsAppGlyph } from './WhatsAppButton';
 import { publishedCourseHref } from './CourseTracks';
 import { findLegalPage } from '../data/legal';
+import { ADMISSIONS, TRAINERS_PAGE } from '../data/sitePages';
 
 /** A legal page's link once it is published (drafts on the dev server only), else '#' (plain text). */
 const legalHref = (path: string) => {
@@ -62,6 +63,18 @@ const LINK_COLUMNS: { title: string; links: { label: string; href: string }[] }[
       { label: 'GenAI & Agents', href: publishedCourseHref('GenAI & Agents') ?? '/genai' },
       { label: 'AI & ML Engineer', href: publishedCourseHref('AI & ML Engineer') ?? '#tracks' },
       { label: 'Data Science & Data Engineer', href: publishedCourseHref('Data Science & Data Engineer') ?? '#tracks' },
+      { label: 'All Courses', href: '/courses' },
+      // drafts until the academy supplies the details (src/data/sitePages.ts)
+      ...(ADMISSIONS.published ? [{ label: 'Fees & Admissions', href: ADMISSIONS.path }] : []),
+    ],
+  },
+  {
+    title: 'Academy',
+    links: [
+      { label: 'About TopQ Academy', href: '/about' },
+      ...(TRAINERS_PAGE.published ? [{ label: 'Trainers & Mentors', href: TRAINERS_PAGE.path }] : []),
+      { label: 'Placement Desk', href: '/placementdesk' },
+      { label: 'Contact Us', href: '/contact' },
     ],
   },
   {
@@ -73,7 +86,6 @@ const LINK_COLUMNS: { title: string; links: { label: string; href: string }[] }[
       { label: 'AI Job Market Research', href: '/aiimpact' }, // dedicated page (crawlable link)
       { label: 'Blog & Career Guides', href: '/blog' },
       { label: 'Alumni Network', href: '#alumni' },
-      { label: 'Placement Desk', href: '/placementdesk' },
       { label: 'Student FAQs', href: '/placementdesk#faq' },
     ],
   },
@@ -115,7 +127,15 @@ const Wordmark: React.FC = () => {
     };
     fit();
     document.fonts?.ready.then(fit);
-    const ro = new ResizeObserver(fit);
+    // Refit only on width changes: fit() itself changes the box's height, and
+    // reacting to that re-triggers the observer ("ResizeObserver loop" error).
+    let lastWidth = box.clientWidth;
+    const ro = new ResizeObserver(() => {
+      const width = box.clientWidth;
+      if (width === lastWidth) return;
+      lastWidth = width;
+      fit();
+    });
     ro.observe(box);
     return () => ro.disconnect();
   }, []);
@@ -179,9 +199,9 @@ export const Footer: React.FC<FooterProps> = () => {
 
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 sm:pt-20 pb-28 sm:pb-10 space-y-14">
         {/* Columns */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-10 text-left text-xs">
-          {/* Brand info */}
-          <div className="space-y-4">
+        <div className="grid grid-cols-1 md:grid-cols-4 lg:grid-cols-5 gap-10 text-left text-xs">
+          {/* Brand info (full width on tablets, first column on desktop) */}
+          <div className="space-y-4 md:col-span-4 lg:col-span-1">
             <a
               href="/"
               aria-label="TopQ Academy home"
@@ -194,8 +214,7 @@ export const Footer: React.FC<FooterProps> = () => {
               <BrandLogo size={38} />
             </a>
             <p className="leading-relaxed opacity-65">
-              Building production-grade Generative AI, autonomous agents, and
-              modern software skills.
+              {ACADEMY_SUMMARY}
             </p>
             <ul className="space-y-2 pt-1 text-[11px]">
               {CONTACTS.map(({ icon: Icon, label, href, external }) => (

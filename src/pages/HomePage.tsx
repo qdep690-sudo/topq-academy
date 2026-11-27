@@ -7,95 +7,71 @@
  * rounded content bands with mountain "breather" gaps between them.
  */
 
-import React from 'react';
+import React, { Suspense, useEffect, useState } from 'react';
 import { HeroSection } from '../components/HeroSection';
-import { Certifications } from '../components/Certifications';
-import { AlumniMarquee } from '../components/AlumniMarquee';
-import { GenAIArchitecture } from '../components/GenAIArchitecture';
-import { CourseTracks } from '../components/CourseTracks';
-// import { CoreFeatures } from '../components/CoreFeatures';
-import { IndustryInsights } from '../components/IndustryInsights';
-import { TopQAdvantage } from '../components/TopQAdvantage';
-// import { LeadCaptureForm } from '../components/LeadCaptureForm';
-// import { TestimonialsFAQ } from '../components/TestimonialsFAQ';
-import { AlumniWall } from '../components/AlumniWall';
-import { Band } from '../components/Band';
-// import { NewsletterSection } from '../components/NewsletterSection';
+import { lazyPage } from '../lib/lazyPage';
+
+/**
+ * Everything below the hero lives in its own chunk (pages/HomeSections.tsx), so
+ * the hero's headline paints without waiting for the rest of the page's code.
+ * The chunk is requested on the first render; client-side navigation to "/"
+ * preloads it (App's preloadRoute), so the page then appears in one commit.
+ */
+export const HomeSections = lazyPage(() => import('./HomeSections').then((m) => m.HomeSections));
+
+/** Keeps the space below the hero while the sections' chunk loads (no footer jump). */
+const SectionsFallback = () => <div aria-busy="true" className="min-h-[200svh]" />;
+
+/**
+ * On the first page load the sections render once the hero's entrance has
+ * played (or at the visitor's first scroll / tap / key press), so laying out
+ * their large DOM doesn't stall the headline animation (LCP). Their code is
+ * fetched straight away. Later visits to "/" (client-side) render at once.
+ */
+const SECTIONS_AFTER_MS = 1800;
+let sectionsShown = false;
+
+const useSectionsGate = () => {
+  const [show, setShow] = useState(sectionsShown);
+  useEffect(() => {
+    if (show) {
+      sectionsShown = true;
+      return;
+    }
+    void HomeSections.preload().catch(() => {
+      /* render anyway: Suspense retries the chunk */
+    });
+    const events = ['scroll', 'wheel', 'touchstart', 'pointerdown', 'keydown'] as const;
+    const go = () => setShow(true);
+    const t = window.setTimeout(go, SECTIONS_AFTER_MS);
+    events.forEach((ev) => window.addEventListener(ev, go, { passive: true, once: true }));
+    return () => {
+      window.clearTimeout(t);
+      events.forEach((ev) => window.removeEventListener(ev, go));
+    };
+  }, [show]);
+  return show;
+};
 
 interface HomePageProps {
   onOpenGuidance: (trackName?: string) => void;
   onExploreTracks: () => void;
 }
 
-/** Open window onto the site-wide mountain background between content panels */
-const MountainGap: React.FC = () => (
-  <div aria-hidden="true" className="h-[22svh] sm:h-[30svh]" />
-);
-
 export const HomePage: React.FC<HomePageProps> = ({ onOpenGuidance, onExploreTracks }) => {
+  const showSections = useSectionsGate();
   return (
     <div>
       {/* Hero on its own paper stage */}
       <HeroSection onExploreTracks={onExploreTracks} />
 
-      <MountainGap />
-
-      {/* Band 1: Interactive Gen AI systems & agent pipelines */}
-      <Band>
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-20 sm:pb-24">
-          <GenAIArchitecture />
-        </div>
-      </Band>
-
-      <MountainGap />
-
-      {/* Band 1b: AI Insights — research signals */}
-      <Band>
-        <IndustryInsights onCta={() => onOpenGuidance()} />
-      </Band>
-
-      <MountainGap />
-
-      {/* Band 2: Learning pathways & core features */}
-      <Band>
-        <CourseTracks onOpenSyllabus={(track) => onOpenGuidance(track)} />
-        {/* <CoreFeatures /> */}
-      </Band>
-
-      <MountainGap />
-
-      {/* Band 3: Enterprise ecosystem (edge-to-edge strip) */}
-      <Band flush>
-        <AlumniMarquee />
-      </Band>
-
-      <MountainGap />
-
-      {/* Band 3b: The TopQ Advantage (stats + career advantages) */}
-      <Band>
-        <TopQAdvantage />
-      </Band>
-
-      <MountainGap />
-
-      {/* Band 4: Industry-recognized certifications */}
-      <Band>
-        <Certifications />
-      </Band>
-
-
-      <MountainGap />
-
-      {/* Band 5: Zone 5 — Application form, testimonials & FAQs */}
-      <Band translucent>
-        {/* <LeadCaptureForm /> */}
-        {/* <TestimonialsFAQ /> (alumni wall + FAQ); only the alumni wall is shown on home */}
-        <AlumniWall />
-        {/* <NewsletterSection /> (its content is commented out; the empty section only added padding) */}
-      </Band>
-
-      {/* Final window: the summit comes into view above the footer */}
-      <MountainGap />
+      {showSections ? (
+        <Suspense fallback={<SectionsFallback />}>
+          <HomeSections onOpenGuidance={onOpenGuidance} />
+        </Suspense>
+      ) : (
+        <SectionsFallback />
+      )}
     </div>
   );
 };

@@ -6,7 +6,7 @@
  * <title>/<meta>/<link rel="canonical"> elements.
  */
 
-import { absoluteUrl, type RouteSeo } from './routes';
+import { DEFAULT_OG_IMAGE, absoluteUrl, type RouteSeo } from './routes';
 import { JSON_LD_ID, serializeJsonLd, structuredDataFor } from './structuredData';
 
 /** Keep the JSON-LD block in step with the current route (prerendered pages ship it already). */
@@ -72,6 +72,26 @@ export function applySeo(seo: RouteSeo) {
 
   setMeta('name', 'twitter:title', seo.title);
   setMeta('name', 'twitter:description', seo.description);
+
+  // Page type and article dates (blog posts); other pages drop the article tags.
+  setMeta('property', 'og:type', seo.article ? 'article' : 'website');
+  const article = seo.article && indexable ? seo.article : null;
+  if (article) {
+    setMeta('property', 'article:published_time', article.publishedTime);
+    setMeta('property', 'article:modified_time', article.modifiedTime);
+    setMeta('property', 'article:section', article.section);
+  } else {
+    for (const key of ['article:published_time', 'article:modified_time', 'article:section']) removeMeta('property', key);
+  }
+
+  // Social preview image: the page's own, or the site default.
+  const image = seo.ogImage ?? DEFAULT_OG_IMAGE;
+  const imageUrl = absoluteUrl(image.src);
+  setMeta('property', 'og:image', imageUrl);
+  setMeta('property', 'og:image:width', String(image.width));
+  setMeta('property', 'og:image:height', String(image.height));
+  setMeta('property', 'og:image:alt', image.alt);
+  setMeta('name', 'twitter:image', imageUrl);
 
   setStructuredData(seo);
 }

@@ -17,6 +17,7 @@ import { EnrollModal } from '../components/EnrollModal';
 import { Reveal } from '../lib/anim';
 import { Link } from '../lib/router';
 import { COURSES, coursePath, type Course } from '../data/courses';
+import { BLOG_POSTS, blogPath, guidesForCourse } from '../data/blog';
 
 const Gap: React.FC = () => <div aria-hidden="true" className="h-[16svh] sm:h-[22svh]" />;
 
@@ -63,6 +64,7 @@ export const CoursePage: React.FC<CoursePageProps> = ({ course, onOpenGuidance }
   const [isEnrollOpen, setIsEnrollOpen] = useState(false);
   const draft = !course.published;
   const others = COURSES.filter((c) => c.slug !== course.slug && (c.published || draft));
+  const guides = guidesForCourse(course.slug, BLOG_POSTS.filter((p) => p.published || import.meta.env.DEV));
 
   return (
     <div className="text-left pb-10">
@@ -175,6 +177,27 @@ export const CoursePage: React.FC<CoursePageProps> = ({ course, onOpenGuidance }
               <p className="mt-4 text-sm text-accent">Content needed: at least 3 verified FAQs.</p>
             )}
           </Section>
+
+          {/* Supporting guides from the blog (same topic cluster) */}
+          {guides.length > 0 && (
+            <nav aria-labelledby="guides-title" className="py-8 sm:py-10 border-t hairline">
+              <div className="eyebrow">Read before you decide</div>
+              <h2 id="guides-title" className="mt-3 font-display text-2xl font-bold text-ink">Guides for This Pathway</h2>
+              <ul className="mt-5 grid gap-4 md:grid-cols-2">
+                {guides.map((g) => (
+                  <li key={g.slug}>
+                    <Link href={blogPath(g)} className="group surface-card rounded-2xl p-5 h-full flex flex-col gap-2 hover:-translate-y-0.5 transition-transform">
+                      <h3 className="font-display text-lg font-bold text-ink leading-snug group-hover:text-accent transition-colors">{g.title}</h3>
+                      <p className="text-sm text-ink-muted leading-relaxed">{g.excerpt}</p>
+                      <span className="mt-auto pt-1 inline-flex items-center gap-1.5 text-sm font-semibold text-accent">
+                        Read the guide <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          )}
 
           {/* Internal links */}
           <nav aria-labelledby="explore-title" className="pt-10 border-t hairline">

@@ -12,16 +12,18 @@
  * you change a hero there, update it here too.
  */
 
-import { PATHWAYS } from '../src/data/pathways.ts';
+import { PATHWAYS, PATHWAYS_INTRO } from '../src/data/pathways.ts';
+import { INSIGHTS, INSIGHTS_NOTE } from '../src/data/insights.ts';
 import { FAQS } from '../src/data/faqs.ts';
 import { CERTIFICATIONS } from '../src/data/certifications.ts';
-import { HERO_ROLES } from '../src/data/heroRoles.ts';
-import { ADDRESS, EMAIL, FACEBOOK_URL, INSTAGRAM_URL, PHONE_DISPLAY, WHATSAPP_URL } from '../src/data/contact.ts';
+import { HERO_H1_LEAD, HERO_KICKER, HERO_ROLES } from '../src/data/heroRoles.ts';
+import { ACADEMY_SUMMARY, ADDRESS, EMAIL, FACEBOOK_URL, INSTAGRAM_URL, PHONE_DISPLAY, PHONE_E164, WHATSAPP_URL } from '../src/data/contact.ts';
 import { ROUTES, SITE_NAME, TAGLINE } from '../src/seo/routes.ts';
-import { COURSES, coursePath, findCourse, type Course } from '../src/data/courses.ts';
+import { COURSES, courseLinkText, coursePath, findCourse, type Course } from '../src/data/courses.ts';
 import { PLACEMENT_HERO } from '../src/data/placement.ts';
 import { findLegalPage, type LegalPage } from '../src/data/legal.ts';
-import { BLOG_INDEX, blogPath, findBlogPost, formatDate, publishedPosts, type BlogPost } from '../src/data/blog.ts';
+import { BLOG_INDEX, blogPath, findBlogPost, formatDate, guidesForCourse, publishedPosts, type BlogPost } from '../src/data/blog.ts';
+import { ABOUT, ADMISSIONS, CONTACT, COURSES_HUB, TRAINERS, TRAINERS_PAGE } from '../src/data/sitePages.ts';
 
 const esc = (s: string) =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -38,7 +40,7 @@ function nav(): string {
 
 function footer(): string {
   return (
-    `<footer><p>${esc(SITE_NAME)} · ${esc(TAGLINE)}</p>` +
+    `<footer><p>${esc(SITE_NAME)} · ${esc(TAGLINE)}</p>${p(ACADEMY_SUMMARY)}` +
     `<address>${esc(ADDRESS)}<br>` +
     `<a href="tel:${PHONE_DISPLAY.replace(/\s+/g, '')}">${esc(PHONE_DISPLAY)}</a><br>` +
     `<a href="mailto:${EMAIL}">${esc(EMAIL)}</a></address>` +
@@ -60,14 +62,22 @@ const genAiSystems = () =>
 const insights = () =>
   section(
     'The future of work is being rewritten. Are you ready?',
-    p('Explore the research, industry signals and emerging opportunities shaping the next generation of AI engineering careers.')
+    p('Explore the research, industry signals and emerging opportunities shaping the next generation of AI engineering careers.') +
+      `<ul>${INSIGHTS.map((i) => `<li>${esc(i.stat)}: ${esc(i.summary)} Source: <a href="${esc(i.url)}" rel="noopener">${esc(i.report)}</a>, ${esc(i.org)}.</li>`).join('')}</ul>` +
+      p(INSIGHTS_NOTE)
   );
 
 const pathways = () =>
   section(
     'Our Learning Pathways',
-    p('Industry-aligned immersive curricula designed to take you from foundational understanding to shipping production architectures.') +
-      PATHWAYS.map((x) => `<article><h3>${esc(x.name)}</h3>${p(x.desc)}</article>`).join('')
+    p(PATHWAYS_INTRO) +
+      PATHWAYS.map((x) => {
+        // same link as the pathway card (CourseTracks): published course pages only
+        const c = COURSES.find((y) => y.pathway === x.name && y.published);
+        const link = c ? `<p><a href="${coursePath(c)}">${esc(courseLinkText(c))}</a></p>` : '';
+        return `<article><h3>${esc(x.name)}</h3>${p(x.desc)}${link}</article>`;
+      }).join('') +
+      `<p><a href="/courses">Compare all courses</a> · <a href="/blog">Career guides</a></p>`
   );
 
 const ecosystem = () => section('Enterprise Ecosystem We Prepare You For');
@@ -89,11 +99,75 @@ const faq = () =>
 
 const leadCapture = () => section('A little curiosity. A lot of possibility.');
 
+const ul = (items: string[]) => `<ul>${items.map((i) => `<li>${esc(i)}</li>`).join('')}</ul>`;
+const publishedCourses = () => COURSES.filter((c) => c.published);
+
+// AboutPage (src/pages/SitePages.tsx)
+const aboutPage = () =>
+  hero(ABOUT.kicker, `${ABOUT.titleLine1} ${ABOUT.titleLine2}`, ABOUT.intro) +
+  ABOUT.sections.map((s) => section(s.heading, (s.paragraphs ?? []).map(p).join('') + (s.items ? ul(s.items) : ''))).join('') +
+  section('What You Can Study', `<ul>${publishedCourses().map((c) => `<li><a href="${coursePath(c)}">${esc(c.shortName)}</a> (${esc(c.duration)})</li>`).join('')}</ul>`) +
+  `<p><a href="${COURSES_HUB.path}">All courses</a> · <a href="/placementdesk">Placement Desk</a> · <a href="${CONTACT.path}">Contact us</a></p>`;
+
+// ContactPage (src/pages/SitePages.tsx)
+const contactPage = () =>
+  hero(CONTACT.kicker, `${CONTACT.titleLine1} ${CONTACT.titleLine2}`, CONTACT.intro) +
+  section(
+    'Contact Details',
+    `<address><ul>` +
+      `<li>Call: <a href="tel:${PHONE_E164}">${esc(PHONE_DISPLAY)}</a></li>` +
+      `<li>WhatsApp: <a href="${WHATSAPP_URL}" rel="noopener">${esc(PHONE_DISPLAY)}</a></li>` +
+      `<li>Email: <a href="mailto:${EMAIL}">${esc(EMAIL)}</a></li>` +
+      `<li>Campus: ${esc(ADDRESS)} (<a href="${esc(CONTACT.mapsUrl)}" rel="noopener">Get directions</a>)</li>` +
+      (INSTAGRAM_URL ? `<li>Instagram: <a href="${INSTAGRAM_URL}" rel="noopener">@topq_academy</a></li>` : '') +
+      `</ul></address>`
+  ) +
+  section('Online or On Campus', ul(['Live online batches: join interactive live classes from anywhere.', 'Mysore campus: in-person batches at our campus in Saraswathipuram, Mysore.'])) +
+  leadCapture();
+
+// CoursesHubPage (src/pages/SitePages.tsx)
+const coursesHubPage = () =>
+  hero(COURSES_HUB.kicker, `${COURSES_HUB.titleLine1} ${COURSES_HUB.titleLine2}`, COURSES_HUB.intro) +
+  publishedCourses()
+    .map((c) => {
+      const desc = PATHWAYS.find((pw) => pw.name === c.pathway)?.desc ?? c.seoDescription;
+      return (
+        `<article><h2><a href="${coursePath(c)}">${esc(c.shortName)}</a></h2>${p(desc)}` +
+        p(`Duration: ${c.duration}. Learning mode: ${c.mode}.${c.curriculum.length ? ` ${c.curriculum.length} modules.` : ''}`) +
+        (c.technologies.length ? p(`Key tools: ${c.technologies.slice(0, 5).join(', ')}.`) : '') +
+        (c.careers.length ? p(`Leads to: ${c.careers.slice(0, 3).join(', ')}.`) : '') +
+        `<p><a href="${coursePath(c)}">${esc(courseLinkText(c))}</a></p></article>`
+      );
+    })
+    .join('') +
+  section('Which Course Fits You?', p('All pathways run for 12 weeks, online or at our Mysore campus. Ask a mentor for a free 1-on-1 call to choose.')) +
+  `<p><a href="/blog/ai-engineer-vs-ml-engineer-vs-data-scientist">AI Engineer vs ML Engineer vs Data Scientist</a> · <a href="/blog/data-science-vs-data-engineering">Data Science vs Data Engineering</a></p>` +
+  `<p><a href="/genai">Generative AI &amp; Multi-Agent Engineering</a> · <a href="/placementdesk">Placement Desk</a> · <a href="${ABOUT.path}">About TopQ</a></p>`;
+
+// AdmissionsPage / TrainersPage: only rendered once published (routes.ts keeps drafts out)
+const admissionsPage = () =>
+  hero(ADMISSIONS.kicker, `${ADMISSIONS.titleLine1} ${ADMISSIONS.titleLine2}`, ADMISSIONS.intro) +
+  section('Admission Steps', `<ol>${ADMISSIONS.steps.map((x) => `<li>${esc(x)}</li>`).join('')}</ol>`) +
+  section('Duration & Learning Modes', ul([`Every pathway runs for ${ADMISSIONS.duration}.`, ...ADMISSIONS.modes])) +
+  section('Who Can Join', ul(ADMISSIONS.eligibility)) +
+  section('Course Fees', ul(ADMISSIONS.fees.map((f) => `${COURSES.find((c) => c.slug === f.course)?.shortName ?? f.course}: ${f.fee}${f.note ? ` (${f.note})` : ''}`)) + ul(ADMISSIONS.paymentOptions)) +
+  section('Upcoming Batches', ul(ADMISSIONS.batches.map((b) => `${COURSES.find((c) => c.slug === b.course)?.shortName ?? b.course}, ${b.mode}: ${b.schedule}, starts ${b.starts}`))) +
+  section('Refunds & Deferrals', p(ADMISSIONS.refundPolicy));
+
+const trainersPage = () =>
+  hero(TRAINERS_PAGE.kicker, `${TRAINERS_PAGE.titleLine1} ${TRAINERS_PAGE.titleLine2}`, TRAINERS_PAGE.intro) +
+  TRAINERS.map((t) => `<article><h2>${esc(t.name)}</h2>${p(t.role)}${p(t.bio)}${ul(t.expertise)}</article>`).join('');
+
 const PAGES: Record<string, () => string> = {
+  [ABOUT.path]: aboutPage,
+  [CONTACT.path]: contactPage,
+  [COURSES_HUB.path]: coursesHubPage,
+  [ADMISSIONS.path]: admissionsPage,
+  [TRAINERS_PAGE.path]: trainersPage,
   // HomePage + HeroSection
   '/': () =>
-    `<header>${p('TOPq Academy · AI Engineering & Technology')}` +
-    `<h1>Welcome to TOPq Academy. Become a ${esc(HERO_ROLES.join(', '))}</h1></header>` +
+    `<header>${p(HERO_KICKER.join(' · '))}` +
+    `<h1>${esc(HERO_H1_LEAD)} Become a ${esc(HERO_ROLES.join(', '))}</h1></header>` +
     genAiSystems() + insights() + pathways() + ecosystem() + advantage() + certifications() + alumni(),
 
   // GenAIPage
@@ -107,10 +181,13 @@ const PAGES: Record<string, () => string> = {
   // AIImpactPage
   '/aiimpact': () =>
     hero(
-      'Market Intelligence & Live Supabase Signals',
+      'AI Job Market Research',
       'How Artificial Intelligence is Reshaping Tech Employment',
-      'Data aggregated from the World Economic Forum, Stanford AI Index, and McKinsey Global Institute showing the 140%+ surge in demand for AI System Architects and Multi-Agent Orchestrators.'
-    ) + insights() + leadCapture(),
+      'What the World Economic Forum, McKinsey Global Institute and recent Indian job-market reports say about how AI is changing tech work, with a link to every source.'
+    ) +
+    insights() +
+    `<p><a href="/courses">Compare AI &amp; data courses</a> · <a href="/blog/ai-engineer-vs-ml-engineer-vs-data-scientist">Which AI career fits you?</a> · <a href="/blog">All career guides</a></p>` +
+    leadCapture(),
 
   // PlacementDeskPage
   '/placementdesk': () =>
@@ -132,6 +209,10 @@ function coursePage(c: Course): string {
     section('Practical Projects', list(c.projects)) +
     section('Career Opportunities', list(c.careers)) +
     section('Frequently Asked Questions', c.faqs.map((f) => `<h3>${esc(f.q)}</h3>${p(f.a)}`).join('')) +
+    (() => {
+      const guides = guidesForCourse(c.slug, publishedPosts());
+      return guides.length ? section('Guides for This Pathway', `<ul>${guides.map((g) => `<li><a href="${blogPath(g)}">${esc(g.title)}</a></li>`).join('')}</ul>`) : '';
+    })() +
     leadCapture()
   );
 }

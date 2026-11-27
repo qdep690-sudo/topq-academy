@@ -7,7 +7,9 @@
  * - Brand wordmark, homepage section links, theme switch, signed-in session, Get Guidance
  * - Elevates to a raised surface once the page is scrolled
  * - Blog: an animated pill with a latest-guides preview (NavBlog.tsx)
+ * - Courses: a menu of the course pages on the Courses link (NavCourses.tsx)
  * - Small screens: a drawer with a featured blog card and the five homepage section links
+ *   (course pages nested under Courses)
  */
 
 import React, { useState, useEffect } from 'react';
@@ -30,6 +32,7 @@ import { useAuth } from '../context/AuthContext';
 import { BrandLogo } from './BrandLogo';
 import { useGoHome, useGoToSection } from '../lib/sectionNav';
 import { NavBlogDesktop, NavBlogDrawer, blogInNav } from './NavBlog';
+import { NavCoursesDesktop, NavCoursesDrawerLinks, coursesInNav } from './NavCourses';
 
 interface NavbarProps {
   isDark: boolean;
@@ -48,7 +51,8 @@ type NavItem =
 const HOME_LINKS: Extract<NavItem, { kind: 'section' }>[] = [
   { kind: 'section', id: 'gen-ai', label: 'AI Lab', icon: Cpu, tag: 'Watch a multi-agent AI system at work' },
   { kind: 'section', id: 'ai-impact', label: 'AI Insights', icon: Sparkles, tag: 'The AI job market, in research & the news' },
-  { kind: 'section', id: 'tracks', label: 'Pathways', icon: Route, tag: 'Choose what you want to build' },
+  // "Courses": scrolls to the pathways section; also opens the course-pages menu (NavCourses.tsx)
+  { kind: 'section', id: 'tracks', label: 'Courses', icon: Route, tag: 'Choose what you want to build' },
   { kind: 'section', id: 'placement', label: 'Why TopQ', icon: Award, tag: 'Mentorship, portfolio & referrals' },
   { kind: 'section', id: 'alumni', label: 'Alumni', icon: Users, tag: 'Meet the minds building the future' },
 ];
@@ -169,6 +173,11 @@ export const Navbar: React.FC<NavbarProps> = ({
           <nav aria-label="Main" className="hidden lg:flex items-center gap-6 xl:gap-8 text-[0.8125rem] font-semibold">
             {HOME_LINKS.map((link) => {
               const active = activeSection === link.id;
+              if (link.id === 'tracks' && coursesInNav()) {
+                return (
+                  <NavCoursesDesktop key={link.id} label={link.label} href={`/#${link.id}`} active={active} onGo={() => go(link)} />
+                );
+              }
               return (
                 <a
                   key={link.id}
@@ -320,8 +329,8 @@ export const Navbar: React.FC<NavbarProps> = ({
                   const Icon = item.icon;
                   const active = activeSection === item.id;
                   return (
+                    <React.Fragment key={item.id}>
                     <button
-                      key={item.id}
                       onClick={() => go(item)}
                       aria-current={active ? 'location' : undefined}
                       className={`w-full flex items-center justify-between p-3.5 rounded-2xl surface-tint transition-all text-left group cursor-pointer ${
@@ -339,6 +348,8 @@ export const Navbar: React.FC<NavbarProps> = ({
                       </div>
                       <ChevronRight className="w-4 h-4 text-ink-faint group-hover:text-accent group-hover:translate-x-0.5 transition-all" />
                     </button>
+                    {item.id === 'tracks' && <NavCoursesDrawerLinks onGo={() => setIsMobileMenuOpen(false)} />}
+                    </React.Fragment>
                   );
                 })}
               </nav>

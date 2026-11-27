@@ -11,6 +11,7 @@ import React, { useState } from 'react';
 import { Send, CheckCircle2, MapPin, AlertCircle } from 'lucide-react';
 import { getSupabase } from '../lib/supabase';
 import { Reveal } from '../lib/anim';
+import { trackEvent } from '../lib/analytics';
 
 export const LeadCaptureForm: React.FC = () => {
   const [name, setName] = useState('');
@@ -42,6 +43,7 @@ export const LeadCaptureForm: React.FC = () => {
     }
 
     setIsSubmitting(true);
+    trackEvent('generate_lead', { form: 'lead', link_location: window.location.pathname });
     (async () => {
       try {
         const { error } = await (await getSupabase()).from('leads').insert([

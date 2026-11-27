@@ -14,7 +14,7 @@ import { PageHero } from '../components/PageHero';
 import { Band } from '../components/Band';
 import { Reveal } from '../lib/anim';
 import { Link } from '../lib/router';
-import { BLOG_INDEX, BLOG_POSTS, blogPath, formatDate, readingMinutes, type BlogPost } from '../data/blog';
+import { BLOG_INDEX, BLOG_POSTS, blogPath, formatDate, readingMinutes, relatedPosts, type BlogPost } from '../data/blog';
 import { COURSES, coursePath } from '../data/courses';
 
 /** Published posts everywhere, drafts too on the dev server. */
@@ -35,16 +35,17 @@ const Meta: React.FC<{ post: BlogPost }> = ({ post }) => (
   </div>
 );
 
-const PostCard: React.FC<{ post: BlogPost }> = ({ post }) => (
+/** `heading`: h2 on the blog index (each post is a top-level item), h3 under "More Guides". */
+const PostCard: React.FC<{ post: BlogPost; heading?: 'h2' | 'h3' }> = ({ post, heading: H = 'h2' }) => (
   <li>
     <Link
       href={blogPath(post)}
       className="group surface-card rounded-2xl p-6 h-full flex flex-col gap-3 hover:-translate-y-0.5 transition-transform"
     >
       <Meta post={post} />
-      <h2 className="font-display text-xl sm:text-2xl font-bold text-ink tracking-tight leading-snug group-hover:text-accent transition-colors">
+      <H className="font-display text-xl sm:text-2xl font-bold text-ink tracking-tight leading-snug group-hover:text-accent transition-colors">
         {post.title}
-      </h2>
+      </H>
       <p className="text-sm text-ink-muted leading-relaxed">{post.excerpt}</p>
       <span className="mt-auto pt-2 inline-flex items-center gap-1.5 text-sm font-semibold text-accent">
         Read the guide <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
@@ -86,9 +87,7 @@ interface BlogPostPageProps {
 
 export const BlogPostPage: React.FC<BlogPostPageProps> = ({ post, onOpenGuidance }) => {
   const course = COURSES.find((c) => c.slug === post.relatedCourse && (c.published || import.meta.env.DEV));
-  const related = visiblePosts()
-    .filter((p) => p.slug !== post.slug)
-    .slice(0, 2);
+  const related = relatedPosts(post, visiblePosts());
 
   return (
     <div className="text-left pb-10">
@@ -139,7 +138,7 @@ export const BlogPostPage: React.FC<BlogPostPageProps> = ({ post, onOpenGuidance
             {course && (
               <aside aria-label="Related pathway" className="mt-8 surface-card rounded-2xl p-6 sm:p-8">
                 <div className="eyebrow">Related Pathway</div>
-                <h2 className="mt-2 font-display text-2xl font-bold text-ink">{course.shortName}</h2>
+                <p className="mt-2 font-display text-2xl font-bold text-ink">{course.shortName}</p>
                 <p className="mt-2 text-sm text-ink-muted leading-relaxed">
                   {course.duration ? `${course.duration} · ` : ''}
                   {course.mode}
@@ -167,7 +166,7 @@ export const BlogPostPage: React.FC<BlogPostPageProps> = ({ post, onOpenGuidance
           </h2>
           <ul className="mt-5 grid gap-5 md:grid-cols-2">
             {related.map((p) => (
-              <PostCard key={p.slug} post={p} />
+              <PostCard key={p.slug} post={p} heading="h3" />
             ))}
           </ul>
         </nav>

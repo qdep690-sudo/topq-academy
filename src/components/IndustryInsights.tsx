@@ -10,65 +10,20 @@
  * - "The signal is clear": the scroll-driven NewsletterFan (unchanged) built
  *   from real articles in Indian publications (see CLIPPINGS), plus a source
  *   ledger linking to each original article
- * Content comes from the Supabase `insights` table when it has rows, otherwise
- * from the static list below. Stats are shown exactly as stored.
+ * Research figures live in src/data/insights.ts (each checked against its
+ * source). Rows from the Supabase `insights` table appear only when approved
+ * and valid (approvedInsight); anything else is never shown.
  */
 
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { getSupabase } from '../lib/supabase';
 import { Reveal, SplitWords, gsap, prefersReducedMotion } from '../lib/anim';
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowRight, ArrowUpRight } from 'lucide-react';
+import { Link, useRouter } from '../lib/router';
 import { NewsletterFan, type NewsletterItem } from './NewsletterFan';
+import { FEATURED_ORGS, INSIGHTS, INSIGHTS_NOTE, mergeInsights, type Insight, type InsightRow } from '../data/insights';
 
-interface Insight {
-  org: string;
-  report: string;
-  title: string;
-  summary: string;
-  stat: string;
-  /** Optional article image / clipping screenshot (newsletter lead image) */
-  image?: string | null;
-  /** Optional link to the source article or report */
-  url?: string | null;
-}
 
-const INSIGHTS: Insight[] = [
-  {
-    org: 'World Economic Forum',
-    report: 'Future of Jobs Report',
-    title: 'AI and the changing balance of work',
-    summary: 'Analysis of automated cognitive tasks augmented with high-touch architectural decisions in technical teams.',
-    stat: '85M Shifts',
-  },
-  {
-    org: 'Stanford FSI & AI Index',
-    report: 'Global AI Survey',
-    title: 'New skills: A different way to learn',
-    summary: 'How project-based RAG and multi-agent development replace passive textbook memorization for software engineers.',
-    stat: '3.4x Demand',
-  },
-  {
-    org: 'Tech Workforce Insights',
-    report: 'Engineering Trends',
-    title: 'Enterprise restructuring toward AI-native talent',
-    summary: 'Why tech giants are aggressive in recruiting engineers skilled in LangGraph, vector search, and local SLMs.',
-    stat: '64% Adoption',
-  },
-  {
-    org: 'Global Tech Employment Index',
-    report: 'Hiring Barometer',
-    title: 'A closer look at AI opportunities',
-    summary: 'The surge in demand for AI System Architects, RAG Evaluators, and Agentic Workflow Designers across banking and healthcare.',
-    stat: '+140% Postings',
-  },
-  {
-    org: 'McKinsey Global Institute',
-    report: 'Economic Impact of AI',
-    title: 'Estimated net job creation by sector',
-    summary: 'Forecasting 170M+ net new high-skill engineering and domain-specific AI orchestration roles by 2030.',
-    stat: '$4.4T Value',
-  },
-];
 
 /**
  * Newsletter spread: real articles from Indian publications on the rise in
@@ -104,16 +59,6 @@ const CLIPPINGS: NewsletterItem[] = [
     url: 'https://www.deccanherald.com/technology/artificial-intelligence/bengaluru-leads-india-in-ai-deployment-talent-accounts-for-34-of-forward-deployed-engineers-4207830',
   },
   {
-    site: 'business-today',
-    org: 'Business Today',
-    section: ['Technology', 'News'],
-    title: 'Netflix offering Rs 7.4 cr annual salary for position of AI product manager',
-    summary:
-      'Netflix advertised an AI product manager role in its machine learning team paying up to about $900,000 a year.',
-    date: '30 Jul 2023',
-    url: 'https://www.businesstoday.in/technology/news/story/netflix-offering-rs-74-cr-annual-salary-for-position-of-ai-product-manager-391899-2023-07-30',
-  },
-  {
     site: 'outlook-business',
     org: 'Outlook Business',
     section: ['Corporate'],
@@ -134,8 +79,6 @@ const CLIPPINGS: NewsletterItem[] = [
   },
 ];
 
-/** Sources featured in the statistics row, in display order. */
-const FEATURED_ORGS = ['World Economic Forum', 'McKinsey Global Institute', 'Stanford FSI & AI Index'];
 
 /** Split "85M Shifts" into its figure and its label without changing either. */
 const splitStat = (stat: string) => {
@@ -195,18 +138,24 @@ interface IndustryInsightsProps {
 }
 
 export const IndustryInsights: React.FC<IndustryInsightsProps> = ({ onCta }) => {
+  const { currentPath } = useRouter();
   const [insights, setInsights] = useState<Insight[]>(INSIGHTS);
 
   useEffect(() => {
     async function loadInsights() {
       try {
+        // Every row is checked here (approvedInsight): a row is shown only if it is
+        // approved, dated and sourced, so rows from before the approval columns
+        // existed are never shown. Once supabase/insights-approval.sql is applied
+        // the database itself also returns approved rows only. (No server-side
+        // `approved` filter: it would fail until that column exists.)
         const { data, error } = await (await getSupabase())
           .from('insights')
           .select('*')
           .order('created_at', { ascending: false });
 
         if (!error && data && data.length > 0) {
-          setInsights(data);
+          setInsights(mergeInsights(data as InsightRow[]));
         }
       } catch (err) {
         // Fall back gracefully to static items
@@ -265,7 +214,9 @@ export const IndustryInsights: React.FC<IndustryInsightsProps> = ({ onCta }) => 
                 delay={i * 0.12}
                 y={18}
                 className={`flex flex-col py-6 sm:py-7 border-[var(--line-strong)] ${last ? '' : 'border-b md:border-b-0'} ${
-                  lead ? 'md:col-span-6 md:pr-10' : `md:col-span-3 md:pl-7 md:border-l ${last ? '' : 'md:pr-7'}`
+                  lead
+                    ? 'md:col-span-6 md:pr-10'
+                    : `${featured.length === 2 ? 'md:col-span-6' : 'md:col-span-3'} md:pl-7 md:border-l ${last ? '' : 'md:pr-7'}`
                 }`}
               >
                 <div className="flex items-baseline gap-3 font-mono text-[10.5px] uppercase tracking-[0.2em]">
@@ -287,12 +238,21 @@ export const IndustryInsights: React.FC<IndustryInsightsProps> = ({ onCta }) => 
                 )}
                 <p className={`mt-3 text-[13px] text-ink-muted leading-relaxed ${lead ? 'max-w-md' : ''}`}>{item.summary}</p>
                 <div className="mt-auto pt-4 text-[11px] text-ink-faint">
-                  Source: <span className="italic">{item.report}</span>, {item.org}
+                  Source:{' '}
+                  {item.url ? (
+                    <a href={item.url} target="_blank" rel="noopener noreferrer" className="italic underline underline-offset-2 hover:text-accent">
+                      {item.report}
+                    </a>
+                  ) : (
+                    <span className="italic">{item.report}</span>
+                  )}
+                  , {item.org}
                 </div>
               </Reveal>
             );
           })}
         </div>
+        <p className="mt-3 text-[11px] text-ink-faint">{INSIGHTS_NOTE}</p>
 
         {/* ---------- Industry signals: newsletter fan ---------- */}
         <div className="mt-10 sm:mt-14">
@@ -329,7 +289,7 @@ export const IndustryInsights: React.FC<IndustryInsightsProps> = ({ onCta }) => 
           <Reveal
             stagger={0.05}
             y={10}
-            className="mt-10 sm:mt-14 grid grid-cols-2 lg:grid-cols-6 border-t border-[var(--line-strong)]"
+            className={`mt-10 sm:mt-14 grid grid-cols-2 ${CLIPPINGS.length === 6 ? 'lg:grid-cols-6' : 'lg:grid-cols-5'} border-t border-[var(--line-strong)]`}
           >
             {CLIPPINGS.map((c, i) => (
               <a
@@ -350,6 +310,26 @@ export const IndustryInsights: React.FC<IndustryInsightsProps> = ({ onCta }) => 
           </Reveal>
         </div>
 
+        {/* Where to go next: the full research page from the homepage; courses and career guides from it */}
+        <nav aria-label="Related pages" className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm font-semibold">
+          {currentPath === '/aiimpact' ? (
+            <>
+              <Link href="/courses" className="inline-flex items-center gap-1.5 text-accent hover:underline">
+                Compare AI &amp; data courses <ArrowRight className="w-4 h-4" />
+              </Link>
+              <Link href="/blog/ai-engineer-vs-ml-engineer-vs-data-scientist" className="inline-flex items-center gap-1.5 text-accent hover:underline">
+                Which AI career fits you? <ArrowRight className="w-4 h-4" />
+              </Link>
+              <Link href="/blog" className="inline-flex items-center gap-1.5 text-accent hover:underline">
+                All career guides <ArrowRight className="w-4 h-4" />
+              </Link>
+            </>
+          ) : (
+            <Link href="/aiimpact" className="inline-flex items-center gap-1.5 text-accent hover:underline">
+              Read the full AI job market research <ArrowRight className="w-4 h-4" />
+            </Link>
+          )}
+        </nav>
       </div>
     </section>
   );

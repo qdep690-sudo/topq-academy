@@ -28,3 +28,7 @@ export const EMAIL = 'topqacademy@gmail.com';
 export const INSTAGRAM_URL = 'https://www.instagram.com/topq_academy/';
 /** TODO: TopQ's Facebook page URL; the footer shows the Facebook icon once this is set. */
 export const FACEBOOK_URL = '';
+
+/** One-line description of the academy (footer, prerendered HTML). */
+export const ACADEMY_SUMMARY =
+  'An AI and machine learning training institute in Mysuru, building production-grade Generative AI, data science and data engineering skills.';

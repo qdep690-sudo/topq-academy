@@ -11,18 +11,24 @@
  */
 
 import { ADDRESS_PARTS, EMAIL, FACEBOOK_URL, INSTAGRAM_URL, PHONE_E164 } from '../data/contact.ts';
-import { COURSES, DURATION_ISO } from '../data/courses.ts';
+import { COURSES, DURATION_ISO, coursePath } from '../data/courses.ts';
+import { CONTACT, COURSES_HUB } from '../data/sitePages.ts';
 import { BLOG_INDEX, BLOG_POSTS, blogPath, publishedPosts } from '../data/blog.ts';
-import { SITE_NAME, SITE_URL, TAGLINE, absoluteUrl, type RouteSeo } from './routes.ts';
+import { DEFAULT_OG_IMAGE, SITE_NAME, SITE_URL, TAGLINE, absoluteUrl, type RouteSeo } from './routes.ts';
 
 const ORG_ID = `${SITE_URL}/#organization`;
 const WEBSITE_ID = `${SITE_URL}/#website`;
 
 type JsonLd = Record<string, unknown>;
 
+/**
+ * The academy. Typed as both EducationalOrganization and LocalBusiness so
+ * search engines can use it for local results; only published facts are given
+ * (no opening hours, geo coordinates or price range until the academy confirms them).
+ */
 function organization(): JsonLd {
   return {
-    '@type': 'EducationalOrganization',
+    '@type': ['EducationalOrganization', 'LocalBusiness'],
     '@id': ORG_ID,
     name: SITE_NAME,
     alternateName: 'TOPq Academy',
@@ -40,6 +46,17 @@ function organization(): JsonLd {
       postalCode: ADDRESS_PARTS.postalCode,
       addressCountry: ADDRESS_PARTS.country,
     },
+    hasMap: CONTACT.mapsUrl,
+    contactPoint: [
+      {
+        '@type': 'ContactPoint',
+        contactType: 'admissions',
+        telephone: PHONE_E164,
+        email: EMAIL,
+        areaServed: 'IN',
+      },
+    ],
+    knowsAbout: ['Generative AI', 'AI agents', 'Machine learning', 'MLOps', 'Data science', 'Data engineering'],
     sameAs: [INSTAGRAM_URL, FACEBOOK_URL].filter(Boolean),
   };
 }
@@ -58,6 +75,7 @@ function website(): JsonLd {
 function breadcrumb(route: RouteSeo): JsonLd {
   const trail: { name: string; path: string }[] = [{ name: 'Home', path: '/' }];
   if (route.post) trail.push({ name: BLOG_INDEX.shortName, path: BLOG_INDEX.path });
+  if (route.course) trail.push({ name: COURSES_HUB.shortName, path: COURSES_HUB.path });
   trail.push({ name: route.breadcrumb ?? route.title, path: route.path });
   return {
     '@type': 'BreadcrumbList',
@@ -77,7 +95,7 @@ function blogPosting(route: RouteSeo): JsonLd | null {
     description: p.seoDescription,
     url: absoluteUrl(route.path),
     mainEntityOfPage: absoluteUrl(route.path),
-    image: `${SITE_URL}/og-image.png`,
+    image: absoluteUrl((route.ogImage ?? DEFAULT_OG_IMAGE).src),
     datePublished: p.datePublished,
     dateModified: p.dateModified,
     inLanguage: 'en-IN',
@@ -122,6 +140,8 @@ function course(route: RouteSeo): JsonLd | null {
     url: absoluteUrl(route.path),
     inLanguage: 'en-IN',
     timeRequired: DURATION_ISO,
+    // module titles supplied by the academy (src/data/courses.ts)
+    ...(c.curriculum.length ? { teaches: c.curriculum.map((m) => m.title) } : {}),
     provider: { '@type': 'EducationalOrganization', '@id': ORG_ID, name: SITE_NAME, url: `${SITE_URL}/` },
     hasCourseInstance: [
       { '@type': 'CourseInstance', courseMode: 'Online' },
@@ -145,12 +165,47 @@ function course(route: RouteSeo): JsonLd | null {
   };
 }
 
+const webPage = (type: string, route: RouteSeo, name: string, extra: JsonLd = {}): JsonLd => ({
+  '@type': type,
+  '@id': `${absoluteUrl(route.path)}#webpage`,
+  url: absoluteUrl(route.path),
+  name,
+  description: route.description,
+  inLanguage: 'en-IN',
+  isPartOf: { '@id': WEBSITE_ID },
+  ...extra,
+});
+
+/** About / Contact / Courses hub. */
+function sitePage(route: RouteSeo): JsonLd[] {
+  switch (route.page) {
+    case 'about':
+      return [webPage('AboutPage', route, `About ${SITE_NAME}`, { about: { '@id': ORG_ID }, mainEntity: { '@id': ORG_ID } }), organization()];
+    case 'contact':
+      return [webPage('ContactPage', route, `Contact ${SITE_NAME}`, { about: { '@id': ORG_ID }, mainEntity: { '@id': ORG_ID } }), organization()];
+    case 'coursesHub': {
+      const listed = COURSES.filter((c) => c.published);
+      return [
+        webPage('CollectionPage', route, `${COURSES_HUB.titleLine1} ${COURSES_HUB.titleLine2}`, {
+          mainEntity: {
+            '@type': 'ItemList',
+            numberOfItems: listed.length,
+            itemListElement: listed.map((c, i) => ({ '@type': 'ListItem', position: i + 1, url: absoluteUrl(coursePath(c)), name: c.shortName })),
+          },
+        }),
+      ];
+    }
+    default:
+      return [];
+  }
+}
+
 /** JSON-LD document for a route, or null for non-indexable routes. */
 export function structuredDataFor(route: RouteSeo): JsonLd | null {
   if (!route.public || !route.robots.startsWith('index')) return null;
   if (route.path === '/') return { '@context': 'https://schema.org', '@graph': [organization(), website()] };
   const extra = route.course ? course(route) : route.post ? blogPosting(route) : route.blogIndex ? blog() : null;
-  const graph = extra ? [breadcrumb(route), extra] : [breadcrumb(route)];
+  const graph = [breadcrumb(route), ...(extra ? [extra] : []), ...sitePage(route)];
   return { '@context': 'https://schema.org', '@graph': graph };
 }
 

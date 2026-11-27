@@ -15,16 +15,33 @@
 import React, { useLayoutEffect, useRef } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { Reveal, gsap, prefersReducedMotion } from '../lib/anim';
-import { PATHWAYS } from '../data/pathways';
-import { COURSES, coursePath } from '../data/courses';
+import { PATHWAYS, PATHWAYS_INTRO } from '../data/pathways';
+import { COURSES, courseLinkText, coursePath } from '../data/courses';
 import { Link } from '../lib/router';
 
 /** Course page for a pathway, once that course is published (src/data/courses.ts).
  *  On the dev server (npm run dev) drafts are linked too, so they can be previewed;
  *  same rule as the course route in App.tsx. */
+export const publishedCourse = (pathwayName: string) =>
+  COURSES.find((x) => x.pathway === pathwayName && (x.published || import.meta.env.DEV));
+
 export const publishedCourseHref = (pathwayName: string) => {
-  const c = COURSES.find((x) => x.pathway === pathwayName && (x.published || import.meta.env.DEV));
+  const c = publishedCourse(pathwayName);
   return c ? coursePath(c) : null;
+};
+
+/** Link from a pathway card to its course page, with course-specific anchor text. */
+const CourseDetailsLink: React.FC<{ pathwayName: string }> = ({ pathwayName }) => {
+  const course = publishedCourse(pathwayName);
+  if (!course) return null;
+  return (
+    <Link
+      href={coursePath(course)}
+      className="ml-4 text-sm font-semibold text-accent underline-offset-4 hover:underline"
+    >
+      {courseLinkText(course)}
+    </Link>
+  );
 };
 
 interface CourseTracksProps {
@@ -86,12 +103,12 @@ const FLAGSHIPS: FlagshipTrack[] = [
 */
 
 /** Mountain profile for each route card; later routes climb higher. */
-const RIDGES = [
+export const RIDGES = [
   'M0 120 L60 92 L110 104 L170 64 L230 84 L290 46 L360 70 L420 40 L480 58 L520 50 L520 140 L0 140 Z',
   'M0 120 L50 98 L120 70 L180 82 L240 40 L300 58 L350 28 L410 48 L470 22 L520 34 L520 140 L0 140 Z',
   'M0 116 L70 86 L130 94 L190 50 L250 64 L310 24 L370 40 L420 14 L470 30 L520 8 L520 140 L0 140 Z',
 ];
-const TRAILS = [
+export const TRAILS = [
   // switchback trails, each finishing higher than the last
   'M14 132 C120 130 170 122 120 112 S60 98 170 92 S330 90 270 76 S250 62 360 58 S470 56 500 48',
   'M14 132 C110 130 180 120 120 108 S70 88 190 80 S340 74 280 60 S260 44 380 38 S480 34 504 26',
@@ -119,14 +136,7 @@ const RouteCard: React.FC<{ pathway: (typeof PATHWAYS)[number]; i: number; onSyl
         <span>Get the syllabus</span>
         <ArrowRight className="w-4 h-4" />
       </button>
-      {publishedCourseHref(pathway.name) && (
-        <Link
-          href={publishedCourseHref(pathway.name)!}
-          className="ml-4 text-sm font-semibold text-accent underline-offset-4 hover:underline"
-        >
-          Pathway details
-        </Link>
-      )}
+      <CourseDetailsLink pathwayName={pathway.name} />
     </div>
     <svg viewBox="0 0 520 140" preserveAspectRatio="none" className="route-ridge" aria-hidden="true">
       <path d={RIDGES[i % RIDGES.length]} className="route-ridge-fill" />
@@ -193,10 +203,17 @@ export const CourseTracks: React.FC<CourseTracksProps> = ({ onOpenSyllabus }) =>
               Our Learning <span className="text-aurora">Pathways</span>
             </h2>
           </div>
-          <p className="lg:col-span-5 text-sm sm:text-base text-ink-muted font-medium leading-relaxed lg:text-right">
-            Industry-aligned immersive curricula designed to take you from
-            foundational understanding to shipping production architectures.
-          </p>
+          <div className="lg:col-span-5 lg:text-right">
+            <p className="text-sm sm:text-base text-ink-muted font-medium leading-relaxed">{PATHWAYS_INTRO}</p>
+            <p className="mt-3 flex flex-wrap gap-x-5 gap-y-1 lg:justify-end text-sm font-semibold">
+              <Link href="/courses" className="inline-flex items-center gap-1 text-accent hover:underline">
+                Compare all courses <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
+              <Link href="/blog" className="inline-flex items-center gap-1 text-accent hover:underline">
+                Career guides <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
+            </p>
+          </div>
         </Reveal>
       </div>
 

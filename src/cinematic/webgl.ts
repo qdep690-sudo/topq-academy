@@ -9,11 +9,24 @@
 
 let cached: boolean | null = null;
 
+/**
+ * Cheap check for first render: does the browser ship WebGL at all? Creating a
+ * real context (canUseWebGL) blocks the main thread for a few hundred ms while
+ * the GPU process starts, so the hero no longer does that before its first
+ * paint; if the scene's own context then fails, the hero falls back (see
+ * HeroSection's SceneBoundary).
+ */
+export const mayHaveWebGL = (): boolean =>
+  typeof window !== 'undefined' && ('WebGL2RenderingContext' in window || 'WebGLRenderingContext' in window);
+
+/** Full check: actually creates (and releases) a context. Expensive; avoid on the critical path. */
 export const canUseWebGL = (): boolean => {
   if (cached !== null) return cached;
   try {
     const canvas = document.createElement('canvas');
-    cached = Boolean(window.WebGLRenderingContext && (canvas.getContext('webgl2') || canvas.getContext('webgl')));
+    const gl = canvas.getContext('webgl2') || canvas.getContext('webgl');
+    cached = Boolean(window.WebGLRenderingContext && gl);
+    gl?.getExtension('WEBGL_lose_context')?.loseContext();
   } catch {
     cached = false;
   }

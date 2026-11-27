@@ -33,3 +33,7 @@ export const PATHWAYS: {
     desc: 'Build data pipelines and warehouses, then turn them into predictive models and analytics with Python, SQL, Spark, and Airflow.',
   },
 ];
+
+/** Intro beside "Our Learning Pathways" (CourseTracks and the prerendered HTML). */
+export const PATHWAYS_INTRO =
+  'AI, machine learning, data science and data engineering courses in Mysore and online: industry-aligned curricula that take you from foundational understanding to shipping production architectures.';

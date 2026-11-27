@@ -19,6 +19,8 @@
  * generative-ai-agents course page below links to it and does not replace it.
  */
 
+import type { OgImage } from './ogImage.ts';
+
 export interface CourseFaq {
   q: string;
   a: string;
@@ -36,8 +38,10 @@ export interface Course {
   published: boolean;
   seoTitle: string;
   seoDescription: string;
-  /** Keywords this page targets (for reference; not output as meta keywords). */
+  /** Primary keywords this page targets (for reference; not output as meta keywords). */
   targets: string[];
+  /** Page-specific social preview image; omit to use the site default (src/seo/routes.ts). */
+  ogImage?: OgImage;
   mode: string;
   /** e.g. "12 weeks (3 months)" - leave empty until confirmed. */
   duration: string;
@@ -74,14 +78,14 @@ export const COURSES: Course[] = [
   {
     slug: 'generative-ai-agents',
     pathway: 'GenAI & Agents',
-    titleLine1: 'Generative AI &',
-    titleLine2: 'AI Agents Pathway',
+    titleLine1: 'Generative AI & AI Agents',
+    titleLine2: 'Course in Mysuru',
     shortName: 'Generative AI & Agents',
     published: true,
-    seoTitle: 'Generative AI & AI Agents Course | TopQ Academy',
+    seoTitle: 'Generative AI & AI Agents Course in Mysuru | TopQ Academy',
     seoDescription:
-      'Learn LLM APIs, prompt engineering, RAG, vector databases and AI agents with tool calling, then build and deploy GenAI projects. Online or in Mysore.',
-    targets: ['Generative AI', 'AI Agents'],
+      'Generative AI course in Mysuru (Mysore) and online: LLM APIs, prompt engineering, RAG, vector databases and AI agents, with hands-on GenAI projects.',
+    targets: ['Generative AI course in Mysuru', 'AI agents course'],
     mode: MODE,
     duration: DURATION,
     overview: [
@@ -123,13 +127,13 @@ export const COURSES: Course[] = [
     slug: 'ai-ml-engineering',
     pathway: 'AI & ML Engineer',
     titleLine1: 'AI & Machine Learning',
-    titleLine2: 'Engineering Pathway',
+    titleLine2: 'Engineering Course in Mysore',
     shortName: 'AI & ML Engineering',
     published: true,
-    seoTitle: 'AI & Machine Learning Engineering Course | TopQ Academy',
+    seoTitle: 'AI & Machine Learning Course in Mysore | TopQ Academy',
     seoDescription:
-      'Learn to train, deploy and monitor machine learning models end to end, with MLOps pipelines, model serving and evaluation. Online or in Mysore.',
-    targets: ['Artificial Intelligence', 'Machine Learning'],
+      'AI and machine learning course in Mysore and online: Python, statistics, supervised and deep learning, model training, evaluation and deployment.',
+    targets: ['AI and machine learning course in Mysore', 'machine learning training'],
     mode: MODE,
     duration: DURATION,
     overview: [
@@ -166,14 +170,14 @@ export const COURSES: Course[] = [
   {
     slug: 'data-science-data-engineering',
     pathway: 'Data Science & Data Engineer',
-    titleLine1: 'Data Science &',
-    titleLine2: 'Data Engineering Pathway',
+    titleLine1: 'Data Science & Data Engineering',
+    titleLine2: 'Training in Mysore',
     shortName: 'Data Science & Data Engineering',
     published: true,
-    seoTitle: 'Data Science & Data Engineering Course | TopQ Academy',
+    seoTitle: 'Data Science & Data Engineering in Mysore | TopQ Academy',
     seoDescription:
-      'Build data pipelines and warehouses, then turn them into predictive models and analytics with Python, SQL, Spark and Airflow. Online or in Mysore.',
-    targets: ['Data Science', 'Data Engineering'],
+      'Data science training in Mysore and online, plus data engineering: Python, SQL, ETL pipelines, data warehousing, analytics and dashboards, with real projects.',
+    targets: ['Data Science training in Mysore', 'Data Engineering courses'],
     mode: MODE,
     duration: DURATION,
     overview: [
@@ -228,4 +232,6 @@ export function missingSections(c: Course): string[] {
 }
 
 export const coursePath = (c: Course) => `/courses/${c.slug}`;
+/** Descriptive anchor text for links to a course page (pathway cards, prerendered HTML). */
+export const courseLinkText = (c: Course) => `${c.shortName} course details`;
 export const findCourse = (path: string) => COURSES.find((c) => coursePath(c) === path);

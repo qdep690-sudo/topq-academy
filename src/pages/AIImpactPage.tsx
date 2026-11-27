@@ -19,11 +19,11 @@ export const AIImpactPage: React.FC = () => {
   return (
     <div className="text-left pb-10">
       <PageHero
-        kicker="Market Intelligence & Live Supabase Signals"
+        kicker="AI Job Market Research"
         kickerIcon={Sparkles}
         titleLine1="How Artificial Intelligence is"
         titleLine2="Reshaping Tech Employment"
-        description="Data aggregated from the World Economic Forum, Stanford AI Index, and McKinsey Global Institute showing the 140%+ surge in demand for AI System Architects and Multi-Agent Orchestrators."
+        description="What the World Economic Forum, McKinsey Global Institute and recent Indian job-market reports say about how AI is changing tech work, with a link to every source."
       >
         <button onClick={() => setIsEnrollOpen(true)} className="btn btn-accent">
           <GraduationCap className="w-4 h-4" />

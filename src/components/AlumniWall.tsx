@@ -23,7 +23,7 @@ type CompanyLogo =
   /** small square image mark, shown next to the company name */
   | { kind: 'mark'; src: string }
   /** full wordmark image that replaces the name; `darkSrc` for dark mode */
-  | { kind: 'wordmark'; src: string; darkSrc?: string; /** logo has a white background: sit it on a white chip */ chip?: boolean };
+  | { kind: 'wordmark'; src: string; darkSrc?: string; /** logo has a white background: sit it on a white chip */ chip?: boolean; /** intrinsic size (reserves the logo's width before it loads) */ w: number; h: number };
 
 interface Alumnus {
   name: string;
@@ -36,16 +36,16 @@ interface Alumnus {
 
 const LOGO_DIR = '/assets/logos/companies';
 const INFOSYS: CompanyLogo = { kind: 'icon', icon: siInfosys };
-const DELOITTE: CompanyLogo = { kind: 'wordmark', src: `${LOGO_DIR}/deloitte.svg`, darkSrc: `${LOGO_DIR}/deloitte-dark.svg` };
-const ECOLAB: CompanyLogo = { kind: 'wordmark', src: `${LOGO_DIR}/ecolab.svg` };
-const PHILIPS: CompanyLogo = { kind: 'wordmark', src: `${LOGO_DIR}/philips.svg` };
-const IBM: CompanyLogo = { kind: 'wordmark', src: `${LOGO_DIR}/ibm.svg` };
+const DELOITTE: CompanyLogo = { kind: 'wordmark', src: `${LOGO_DIR}/deloitte.svg`, darkSrc: `${LOGO_DIR}/deloitte-dark.svg`, w: 892, h: 171 };
+const ECOLAB: CompanyLogo = { kind: 'wordmark', src: `${LOGO_DIR}/ecolab.svg`, w: 334, h: 64 };
+const PHILIPS: CompanyLogo = { kind: 'wordmark', src: `${LOGO_DIR}/philips.svg`, w: 500, h: 92 };
+const IBM: CompanyLogo = { kind: 'wordmark', src: `${LOGO_DIR}/ibm.svg`, w: 1075, h: 401 };
 const LINQWAY: CompanyLogo = { kind: 'mark', src: `${LOGO_DIR}/linqway.png` };
-const SCHNEIDER: CompanyLogo = { kind: 'wordmark', src: `${LOGO_DIR}/schneider.svg` };
+const SCHNEIDER: CompanyLogo = { kind: 'wordmark', src: `${LOGO_DIR}/schneider.svg`, w: 189, h: 57 };
 const EDUFOTIA: CompanyLogo = { kind: 'mark', src: `${LOGO_DIR}/edufotia.png` };
-const AWS: CompanyLogo = { kind: 'wordmark', src: `${LOGO_DIR}/aws.svg`, darkSrc: `${LOGO_DIR}/aws-dark.svg` };
-const LILLY: CompanyLogo = { kind: 'wordmark', src: `${LOGO_DIR}/lilly.svg` };
-const DATAMATRIX: CompanyLogo = { kind: 'wordmark', src: `${LOGO_DIR}/datamatrix.png`, chip: true };
+const AWS: CompanyLogo = { kind: 'wordmark', src: `${LOGO_DIR}/aws.svg`, darkSrc: `${LOGO_DIR}/aws-dark.svg`, w: 304, h: 182 };
+const LILLY: CompanyLogo = { kind: 'wordmark', src: `${LOGO_DIR}/lilly.svg`, w: 631, h: 344 };
+const DATAMATRIX: CompanyLogo = { kind: 'wordmark', src: `${LOGO_DIR}/datamatrix.png`, chip: true, w: 200, h: 39 };
 
 const ALUMNI: Alumnus[] = [
   { name: 'Nikhil', company: 'Deloitte', logo: DELOITTE },
@@ -109,9 +109,9 @@ const Company: React.FC<{ person: Alumnus }> = ({ person }) => {
   if (logo?.kind === 'wordmark') {
     return (
       <span className={`inline-flex items-center h-5 ${logo.chip ? 'aw-chip' : ''}`} title={company}>
-        <img src={logo.src} alt={company} className={`aw-wordmark ${logo.darkSrc ? 'dark:hidden' : ''}`} loading="lazy" draggable={false} />
+        <img src={logo.src} alt={company} width={logo.w} height={logo.h} className={`aw-wordmark ${logo.darkSrc ? 'dark:hidden' : ''}`} loading="lazy" decoding="async" draggable={false} />
         {logo.darkSrc && (
-          <img src={logo.darkSrc} alt={company} className="aw-wordmark hidden dark:block" loading="lazy" draggable={false} />
+          <img src={logo.darkSrc} alt={company} width={logo.w} height={logo.h} className="aw-wordmark hidden dark:block" loading="lazy" decoding="async" draggable={false} />
         )}
       </span>
     );

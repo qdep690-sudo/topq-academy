@@ -23,6 +23,7 @@ import React, { useLayoutEffect, useMemo, useRef, useState, useEffect } from 're
 import { gsap, ScrollTrigger, prefersReducedMotion } from '../lib/anim';
 import { COURSE_STEPS, TRAIL_TOPICS } from '../data/journey';
 import { setJourneyState } from '../lib/journeyProgress';
+import { whenIdle } from '../lib/idle';
 
 /* ------------------------------------------------------------------ */
 /* World geometry (SVG user units)                                     */
@@ -396,6 +397,8 @@ export const MountainBackground: React.FC<MountainBackgroundProps> = ({ isDark }
 
     // the summit celebration runs outside the scrubbed timeline; killed on cleanup
     const celebration = { tl: null as gsap.core.Timeline | null };
+    /** Climber facing (+1 right / -1 left); set at mount, then flipped by the timeline. */
+    let facing = 1;
     const ctx = gsap.context(() => {
       /* Static per-layout setup */
       const pxPerUnitMid = h / spanFollow;
@@ -423,7 +426,7 @@ export const MountainBackground: React.FC<MountainBackgroundProps> = ({ isDark }
 
       const p0 = trail.getPointAtLength(0);
       const pA = trail.getPointAtLength(L * 0.01);
-      let facing = pA.x >= p0.x ? 1 : -1;
+      facing = pA.x >= p0.x ? 1 : -1;
       gsap.set(climberFlipRef.current, { scaleX: facing, svgOrigin: '0 0' });
       // A scrubbed timeline doesn't render until the first scroll: place the climber
       // at base camp explicitly so the first frame is already correct.
@@ -443,158 +446,179 @@ export const MountainBackground: React.FC<MountainBackgroundProps> = ({ isDark }
       gsap.set(warmRef.current, { opacity: 0 });
       gsap.set(veilRef.current, { opacity: 1 });
 
-      /* Summit celebration (time-based, not scrubbed): lift the flag, then keep waving */
-      let waving = false;
-      const startWave = () => {
-        waving = true;
-        celebration.tl?.kill();
-        celebration.tl = gsap
-          .timeline()
-          .to(raiseArmRef.current, { rotation: -14, duration: 0.85, ease: 'back.out(1.5)' })
-          .to(flagSwingRef.current, { skewY: -6, duration: 0.4, ease: 'power2.out' }, '<0.3')
-          .to(raiseArmRef.current, { rotation: 10, duration: 0.75, ease: 'sine.inOut', repeat: -1, yoyo: true })
-          .to(flagSwingRef.current, { skewY: 8, duration: 0.55, ease: 'sine.inOut', repeat: -1, yoyo: true }, '<');
-      };
-      const stopWave = () => {
-        waving = false;
-        celebration.tl?.kill();
-        celebration.tl = gsap
-          .timeline()
-          .to(raiseArmRef.current, { rotation: 70, duration: 0.45, ease: 'power2.in' })
-          .to(flagSwingRef.current, { skewY: 0, duration: 0.3 }, '<');
-      };
-
-      const render = () => {
-        const p = tl.progress();
-        if (p >= 0.975 && !waving) startWave();
-        else if (p < 0.955 && waving) stopWave();
-        world.setAttribute('viewBox', `${cam.x.toFixed(2)} ${cam.y.toFixed(2)} ${cam.w.toFixed(2)} ${cam.h.toFixed(2)}`);
-        // Parallax: distant layers sink slowly as we gain height
-        if (farARef.current) farARef.current.style.transform = `translate3d(0, ${(p * h * 0.1).toFixed(1)}px, 0)`;
-        if (farBRef.current) farBRef.current.style.transform = `translate3d(0, ${(p * h * 0.18).toFixed(1)}px, 0)`;
-        if (cloudSeaRef.current) {
-          cloudSeaRef.current.style.transform = `translate3d(${(-p * w * 0.06).toFixed(1)}px, ${(p * h * 0.04).toFixed(1)}px, 0)`;
-        }
-        worldCloudsRef.current?.setAttribute('transform', `translate(${(p * 180).toFixed(1)} 0)`);
-        publish(p);
-      };
-
-      /* Master timeline: one document-level trigger. The climb completes as the
-         Alumni section reaches the middle of the screen (the summit), then holds
-         there through the rest of the page. Pages without it fall back to the
-         site footer, then the full document. Re-evaluated on refresh. */
-      const climbEnd = () => {
-        const max = ScrollTrigger.maxScroll(window);
-        const alumni = document.getElementById('alumni');
-        if (alumni) {
-          const top = alumni.getBoundingClientRect().top + window.scrollY;
-          return clamp(top - window.innerHeight * 0.5, window.innerHeight, max);
-        }
-        const footer = document.querySelector('footer.panel-invert');
-        if (!footer) return max;
-        const footerTop = footer.getBoundingClientRect().top + window.scrollY;
-        return clamp(footerTop - window.innerHeight * 0.6, window.innerHeight, max);
-      };
-
-      const tl = gsap.timeline({
-        defaults: { ease: 'none' },
-        onUpdate: render,
-        scrollTrigger: {
-          start: 0,
-          end: climbEnd,
-          scrub: 0.6,
-          // measure after the page's pinned sections have added their scroll space
-          refreshPriority: -1,
-          // A refresh (route change, content resize) can interrupt the scrub's
-          // catch-up tween mid-way; snap straight to the true scroll progress.
-          onRefresh: (self) => {
-            self.animation?.progress(self.progress);
-          },
-        },
-      });
-
-      /* 1. Climber follows the trail path */
-      tl.to(climberRef.current, { motionPath: { path: trail, autoRotate: false }, duration: 1 }, 0);
-
-      /* 2. Walked trail lights up behind the climber (same path, same progress) */
-      tl.to(trailWalkRef.current, { attr: { 'stroke-dashoffset': 0 }, duration: 1 }, 0);
-
-      /* 3. Camera keyframes sampled from the same path */
-      for (let i = 1; i <= CAM_SAMPLES; i++) {
-        const c = cameraAt(i / CAM_SAMPLES);
-        tl.to(cam, { x: c.x, y: c.y, w: c.w, h: c.h, duration: 1 / CAM_SAMPLES }, (i - 1) / CAM_SAMPLES);
-      }
-
-      /* 4. Facing flips at each switchback (derived from the path) */
-      const FACE_SAMPLES = 240;
-      let prev = trail.getPointAtLength(0);
-      for (let i = 1; i <= FACE_SAMPLES; i++) {
-        const p = trail.getPointAtLength((L * i) / FACE_SAMPLES);
-        const dx = p.x - prev.x;
-        prev = p;
-        if (Math.abs(dx) < 1) continue;
-        const dir = dx > 0 ? 1 : -1;
-        if (dir !== facing) {
-          tl.set(climberFlipRef.current, { scaleX: dir }, (i - 1) / FACE_SAMPLES);
-          facing = dir;
-        }
-      }
-
-      /* 5. Walk cycle: repeats inside the timeline → scrubbed, never autoplayed */
-      // The walk stops at 0.95 so the climber stands still at the summit
-      const WALK_END = 0.95;
-      const step = WALK_END / WALK_STEPS;
-      tl.fromTo(legFrontRef.current, { rotation: -24 }, { rotation: 24, duration: step, repeat: WALK_STEPS - 1, yoyo: true, ease: 'sine.inOut', immediateRender: false }, 0);
-      tl.fromTo(legBackRef.current, { rotation: 24 }, { rotation: -24, duration: step, repeat: WALK_STEPS - 1, yoyo: true, ease: 'sine.inOut', immediateRender: false }, 0);
-      tl.fromTo(armRef.current, { rotation: 14 }, { rotation: -10, duration: step, repeat: WALK_STEPS - 1, yoyo: true, ease: 'sine.inOut', immediateRender: false }, 0);
-      tl.fromTo(bodyRef.current, { y: 0 }, { y: -1.4, duration: step / 2, repeat: WALK_STEPS * 2 - 1, yoyo: true, ease: 'sine.inOut', immediateRender: false }, 0);
-
-      /* 6. Zone cairns light up as the climber passes them */
-      ZONE_FRACTIONS.forEach((f, i) => {
-        if (i === 0) return;
-        tl.to(markerDotRefs.current[i], { attr: { r: 7, fill: '#FF6A13' }, duration: 0.008 }, f - 0.004);
-        tl.to(markerFlagRefs.current[i], { attr: { fill: '#FF6A13' }, duration: 0.008 }, f - 0.004);
-      });
-
-      /* 6b. Course signposts light up step by step as the climber reaches them */
-      COURSE_FRACTIONS.forEach((f, i) => {
-        tl.to(courseBoardRefs.current[i], { attr: { stroke: '#FF6A13' }, duration: 0.008 }, f - 0.004);
-        tl.to(courseStepRefs.current[i], { attr: { fill: '#FF6A13' }, duration: 0.008 }, f - 0.004);
-      });
-
-      /* 7. On arrival the climber stops, raises an arm and the flag rises */
-      tl.to(legFrontRef.current, { rotation: 0, duration: 0.01 }, WALK_END);
-      tl.to(legBackRef.current, { rotation: 0, duration: 0.01 }, WALK_END);
-      tl.to(bodyRef.current, { y: 0, duration: 0.01 }, WALK_END);
-      tl.set(climberFlipRef.current, { scaleX: 1 }, WALK_END);
-      tl.to(armRef.current, { opacity: 0, duration: 0.01 }, WALK_END);
-      /* The flag arm appears, holding the flag low; the lift and the wave are the
-         time-based celebration above (render() starts it on arrival) */
-      tl.to(raiseArmRef.current, { opacity: 1, duration: 0.005 }, WALK_END);
-
-      /* 7b. Course signposts fade in once zoomed in on the climber, out for the panorama */
-      tl.to(coursesRef.current, { opacity: 1, duration: 0.08 }, 0.06);
-      tl.to(coursesRef.current, { opacity: 0, duration: 0.06 }, 0.9);
-
-      /* 8. Atmosphere: dawn → day → sunrise gold at the summit */
-      tl.to(veilRef.current, { opacity: 0, duration: 0.06 }, 0.01);
-      tl.to(starsRef.current, { opacity: 0, duration: 0.3 }, 0.05);
-      tl.to(nightTintRef.current, { opacity: 0, duration: 0.4 }, 0);
-      tl.to(nightRef.current, { opacity: 0, duration: 0.4 }, 0);
-      tl.to(skyDayRef.current, { opacity: 1, duration: 0.3 }, 0.12);
-      tl.to(skyGoldRef.current, { opacity: 1, duration: 0.35 }, 0.62);
-      tl.to(sunRef.current, { yPercent: -4, opacity: 1, duration: 0.45 }, 0.55);
-      tl.to(warmRef.current, { opacity: 0.5, duration: 0.45 }, 0.52);
-      tl.to(baseFogRef.current, { opacity: 0, duration: 0.14 }, 0.03);
-
-      render();
+      // First frame: the establishing shot at base camp (the master timeline's
+      // progress-0 state), so nothing changes when the timeline arrives.
+      world.setAttribute('viewBox', `${cam.x.toFixed(2)} ${cam.y.toFixed(2)} ${cam.w.toFixed(2)} ${cam.h.toFixed(2)}`);
+      publish(0);
     }, root);
+
+    /* The master timeline takes ~0.2 s to build on a desktop and ~1 s on a slow
+       phone (path sampling, camera keyframes, walk cycle), so it is built at the
+       first idle moment after the page has loaded rather than before its first
+       paint. Until then the static setup above already shows progress 0. */
+    const cancelBuild = reduced
+      ? () => {}
+      : whenIdle(
+          () => {
+            ctx.add(() => {
+          /* Summit celebration (time-based, not scrubbed): lift the flag, then keep waving */
+          let waving = false;
+          const startWave = () => {
+            waving = true;
+            celebration.tl?.kill();
+            celebration.tl = gsap
+              .timeline()
+              .to(raiseArmRef.current, { rotation: -14, duration: 0.85, ease: 'back.out(1.5)' })
+              .to(flagSwingRef.current, { skewY: -6, duration: 0.4, ease: 'power2.out' }, '<0.3')
+              .to(raiseArmRef.current, { rotation: 10, duration: 0.75, ease: 'sine.inOut', repeat: -1, yoyo: true })
+              .to(flagSwingRef.current, { skewY: 8, duration: 0.55, ease: 'sine.inOut', repeat: -1, yoyo: true }, '<');
+          };
+          const stopWave = () => {
+            waving = false;
+            celebration.tl?.kill();
+            celebration.tl = gsap
+              .timeline()
+              .to(raiseArmRef.current, { rotation: 70, duration: 0.45, ease: 'power2.in' })
+              .to(flagSwingRef.current, { skewY: 0, duration: 0.3 }, '<');
+          };
+
+          const render = () => {
+            const p = tl.progress();
+            if (p >= 0.975 && !waving) startWave();
+            else if (p < 0.955 && waving) stopWave();
+            world.setAttribute('viewBox', `${cam.x.toFixed(2)} ${cam.y.toFixed(2)} ${cam.w.toFixed(2)} ${cam.h.toFixed(2)}`);
+            // Parallax: distant layers sink slowly as we gain height
+            if (farARef.current) farARef.current.style.transform = `translate3d(0, ${(p * h * 0.1).toFixed(1)}px, 0)`;
+            if (farBRef.current) farBRef.current.style.transform = `translate3d(0, ${(p * h * 0.18).toFixed(1)}px, 0)`;
+            if (cloudSeaRef.current) {
+              cloudSeaRef.current.style.transform = `translate3d(${(-p * w * 0.06).toFixed(1)}px, ${(p * h * 0.04).toFixed(1)}px, 0)`;
+            }
+            worldCloudsRef.current?.setAttribute('transform', `translate(${(p * 180).toFixed(1)} 0)`);
+            publish(p);
+          };
+
+          /* Master timeline: one document-level trigger. The climb completes as the
+             Alumni section reaches the middle of the screen (the summit), then holds
+             there through the rest of the page. Pages without it fall back to the
+             site footer, then the full document. Re-evaluated on refresh. */
+          const climbEnd = () => {
+            const max = ScrollTrigger.maxScroll(window);
+            const alumni = document.getElementById('alumni');
+            if (alumni) {
+              const top = alumni.getBoundingClientRect().top + window.scrollY;
+              return clamp(top - window.innerHeight * 0.5, window.innerHeight, max);
+            }
+            const footer = document.querySelector('footer.panel-invert');
+            if (!footer) return max;
+            const footerTop = footer.getBoundingClientRect().top + window.scrollY;
+            return clamp(footerTop - window.innerHeight * 0.6, window.innerHeight, max);
+          };
+
+          const tl = gsap.timeline({
+            defaults: { ease: 'none' },
+            onUpdate: render,
+            scrollTrigger: {
+              start: 0,
+              end: climbEnd,
+              scrub: 0.6,
+              // measure after the page's pinned sections have added their scroll space
+              refreshPriority: -1,
+              // A refresh (route change, content resize) can interrupt the scrub's
+              // catch-up tween mid-way; snap straight to the true scroll progress.
+              onRefresh: (self) => {
+                self.animation?.progress(self.progress);
+              },
+            },
+          });
+
+          /* 1. Climber follows the trail path */
+          tl.to(climberRef.current, { motionPath: { path: trail, autoRotate: false }, duration: 1 }, 0);
+
+          /* 2. Walked trail lights up behind the climber (same path, same progress) */
+          tl.to(trailWalkRef.current, { attr: { 'stroke-dashoffset': 0 }, duration: 1 }, 0);
+
+          /* 3. Camera keyframes sampled from the same path */
+          for (let i = 1; i <= CAM_SAMPLES; i++) {
+            const c = cameraAt(i / CAM_SAMPLES);
+            tl.to(cam, { x: c.x, y: c.y, w: c.w, h: c.h, duration: 1 / CAM_SAMPLES }, (i - 1) / CAM_SAMPLES);
+          }
+
+          /* 4. Facing flips at each switchback (derived from the path) */
+          const FACE_SAMPLES = 240;
+          let prev = trail.getPointAtLength(0);
+          for (let i = 1; i <= FACE_SAMPLES; i++) {
+            const p = trail.getPointAtLength((L * i) / FACE_SAMPLES);
+            const dx = p.x - prev.x;
+            prev = p;
+            if (Math.abs(dx) < 1) continue;
+            const dir = dx > 0 ? 1 : -1;
+            if (dir !== facing) {
+              tl.set(climberFlipRef.current, { scaleX: dir }, (i - 1) / FACE_SAMPLES);
+              facing = dir;
+            }
+          }
+
+          /* 5. Walk cycle: repeats inside the timeline → scrubbed, never autoplayed */
+          // The walk stops at 0.95 so the climber stands still at the summit
+          const WALK_END = 0.95;
+          const step = WALK_END / WALK_STEPS;
+          tl.fromTo(legFrontRef.current, { rotation: -24 }, { rotation: 24, duration: step, repeat: WALK_STEPS - 1, yoyo: true, ease: 'sine.inOut', immediateRender: false }, 0);
+          tl.fromTo(legBackRef.current, { rotation: 24 }, { rotation: -24, duration: step, repeat: WALK_STEPS - 1, yoyo: true, ease: 'sine.inOut', immediateRender: false }, 0);
+          tl.fromTo(armRef.current, { rotation: 14 }, { rotation: -10, duration: step, repeat: WALK_STEPS - 1, yoyo: true, ease: 'sine.inOut', immediateRender: false }, 0);
+          tl.fromTo(bodyRef.current, { y: 0 }, { y: -1.4, duration: step / 2, repeat: WALK_STEPS * 2 - 1, yoyo: true, ease: 'sine.inOut', immediateRender: false }, 0);
+
+          /* 6. Zone cairns light up as the climber passes them */
+          ZONE_FRACTIONS.forEach((f, i) => {
+            if (i === 0) return;
+            tl.to(markerDotRefs.current[i], { attr: { r: 7, fill: '#FF6A13' }, duration: 0.008 }, f - 0.004);
+            tl.to(markerFlagRefs.current[i], { attr: { fill: '#FF6A13' }, duration: 0.008 }, f - 0.004);
+          });
+
+          /* 6b. Course signposts light up step by step as the climber reaches them */
+          COURSE_FRACTIONS.forEach((f, i) => {
+            tl.to(courseBoardRefs.current[i], { attr: { stroke: '#FF6A13' }, duration: 0.008 }, f - 0.004);
+            tl.to(courseStepRefs.current[i], { attr: { fill: '#FF6A13' }, duration: 0.008 }, f - 0.004);
+          });
+
+          /* 7. On arrival the climber stops, raises an arm and the flag rises */
+          tl.to(legFrontRef.current, { rotation: 0, duration: 0.01 }, WALK_END);
+          tl.to(legBackRef.current, { rotation: 0, duration: 0.01 }, WALK_END);
+          tl.to(bodyRef.current, { y: 0, duration: 0.01 }, WALK_END);
+          tl.set(climberFlipRef.current, { scaleX: 1 }, WALK_END);
+          tl.to(armRef.current, { opacity: 0, duration: 0.01 }, WALK_END);
+          /* The flag arm appears, holding the flag low; the lift and the wave are the
+             time-based celebration above (render() starts it on arrival) */
+          tl.to(raiseArmRef.current, { opacity: 1, duration: 0.005 }, WALK_END);
+
+          /* 7b. Course signposts fade in once zoomed in on the climber, out for the panorama */
+          tl.to(coursesRef.current, { opacity: 1, duration: 0.08 }, 0.06);
+          tl.to(coursesRef.current, { opacity: 0, duration: 0.06 }, 0.9);
+
+          /* 8. Atmosphere: dawn → day → sunrise gold at the summit */
+          tl.to(veilRef.current, { opacity: 0, duration: 0.06 }, 0.01);
+          tl.to(starsRef.current, { opacity: 0, duration: 0.3 }, 0.05);
+          tl.to(nightTintRef.current, { opacity: 0, duration: 0.4 }, 0);
+          tl.to(nightRef.current, { opacity: 0, duration: 0.4 }, 0);
+          tl.to(skyDayRef.current, { opacity: 1, duration: 0.3 }, 0.12);
+          tl.to(skyGoldRef.current, { opacity: 1, duration: 0.35 }, 0.62);
+          tl.to(sunRef.current, { yPercent: -4, opacity: 1, duration: 0.45 }, 0.55);
+          tl.to(warmRef.current, { opacity: 0.5, duration: 0.45 }, 0.52);
+          tl.to(baseFogRef.current, { opacity: 0, duration: 0.14 }, 0.03);
+
+          render();
+            });
+            ScrollTrigger.refresh();
+          },
+          // after the page's load event, so it never competes with the hero's entrance
+          { timeout: 2500 }
+        );
 
     ScrollTrigger.refresh();
     // Re-measure once the route's enter transition has settled
     const settle = window.setTimeout(() => ScrollTrigger.refresh(), 700);
 
     return () => {
+      cancelBuild();
       window.clearTimeout(settle);
       celebration.tl?.kill();
       ctx.revert();

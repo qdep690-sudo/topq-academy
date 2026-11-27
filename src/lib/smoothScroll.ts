@@ -8,23 +8,35 @@
  * and scrubbed timelines stay in sync with the eased position.
  * Touch devices and reduced-motion users keep native scrolling.
  * All programmatic scrolling goes through scrollToY() so it never fights Lenis.
+ * Lenis is fetched on demand (App starts it once the main thread is idle), so
+ * it stays out of the entry bundle; until then scrolling is native.
  */
 
-import Lenis from 'lenis';
+import type Lenis from 'lenis';
 import 'lenis/dist/lenis.css';
 import { gsap, ScrollTrigger, prefersReducedMotion } from './anim';
 
 let lenis: Lenis | null = null;
+let starting: Promise<Lenis | null> | null = null;
 
-export const initSmoothScroll = (): Lenis | null => {
-  if (lenis || typeof window === 'undefined') return lenis;
-  if (prefersReducedMotion() || window.matchMedia('(pointer: coarse)').matches) return null;
+export const initSmoothScroll = (): Promise<Lenis | null> => {
+  if (lenis || typeof window === 'undefined') return Promise.resolve(lenis);
+  if (prefersReducedMotion() || window.matchMedia('(pointer: coarse)').matches) return Promise.resolve(null);
 
-  lenis = new Lenis({ lerp: 0.1, smoothWheel: true, wheelMultiplier: 1 });
-  lenis.on('scroll', ScrollTrigger.update);
-  gsap.ticker.add((time) => lenis?.raf(time * 1000));
-  gsap.ticker.lagSmoothing(0);
-  return lenis;
+  starting ??= import('lenis').then(
+    ({ default: LenisCtor }) => {
+      lenis = new LenisCtor({ lerp: 0.1, smoothWheel: true, wheelMultiplier: 1 });
+      lenis.on('scroll', ScrollTrigger.update);
+      gsap.ticker.add((time) => lenis?.raf(time * 1000));
+      gsap.ticker.lagSmoothing(0);
+      return lenis;
+    },
+    () => {
+      starting = null; // network error: native scrolling keeps working, a later call can retry
+      return null;
+    }
+  );
+  return starting;
 };
 
 export const getLenis = () => lenis;

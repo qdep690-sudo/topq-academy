@@ -3,10 +3,10 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --font-display: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-sans: 'Inter', 'Inter Fallback', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Inter', 'Inter Fallback', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-brand: 'Poppins', 'Inter', system-ui, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --font-mono: 'JetBrains Mono', 'JetBrains Mono Fallback', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
 /* ==========================================================================
@@ -98,6 +98,24 @@
   ::selection {
     background: color-mix(in srgb, var(--accent) 28%, transparent);
     color: var(--ink);
+  }
+}
+
+/* Entrance reveals (lib/anim.tsx): hidden until their tween is created as they
+   reach the trigger line; the tween's inline styles then take over.
+   Reduced motion: no tweens, so everything stays visible. */
+[data-reveal="self"],
+[data-reveal="children"] > *,
+[data-reveal="words"] [data-word] {
+  opacity: 0;
+  visibility: hidden;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal="self"],
+  [data-reveal="children"] > *,
+  [data-reveal="words"] [data-word] {
+    opacity: 1;
+    visibility: visible;
   }
 }
 
@@ -1407,7 +1425,7 @@
   position: relative;
   grid-area: 1 / 1;
   padding: 0 0.12em 0.14em; /* italic overhang + descenders */
-  font-family: 'Playfair Display', Georgia, 'Times New Roman', serif;
+  font-family: 'Playfair Display', 'Playfair Display Fallback', Georgia, 'Times New Roman', serif;
   font-style: italic;
   font-weight: 700;
   letter-spacing: -0.01em;
@@ -1417,7 +1435,9 @@
 /* each letter flips up from below the line, one after another */
 .hero-role-ch {
   display: inline-block;
-  opacity: 0;
+  /* not 0: every letter then counts as painted (edge-on and tiny) at load, so a
+     role flipping in seconds later never becomes the page's LCP element */
+  opacity: 0.001;
   transform-origin: 50% 100%;
   transform: translateY(0.45em) rotateX(-85deg);
   filter: blur(6px);
@@ -1822,6 +1842,8 @@
   stroke-dashoffset: 0;
 }
 .route-progress { display: none; }
+/* Courses hub (/courses): same card, sized by its content instead of the pinned rail */
+.route-card.route-card--hub { height: auto; min-height: 0; padding-bottom: 7rem; }
 
 @media (min-width: 1024px) {
   .route-rail {
@@ -2424,6 +2446,14 @@
   border-top: 1px solid var(--line-strong);
   transform: rotate(45deg);
 }
+/* Courses menu (NavCourses.tsx): same panel, opening from a link in the middle of the bar */
+.nb-panel--start {
+  left: -1.25rem;
+  right: auto;
+  width: 22rem;
+  transform-origin: 2.4rem top;
+}
+.nb-panel--start .nb-panel-head::before { right: auto; left: 2rem; }
 @keyframes nb-panel-in {
   from { opacity: 0; transform: translateY(-8px) scale(0.94); }
   to { opacity: 1; transform: none; }

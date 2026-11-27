@@ -9,7 +9,9 @@
  * - useParallax   subtle scroll-linked drift for ornaments
  *
  * All primitives respect prefers-reduced-motion and clean up their
- * ScrollTriggers on unmount (safe across SPA route changes).
+ * tweens / ScrollTriggers on unmount (safe across SPA route changes).
+ * Reveal and SplitWords start hidden via CSS ([data-reveal] in index.css) and
+ * build their tween only when they reach the trigger line (whenInView).
  */
 
 import React, { useLayoutEffect, useRef } from 'react';
@@ -33,6 +35,101 @@ export const refreshScrollTriggers = () => {
 };
 
 export { gsap, ScrollTrigger, MotionPathPlugin };
+
+/* ------------------------------------------------------------------ */
+/* Entrance scheduling                                                 */
+/* ------------------------------------------------------------------ */
+
+/*
+ * <Reveal> and <SplitWords> used to create their tween + a ScrollTrigger on
+ * mount. GSAP reads each target's computed style to do that, so a page with
+ * dozens of reveals forced dozens of full style recalculations in one commit
+ * (~1 s on a mid-range phone). Now an element starts hidden by CSS
+ * ([data-reveal] rules in index.css) and its tween is created only when it
+ * reaches the trigger line, via one shared IntersectionObserver per line.
+ * Same trigger positions, same motion, much less work up front.
+ */
+
+interface PendingEntrance {
+  el: Element;
+  /** trigger line, % of the viewport height from the top ("top 86%" → 86) */
+  at: number;
+  run: () => void;
+}
+
+const pendingEntrances = new Set<PendingEntrance>();
+const pendingByEl = new Map<Element, PendingEntrance[]>();
+const entranceObservers = new Map<number, IntersectionObserver>();
+let sweepTimer = 0;
+
+/** "top 86%" → 86. Only the "top N%" form is used by these primitives. */
+const triggerLine = (start: string) => {
+  const m = /^top\s+(-?\d+(?:\.\d+)?)%$/.exec(start.trim());
+  return m ? +m[1] : 86;
+};
+
+const fireEntrance = (p: PendingEntrance) => {
+  if (!pendingEntrances.delete(p)) return;
+  const list = pendingByEl.get(p.el)?.filter((q) => q !== p) ?? [];
+  if (list.length) pendingByEl.set(p.el, list);
+  else {
+    pendingByEl.delete(p.el);
+    entranceObservers.get(p.at)?.unobserve(p.el);
+  }
+  if (!pendingEntrances.size) window.removeEventListener('scroll', onScrollSweep);
+  p.run();
+};
+
+/** Elements the visitor jumped past (a programmatic jump never intersects them) play once scrolling stops. */
+const sweep = () => {
+  const vh = window.innerHeight;
+  for (const p of [...pendingEntrances]) {
+    if (p.el.getBoundingClientRect().top < (vh * p.at) / 100) fireEntrance(p);
+  }
+};
+function onScrollSweep() {
+  window.clearTimeout(sweepTimer);
+  sweepTimer = window.setTimeout(sweep, 150);
+}
+
+const observerFor = (at: number) => {
+  let io = entranceObservers.get(at);
+  if (!io) {
+    io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          // past the line: on screen below it, or already scrolled above the viewport
+          if (!e.isIntersecting && e.boundingClientRect.bottom > 0) continue;
+          for (const p of pendingByEl.get(e.target) ?? []) if (p.at === at) fireEntrance(p);
+        }
+      },
+      // vertical line only (like ScrollTrigger): items off to the side still count
+      { rootMargin: `0px 100000px ${at - 100}% 100000px` }
+    );
+    entranceObservers.set(at, io);
+  }
+  return io;
+};
+
+/** Runs `run` once `el`'s top passes the `start` line ("top N%"). Returns a cancel function. */
+export const whenInView = (el: Element, start: string, run: () => void): (() => void) => {
+  const p: PendingEntrance = { el, at: triggerLine(start), run };
+  pendingEntrances.add(p);
+  pendingByEl.set(el, [...(pendingByEl.get(el) ?? []), p]);
+  if (pendingEntrances.size === 1) window.addEventListener('scroll', onScrollSweep, { passive: true });
+  observerFor(p.at).observe(el);
+  return () => {
+    if (!pendingEntrances.has(p)) return;
+    pendingEntrances.delete(p);
+    const list = pendingByEl.get(el)?.filter((q) => q !== p) ?? [];
+    if (list.length) pendingByEl.set(el, list);
+    else {
+      pendingByEl.delete(el);
+      entranceObservers.get(p.at)?.unobserve(el);
+    }
+    if (!pendingEntrances.size) window.removeEventListener('scroll', onScrollSweep);
+  };
+};
 
 /* ------------------------------------------------------------------ */
 /* <Reveal>                                                            */
@@ -68,37 +165,37 @@ export const Reveal: React.FC<RevealProps> = ({
     const el = ref.current;
     if (!el || prefersReducedMotion()) return;
 
-    const targets: gsap.TweenTarget =
-      stagger != null ? Array.from(el.children) : el;
+    // hidden by CSS ([data-reveal]) until it reaches the trigger line, then animated in
+    const ctx = gsap.context(() => {}, el);
+    const cancel = whenInView(el, start, () => {
+      const targets: gsap.TweenTarget = stagger != null ? Array.from(el.children) : el;
+      ctx.add(() => {
+        gsap.fromTo(
+          targets,
+          { autoAlpha: 0, y },
+          {
+            autoAlpha: 1,
+            y: 0,
+            duration,
+            delay,
+            ease: 'power3.out',
+            stagger: stagger ?? 0,
+            clearProps: 'transform',
+          }
+        );
+      });
+    });
 
-    const ctx = gsap.context(() => {
-      gsap.fromTo(
-        targets,
-        { autoAlpha: 0, y },
-        {
-          autoAlpha: 1,
-          y: 0,
-          duration,
-          delay,
-          ease: 'power3.out',
-          stagger: stagger ?? 0,
-          clearProps: 'transform',
-          scrollTrigger: {
-            trigger: el,
-            start,
-            once: true,
-          },
-        }
-      );
-    }, el);
-
-    return () => ctx.revert();
+    return () => {
+      cancel();
+      ctx.revert();
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const Comp = Tag as React.ElementType;
   return (
-    <Comp ref={ref} {...rest}>
+    <Comp ref={ref} data-reveal={stagger != null ? 'children' : 'self'} {...rest}>
       {children}
     </Comp>
   );
@@ -117,6 +214,13 @@ interface SplitWordsProps {
   as?: keyof React.JSX.IntrinsicElements;
   delay?: number;
   start?: string;
+  /**
+   * Where each word starts, as % of its height below its mask (default 115 =
+   * fully hidden). A word that first paints fully masked has no visible area,
+   * so the browser never counts it for LCP; the homepage headline starts
+   * partly inside the mask so it does.
+   */
+  fromYPercent?: number;
 }
 
 export const SplitWords: React.FC<SplitWordsProps> = ({
@@ -126,6 +230,7 @@ export const SplitWords: React.FC<SplitWordsProps> = ({
   as: Tag = 'span',
   delay = 0,
   start = 'top 88%',
+  fromYPercent = 115,
 }) => {
   const ref = useRef<HTMLElement | null>(null);
 
@@ -133,24 +238,30 @@ export const SplitWords: React.FC<SplitWordsProps> = ({
     const el = ref.current;
     if (!el || prefersReducedMotion()) return;
 
-    const words = el.querySelectorAll<HTMLElement>('[data-word]');
-    const ctx = gsap.context(() => {
-      gsap.fromTo(
-        words,
-        { yPercent: 115, autoAlpha: 0 },
-        {
-          yPercent: 0,
-          autoAlpha: 1,
-          duration: 0.85,
-          delay,
-          ease: 'power4.out',
-          stagger: 0.05,
-          scrollTrigger: { trigger: el, start, once: true },
-        }
-      );
-    }, el);
+    // words are hidden by CSS ([data-reveal="words"]) until the line reaches the trigger
+    const ctx = gsap.context(() => {}, el);
+    const cancel = whenInView(el, start, () => {
+      const words = el.querySelectorAll<HTMLElement>('[data-word]');
+      ctx.add(() => {
+        gsap.fromTo(
+          words,
+          { yPercent: fromYPercent, autoAlpha: 0 },
+          {
+            yPercent: 0,
+            autoAlpha: 1,
+            duration: 0.85,
+            delay,
+            ease: 'power4.out',
+            stagger: 0.05,
+          }
+        );
+      });
+    });
 
-    return () => ctx.revert();
+    return () => {
+      cancel();
+      ctx.revert();
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [text]);
 
@@ -160,7 +271,7 @@ export const SplitWords: React.FC<SplitWordsProps> = ({
   return (
     // One copy of the text: the animated words themselves (with their spaces), so
     // search engines and screen readers read the heading once, not twice.
-    <Comp ref={ref} className={className}>
+    <Comp ref={ref} className={className} data-reveal="words">
       {words.map((word, i) => (
         <span
           key={i}

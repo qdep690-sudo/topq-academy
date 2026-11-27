@@ -41,6 +41,7 @@ export const PageHero: React.FC<PageHeroProps> = ({
 
         <h1 className="font-display mt-6 text-4xl sm:text-6xl font-bold tracking-tight leading-[1.06] text-ink">
           <SplitWords text={titleLine1} />
+          {/* the space keeps the two lines as separate words in the H1's text */}{' '}
           <br />
           <SplitWords text={titleLine2} delay={0.15} wordClassName={() => 'text-aurora'} />
         </h1>

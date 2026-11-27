@@ -11,6 +11,7 @@ import React, { useState, useEffect } from 'react';
 import { X, CheckCircle2, ShieldCheck, Sparkles, GraduationCap } from 'lucide-react';
 import { getSupabase } from '../lib/supabase';
 import { useAuth } from '../context/AuthContext';
+import { trackEvent } from '../lib/analytics';
 
 interface EnrollModalProps {
   isOpen: boolean;
@@ -50,6 +51,10 @@ export const EnrollModal: React.FC<EnrollModalProps> = ({
     }
   }, [defaultTrack, profile, isOpen]);
 
+  useEffect(() => {
+    if (isOpen) trackEvent('enquiry_open', { form: 'enroll', course: defaultTrack });
+  }, [isOpen, defaultTrack]);
+
   if (!isOpen) return null;
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -86,6 +91,7 @@ export const EnrollModal: React.FC<EnrollModalProps> = ({
       if (error) {
         console.warn('Enrollment db warning:', error.message);
       }
+      trackEvent('generate_lead', { form: 'enroll', course: courseTrack });
       setIsSubmitted(true);
       if (onSuccess) onSuccess();
     } catch (err: any) {

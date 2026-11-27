@@ -11,8 +11,10 @@
  *    of the arrow tip as a flare. A point light rides with it.
  *  - Mark: the TopQ mark as real geometry (clearcoat tile, torus bowl, stem,
  *    extruded arrow), each part driven by the intro timeline.
- *  - Welcome: "WELCOME TO TOPQ ACADEMY" as extruded Poppins letters that flip
- *    up from their baseline, then recede into depth as the HTML headline lands.
+ *  - Welcome (optional): "WELCOME TO TOPQ ACADEMY" as extruded Poppins letters
+ *    that flip up from their baseline, then recede into depth. The hero shows
+ *    its HTML copy immediately (LCP), so the line plays after the mark, in an
+ *    area the hero reserves for it (anchors.title; null = no room, not drawn).
  *  - CameraRig: opening dolly, pointer parallax, and the scroll fly-through
  *    into the bowl of the q.
  *
@@ -21,9 +23,9 @@
  * welcome line sit (anchors), so the 3D always lines up with the HTML copy.
  */
 
-import React, { Suspense, useEffect, useMemo, useRef } from 'react';
+import React, { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame, useLoader, useThree } from '@react-three/fiber';
-import { Environment, Lightformer, RoundedBox, Trail } from '@react-three/drei';
+import { Environment, Lightformer, PerformanceMonitor, RoundedBox, Trail } from '@react-three/drei';
 import { EffectComposer, Bloom, Vignette } from '@react-three/postprocessing';
 import * as THREE from 'three';
 import { FontLoader, type Font } from 'three/examples/jsm/loaders/FontLoader.js';
@@ -246,9 +248,10 @@ function LightTrail() {
 /* ------------------------------------------------------------------ */
 
 const WELCOME = 'WELCOME TO TOPQ ACADEMY';
+const WELCOME_FONT = '/fonts/poppins-bold.typeface.json';
 
 function Welcome() {
-  const font = useLoader(FontLoader, '/fonts/poppins-bold.typeface.json') as Font;
+  const font = useLoader(FontLoader, WELCOME_FONT) as Font;
   const group = useRef<THREE.Group>(null!);
   const refs = useRef<(THREE.Mesh | null)[]>([]);
   const tmp = useMemo(() => new THREE.Vector3(), []);
@@ -290,7 +293,11 @@ function Welcome() {
     const I = brandState.intro;
     const a = brandState.anchors.title;
     const g = group.current;
-    if (!a) return;
+    if (!a) {
+      // no dedicated area on this screen (anchors.title = null): never drawn
+      g.visible = false;
+      return;
+    }
     const out = I.welcomeOut;
     toWorld(a.x, a.y, tmp);
     const scale = pxToWorld(a.w) / layout.width;
@@ -505,13 +512,28 @@ export interface BrandRevealSceneProps {
   active: boolean;
   /** lighter rendering on small / low-power devices */
   low: boolean;
+  /** render the extruded "WELCOME TO TOPQ ACADEMY" line (loads a 25 KB typeface) */
+  welcome?: boolean;
 }
 
-export default function BrandRevealScene({ active, low }: BrandRevealSceneProps) {
+/**
+ * Adaptive quality: 2 = full (bloom + vignette, sharp DPR), 1 = DPR capped at 1,
+ * 0 = also no post-processing (the `low` look). Steps down only while the
+ * frame rate stays low, so capable GPUs always get the full scene.
+ */
+type Quality = 0 | 1 | 2;
+
+export default function BrandRevealScene({ active, low, welcome = false }: BrandRevealSceneProps) {
+  const [quality, setQuality] = useState<Quality>(2);
+  // fetch the welcome typeface alongside the scene start-up, so it is ready by the time the line plays
+  useEffect(() => {
+    if (welcome) useLoader.preload(FontLoader, WELCOME_FONT);
+  }, [welcome]);
+  const maxDpr = quality < 2 ? 1 : low ? 1.25 : 1.75;
   return (
     <Canvas
       className="hero-canvas"
-      dpr={[1, low ? 1.25 : 1.75]}
+      dpr={[1, maxDpr]}
       frameloop={active ? 'always' : 'never'}
       camera={{ position: [0, 0, REST_Z + 5.5], fov: FOV, near: 0.05, far: 80 }}
       gl={{ antialias: !low, powerPreference: 'high-performance' }}
@@ -534,13 +556,23 @@ export default function BrandRevealScene({ active, low }: BrandRevealSceneProps)
       <Dust count={low ? 350 : 900} />
       <Mark />
       <LightTrail />
-      <Suspense fallback={null}>
-        <Welcome />
-        <ReadySignal />
-      </Suspense>
+      {/* the intro never waits for the typeface: the line joins whenever it has loaded */}
+      {welcome && (
+        <Suspense fallback={null}>
+          <Welcome />
+        </Suspense>
+      )}
+      <ReadySignal />
       <CameraRig />
 
-      {!low && (
+      <PerformanceMonitor
+        flipflops={2}
+        onDecline={() => setQuality((q) => (q > 0 ? ((q - 1) as Quality) : q))}
+        onIncline={() => setQuality((q) => (q < 2 ? ((q + 1) as Quality) : q))}
+        onFallback={() => setQuality(0)}
+      />
+
+      {!low && quality > 0 && (
         <EffectComposer multisampling={0}>
           <Bloom mipmapBlur intensity={0.6} luminanceThreshold={0.6} luminanceSmoothing={0.25} />
           <Vignette offset={0.28} darkness={0.75} />

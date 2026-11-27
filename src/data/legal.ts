@@ -7,8 +7,11 @@
  *
  * Published 20 Nov 2026. Written from what the website actually
  * does today: the enquiry, guidance and enrolment forms, student accounts
- * (Supabase), hosting (Vercel), Google Fonts, WhatsApp links and browser
- * local storage. No analytics or tracking is installed at the time of writing.
+ * (Supabase), hosting (Vercel), WhatsApp links and browser local storage.
+ * 27 Nov 2026: fonts are now served from our own domain (no Google Fonts).
+ * Analytics: the Privacy Policy follows src/data/analytics.ts. With no GA4
+ * Measurement ID it says no analytics are used; once an ID and its go-live
+ * date are set, it describes Google Analytics and shows that date.
  *
  * Anything the website cannot tell us (legal entity, fees, refunds, retention,
  * grievance contact, governing law...) is written as "[TO CONFIRM: ...]".
@@ -21,6 +24,11 @@
  */
 
 import { ADDRESS, EMAIL, PHONE_DISPLAY } from './contact.ts';
+import { ANALYTICS_POLICY_DATE, analyticsEnabled } from './analytics.ts';
+
+/** Privacy Policy text revised on 27 Nov 2026 (web fonts now self-hosted). */
+const PRIVACY_REVISED = '27 November 2026';
+const GA = analyticsEnabled();
 
 export interface LegalSection {
   heading: string;
@@ -61,7 +69,7 @@ export const LEGAL_PAGES: LegalPage[] = [
     slug: 'privacy-policy',
     path: '/privacy-policy',
     published: true,
-    lastUpdated: '20 November 2026',
+    lastUpdated: GA ? ANALYTICS_POLICY_DATE : PRIVACY_REVISED,
     titleLine1: 'Privacy',
     titleLine2: 'Policy',
     shortName: 'Privacy Policy',
@@ -90,10 +98,12 @@ export const LEGAL_PAGES: LegalPage[] = [
       {
         heading: 'Information collected automatically',
         items: [
-          'We do not currently use analytics, advertising or tracking cookies on this website.',
+          GA
+            ? 'We use Google Analytics 4 to understand how the website is used: which pages are visited, how visitors arrive (for example from a search engine or a link), the type of device and browser, approximate location (city or region, not your exact address) and actions such as clicking a call, WhatsApp or enquiry button or submitting a form. Google Analytics uses cookies and similar identifiers to do this. We do not send your name, email address or phone number to Google Analytics. We do not use advertising or remarketing cookies.'
+            : 'We do not currently use analytics, advertising or tracking cookies on this website.',
           "Your browser's local storage keeps your light or dark theme choice and, if you sign in, your sign-in session and basic profile so that you stay signed in. This information stays on your device until you sign out or clear your browser data.",
           'Our hosting provider processes technical information such as your IP address, browser type and the pages you request, to deliver the website and protect it from abuse.',
-          'The fonts on this website are loaded from Google Fonts, so your browser connects to Google servers, which receive your IP address.',
+          'The fonts on this website are served from our own website, so loading them does not connect your browser to Google Fonts or any other third party.',
         ],
       },
       {
@@ -114,7 +124,8 @@ export const LEGAL_PAGES: LegalPage[] = [
         heading: 'Who we share it with',
         items: [
           'Authorised TopQ Academy staff who handle admissions, counselling and student support. Staff may export enquiry records to spreadsheets for follow-up.',
-          'Service providers that run the website for us and process data on our behalf: Supabase (database and student accounts), Vercel (website hosting) and Google (web fonts).',
+          'Service providers that run the website for us and process data on our behalf: Supabase (database and student accounts) and Vercel (website hosting).',
+          ...(GA ? ['Google, which provides Google Analytics and processes website usage information for us.'] : []),
           "WhatsApp (Meta), when you choose to contact us on WhatsApp. That conversation is also covered by WhatsApp's own privacy policy.",
           "Hiring partner companies: as part of placement support, we share enrolled students' résumés, project portfolios and contact details with hiring partners for interview referrals.",
           'Government or law-enforcement authorities, when the law requires it.',
@@ -132,6 +143,16 @@ export const LEGAL_PAGES: LegalPage[] = [
           'We keep personal information only for as long as we need it for the purposes described in this policy, or for as long as the law requires.',
         ],
       },
+      ...(GA
+        ? [
+            {
+              heading: 'Analytics choices',
+              paragraphs: [
+                'You can block or delete analytics cookies in your browser settings, or install the Google Analytics opt-out browser add-on, and the website will keep working normally. Google processes analytics data under its own privacy policy, on servers that may be outside India.',
+              ],
+            },
+          ]
+        : []),
       {
         heading: 'Your choices and rights',
         paragraphs: [
@@ -266,9 +287,21 @@ const pageText = (p: LegalPage) =>
 export function legalPageProblems(p: LegalPage): string[] {
   const problems: string[] = [];
   if (!p.lastUpdated) problems.push('lastUpdated is empty');
+  else if (!legalLastModified(p)) problems.push(`lastUpdated "${p.lastUpdated}" is not a date like "1 December 2026"`);
   const open = pageText(p).split(REVIEW_MARKER).length - 1;
   if (open) problems.push(`${open} "${REVIEW_MARKER} ...]" marker(s) still in the text`);
   return problems;
 }
 
 export const findLegalPage = (path: string) => LEGAL_PAGES.find((p) => p.path === path);
+
+const MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
+
+/** `lastUpdated` ("20 November 2026") as an ISO date for the sitemap, or undefined if it isn't one. */
+export function legalLastModified(p: LegalPage): string | undefined {
+  const m = /^(\d{1,2}) ([A-Za-z]+) (\d{4})$/.exec(p.lastUpdated.trim());
+  const month = m ? MONTHS.indexOf(m[2].toLowerCase()) + 1 : 0;
+  const day = m ? Number(m[1]) : 0;
+  if (!m || !month || day < 1 || day > 31) return undefined;
+  return `${m[3]}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+}

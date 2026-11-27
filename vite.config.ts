@@ -2,13 +2,28 @@ import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import path from 'path';
 import {defineConfig} from 'vite';
+import {clientLogs} from './scripts/clientLogs.ts';
 
 export default defineConfig(() => {
   return {
-    plugins: [react(), tailwindcss()],
+    plugins: [react(), tailwindcss(), clientLogs()],
     resolve: {
       alias: {
         '@': path.resolve('.'),
+      },
+    },
+    build: {
+      rolldownOptions: {
+        output: {
+          // Stable vendor chunks: they change only when a dependency is upgraded, so
+          // returning visitors keep them cached across site deploys.
+          codeSplitting: {
+            groups: [
+              { name: 'react-vendor', test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/, priority: 20 },
+              { name: 'gsap', test: /node_modules[\\/]gsap[\\/]/, priority: 15 },
+            ],
+          },
+        },
       },
     },
     server: {

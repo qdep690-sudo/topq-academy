@@ -18,11 +18,16 @@
  *    When you edit a published post substantially, update `dateModified`.
  */
 
+import type { OgImage } from './ogImage.ts';
+
 export interface BlogSection {
   heading: string;
   paragraphs?: string[];
   items?: string[];
 }
+
+/** Phase 4 topic clusters. */
+export type BlogCluster = 'genai' | 'ml' | 'data' | 'careers' | 'projects';
 
 export interface BlogPost {
   slug: string;
@@ -42,7 +47,13 @@ export interface BlogPost {
   category: string;
   /** Slug of the related course in src/data/courses.ts. */
   relatedCourse: string;
+  /** Topic cluster (drives "More Guides" and the guides shown on course pages). */
+  cluster: BlogCluster;
+  /** The search phrase this post is written for (reference only, not output). */
+  primaryKeyword: string;
   sections: BlogSection[];
+  /** Page-specific social preview image; omit to use the site default (src/seo/routes.ts). */
+  ogImage?: OgImage;
 }
 
 export const BLOG_INDEX = {
@@ -60,6 +71,8 @@ export const BLOG_INDEX = {
 export const BLOG_POSTS: BlogPost[] = [
   {
     slug: 'how-to-become-a-generative-ai-engineer',
+    cluster: 'genai',
+    primaryKeyword: 'how to become a generative AI engineer',
     published: true,
     datePublished: '2026-11-21',
     dateModified: '2026-11-21',
@@ -137,6 +150,8 @@ export const BLOG_POSTS: BlogPost[] = [
   },
   {
     slug: 'what-are-ai-agents',
+    cluster: 'genai',
+    primaryKeyword: 'what are AI agents',
     published: true,
     datePublished: '2026-11-21',
     dateModified: '2026-11-21',
@@ -210,6 +225,8 @@ export const BLOG_POSTS: BlogPost[] = [
   },
   {
     slug: 'ai-engineer-vs-ml-engineer-vs-data-scientist',
+    cluster: 'careers',
+    primaryKeyword: 'AI engineer vs ML engineer vs data scientist',
     published: true,
     datePublished: '2026-11-21',
     dateModified: '2026-11-21',
@@ -281,6 +298,8 @@ export const BLOG_POSTS: BlogPost[] = [
   },
   {
     slug: 'data-science-vs-data-engineering',
+    cluster: 'data',
+    primaryKeyword: 'data science vs data engineering',
     published: true,
     datePublished: '2026-11-21',
     dateModified: '2026-11-21',
@@ -376,3 +395,23 @@ export function blogPostProblems(p: BlogPost): string[] {
   if (p.seoDescription.length > 170) problems.push(`seoDescription is ${p.seoDescription.length} chars (max 170)`);
   return problems;
 }
+
+/**
+ * Up to `n` other visible posts, closest topic first: same cluster, then same
+ * related course, then the other career comparisons, then newest.
+ */
+export function relatedPosts(post: BlogPost, visible: BlogPost[], n = 2): BlogPost[] {
+  const score = (p: BlogPost) =>
+    (p.cluster === post.cluster ? 4 : 0) +
+    (p.relatedCourse === post.relatedCourse ? 2 : 0) +
+    (/careers/i.test(p.category) && /careers/i.test(post.category) ? 1 : 0);
+  return visible
+    .filter((p) => p.slug !== post.slug)
+    .map((p, i) => ({ p, i, s: score(p) }))
+    .sort((a, b) => b.s - a.s || b.p.datePublished.localeCompare(a.p.datePublished) || a.i - b.i)
+    .slice(0, n)
+    .map((x) => x.p);
+}
+
+/** Visible posts that support a course page (its related course). */
+export const guidesForCourse = (courseSlug: string, visible: BlogPost[]) => visible.filter((p) => p.relatedCourse === courseSlug);

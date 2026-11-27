@@ -10,6 +10,7 @@
 import React, { useState, useEffect } from 'react';
 import { X, Send, CheckCircle2, ShieldCheck, BookOpen } from 'lucide-react';
 import { getSupabase } from '../lib/supabase';
+import { trackEvent } from '../lib/analytics';
 
 interface GuidanceModalProps {
   isOpen: boolean;
@@ -38,6 +39,10 @@ export const GuidanceModal: React.FC<GuidanceModalProps> = ({
       setError('');
     }
   }, [defaultTrack, isOpen]);
+
+  useEffect(() => {
+    if (isOpen) trackEvent('enquiry_open', { form: 'guidance', course: defaultTrack });
+  }, [isOpen, defaultTrack]);
 
   if (!isOpen) return null;
 
@@ -73,6 +78,7 @@ export const GuidanceModal: React.FC<GuidanceModalProps> = ({
         console.error('Error submitting guidance request:', err);
       }
     })();
+    trackEvent('generate_lead', { form: 'guidance', course: track });
     setSubmitted(true);
   };
 

@@ -20,9 +20,9 @@ export interface Certification {
 }
 
 export const CERTIFICATIONS: Certification[] = [
-  { provider: 'Anthropic', name: 'Claude Certified Architect – Professional', src: '/assets/certificates/anthropic-claude-architect.webp', width: 1000, height: 733 },
-  { provider: 'Microsoft', name: 'Microsoft Azure Fundamentals', src: '/assets/certificates/microsoft-azure-fundamentals.webp', width: 1000, height: 703 },
-  { provider: 'Google Cloud', name: 'Google Cloud Fundamentals: Core Infrastructure', src: '/assets/certificates/google-cloud-fundamentals.webp', width: 1000, height: 703 },
-  { provider: 'NVIDIA', name: 'Jetson AI Specialist', src: '/assets/certificates/nvidia-jetson-ai-specialist.webp', width: 754, height: 980 },
-  { provider: 'Amazon Web Services', name: 'AWS Certified Cloud Practitioner', src: '/assets/certificates/aws-cloud-practitioner.webp', width: 754, height: 979 },
+  { provider: 'Anthropic', name: 'Claude Certified Architect – Professional', src: '/assets/certificates/anthropic-claude-architect.webp', width: 819, height: 600 },
+  { provider: 'Microsoft', name: 'Microsoft Azure Fundamentals', src: '/assets/certificates/microsoft-azure-fundamentals.webp', width: 853, height: 600 },
+  { provider: 'Google Cloud', name: 'Google Cloud Fundamentals: Core Infrastructure', src: '/assets/certificates/google-cloud-fundamentals.webp', width: 853, height: 600 },
+  { provider: 'NVIDIA', name: 'Jetson AI Specialist', src: '/assets/certificates/nvidia-jetson-ai-specialist.webp', width: 462, height: 600 },
+  { provider: 'Amazon Web Services', name: 'AWS Certified Cloud Practitioner', src: '/assets/certificates/aws-cloud-practitioner.webp', width: 462, height: 600 },
 ];

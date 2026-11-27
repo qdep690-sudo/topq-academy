@@ -3,10 +3,11 @@
  * SPDX-License-Identifier: Apache-2.0
  *
  * TopQ Academy - HeroSection Component (Scene 01: the brand reveal)
- *  - With WebGL: a React Three Fiber scene (cinematic/BrandRevealScene). An
- *    orange light trail streaks through a dark space and draws the TopQ mark
- *    (bowl, stem, arrow fired like a flare); "WELCOME TO TOPQ ACADEMY" flips up
- *    in extruded letters, then recedes as the HTML headline and copy arrive.
+ *  - With WebGL: a React Three Fiber scene (cinematic/BrandRevealScene). The
+ *    animation comes first: an orange light trail streaks through a dark space
+ *    and draws the TopQ mark centre stage (bowl, stem, arrow fired like a
+ *    flare); "WELCOME TO TOPQ ACADEMY" flips up in extruded letters, then
+ *    recedes as the mark glides up and the HTML headline and copy arrive.
  *  - Wide screens (xl+): the frame holds while the visitor scrolls; the copy
  *    lifts away and the camera flies through the bowl of the q into light,
  *    then the frame hands over to the next section. Reverses on scroll-up.
@@ -20,10 +21,11 @@ import { ArrowRight } from 'lucide-react';
 import { Reveal, SplitWords, gsap, prefersReducedMotion } from '../lib/anim';
 import { HeroOrbit } from './HeroOrbit';
 import { HERO_ROLES, HeroCareerTags, HeroStats, useRoleCycle } from './HeroExtras';
+import { HERO_H1_LEAD, HERO_KICKER } from '../data/heroRoles';
 import { scrollToSection } from '../lib/sectionNav';
 import { BRAND_ORANGE } from './BrandLogo';
-import { brandState, resetBrandState } from '../cinematic/brandState';
-import { canUseWebGL, isLowPower } from '../cinematic/webgl';
+import { brandState } from '../cinematic/brandState';
+import { isLowPower, mayHaveWebGL } from '../cinematic/webgl';
 
 interface HeroSectionProps {
   onExploreTracks: () => void;
@@ -43,7 +45,7 @@ const HERO_START = 'top 400%';
  */
 const RoleRotator: React.FC<{ index: number; prev: number }> = ({ index, prev }) => (
   <span className="hero-roles">
-    <span className="sr-only">{HERO_ROLES.join(', ')}</span>
+    <span className="sr-only">{HERO_ROLES.join(', ')} </span>
     {HERO_ROLES.map((role, i) => {
       let n = 0; // running letter index, drives the stagger
       return (
@@ -85,6 +87,23 @@ const HeroEmblem: React.FC = () => (
 const BrandRevealScene = lazy(() => import('../cinematic/BrandRevealScene'));
 
 /**
+ * If the 3D scene can't run (no WebGL context, or its chunk failed to load),
+ * the hero switches to its CSS version instead of breaking the page.
+ */
+class SceneBoundary extends React.Component<{ onFail: () => void; children: React.ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  componentDidCatch() {
+    this.props.onFail();
+  }
+  render() {
+    return this.state.failed ? null : this.props.children;
+  }
+}
+
+/**
  * The welcome intro plays once per page load. Coming back to the homepage
  * (client-side navigation) or resizing shows the finished state; only a
  * full refresh resets this module flag and replays it.
@@ -114,8 +133,8 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onExploreTracks }) => 
 
   // 3D needs WebGL and motion; otherwise the CSS emblem version below is used.
   // Phones get the CSS emblem: the 3D scene (~1 MB, most of the main-thread time) delayed the hero there.
-  const [cine] = useState(
-    () => typeof window !== 'undefined' && window.matchMedia(CINE_MIN).matches && canUseWebGL() && !prefersReducedMotion()
+  const [cine, setCine] = useState(
+    () => typeof window !== 'undefined' && window.matchMedia(CINE_MIN).matches && mayHaveWebGL() && !prefersReducedMotion()
   );
   const [low] = useState(() => typeof window !== 'undefined' && isLowPower());
   const [wide, setWide] = useState(() => typeof window !== 'undefined' && window.matchMedia(WIDE).matches);
@@ -138,6 +157,12 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onExploreTracks }) => 
       window.clearTimeout(t);
     };
   }, [cine, skipIntro]);
+
+  // the scene couldn't start (no WebGL context / chunk failed): CSS version, copy right away
+  const sceneFailed = () => {
+    setCine(false);
+    setGo(true);
+  };
 
   const scrollToNext = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -169,7 +194,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onExploreTracks }) => 
       const s = stage.getBoundingClientRect();
       if (wide && logoAnchorRef.current) {
         const l = logoAnchorRef.current.getBoundingClientRect();
-        // the welcome moment: big mark centre stage, the line beneath it
+        // the welcome moment: big mark centre stage, the line beneath it (the copy isn't shown yet)
         brandState.anchors.introLogo = { x: s.width / 2, y: s.height * 0.4, w: Math.min(s.height * 0.21, 190) };
         brandState.anchors.title = { x: s.width / 2, y: s.height * 0.63, w: Math.min(s.width * 0.6, 960) };
         // resting place above the headline
@@ -185,11 +210,21 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onExploreTracks }) => 
     measure();
     const ro = new ResizeObserver(measure);
     if (stageRef.current) ro.observe(stageRef.current);
+    // the copy block can change height without the stage resizing (it moves the mark's anchor)
+    const copyBlock = logoAnchorRef.current?.parentElement;
+    if (copyBlock) ro.observe(copyBlock);
     document.fonts?.ready.then(measure);
     window.addEventListener('resize', measure);
+    // the route's enter animation slides the page (not the sticky navbar) for a moment:
+    // measure again once it has finished, so the navbar–mark gap is the real one
+    const onAnimEnd = (e: AnimationEvent) => {
+      if ((e.target as Element | null)?.classList?.contains('page-enter')) measure();
+    };
+    document.addEventListener('animationend', onAnimEnd);
     return () => {
       ro.disconnect();
       window.removeEventListener('resize', measure);
+      document.removeEventListener('animationend', onAnimEnd);
     };
   }, [cine, wide]);
 
@@ -214,39 +249,55 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onExploreTracks }) => 
     };
   }, [cine]);
 
+  /* ---- Scene 01 intro (3D): the light trail draws the mark, then WELCOME ---- */
+  useLayoutEffect(() => {
+    if (!cine || !go || prefersReducedMotion()) return;
+    const I = brandState.intro;
+    const replay = introPlayed;
+    introPlayed = true;
+    Object.keys(I).forEach((k) => {
+      I[k as keyof typeof I] = 0;
+    });
+    if (replay) {
+      finishIntro();
+      return;
+    }
+    // 0–2.6s the light trail builds the mark · 2.5s WELCOME rises and holds
+    // ~4.9s the welcome recedes as the mark glides up · 5.7s the content arrives
+    const intro = gsap
+      .timeline({ delay: 0.25 })
+      .to(I, { camera: 1, duration: 3.4, ease: 'power2.out' }, 0)
+      .to(I, { trail: 1, duration: 1.4, ease: 'power2.inOut' }, 0)
+      .to(I, { tile: 1, duration: 0.9, ease: 'back.out(1.5)' }, 0.8)
+      .to(I, { bowl: 1, duration: 0.6, ease: 'power1.inOut' }, 1.4)
+      .to(I, { stem: 1, duration: 0.3, ease: 'power2.out' }, 2.0)
+      .to(I, { arrow: 1, duration: 0.55, ease: 'power3.out' }, 2.3)
+      .to(I, { burst: 1, duration: 1.1, ease: 'power2.out' }, 2.35)
+      .to(I, { welcome: 1, duration: 1.3, ease: 'power1.out' }, 2.5)
+      .to(I, { welcomeOut: 1, duration: 0.8, ease: 'power2.in' }, 4.85)
+      .to(I, { settle: 1, duration: 1.15, ease: 'power3.inOut' }, 4.85);
+
+    // impatient visitors: any interaction fast-forwards the intro
+    const events = ['wheel', 'touchstart', 'keydown', 'pointerdown'];
+    const hurry = () => {
+      intro.timeScale(4);
+      events.forEach((ev) => window.removeEventListener(ev, hurry));
+    };
+    events.forEach((ev) => window.addEventListener(ev, hurry, { passive: true }));
+    return () => {
+      events.forEach((ev) => window.removeEventListener(ev, hurry));
+      // leave the mark finished (not half-built) if the hero unmounts mid-intro
+      intro.kill();
+      finishIntro();
+    };
+  }, [cine, go]);
+
   useLayoutEffect(() => {
     const root = rootRef.current;
     if (!root || prefersReducedMotion() || !go) return;
     const ctx = gsap.context(() => {
       if (cine) {
-        /* ---- Scene 01 intro: the light trail draws the mark, then WELCOME ---- */
-        resetBrandState();
-        const I = brandState.intro;
-        const replay = introPlayed;
-        introPlayed = true;
-        if (replay) finishIntro();
-        // 0–2.6s the light trail builds the mark · 2.5s WELCOME rises and holds
-        // ~4.9s the welcome recedes as the mark glides up · 5.7s the content arrives
-        const intro = gsap
-          .timeline({ delay: 0.25, paused: replay })
-          .to(I, { camera: 1, duration: 3.4, ease: 'power2.out' }, 0)
-          .to(I, { trail: 1, duration: 1.4, ease: 'power2.inOut' }, 0)
-          .to(I, { tile: 1, duration: 0.9, ease: 'back.out(1.5)' }, 0.8)
-          .to(I, { bowl: 1, duration: 0.6, ease: 'power1.inOut' }, 1.4)
-          .to(I, { stem: 1, duration: 0.3, ease: 'power2.out' }, 2.0)
-          .to(I, { arrow: 1, duration: 0.55, ease: 'power3.out' }, 2.3)
-          .to(I, { burst: 1, duration: 1.1, ease: 'power2.out' }, 2.35)
-          .to(I, { welcome: 1, duration: 1.3, ease: 'power1.out' }, 2.5)
-          .to(I, { welcomeOut: 1, duration: 0.8, ease: 'power2.in' }, 4.85)
-          .to(I, { settle: 1, duration: 1.15, ease: 'power3.inOut' }, 4.85);
-
-        // impatient visitors: any interaction fast-forwards the intro
-        const hurry = () => {
-          intro.timeScale(4);
-          ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach((ev) => window.removeEventListener(ev, hurry));
-        };
-        ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach((ev) => window.addEventListener(ev, hurry, { passive: true }));
-
+        brandState.scroll = 0;
         if (wide) {
           /* ---- scroll: copy lifts away, camera flies through the q, light floods, frame hands over ---- */
           gsap
@@ -274,7 +325,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onExploreTracks }) => 
             scrollTrigger: { trigger: '.hero-stage3d', start: 'top top', end: 'bottom top', scrub: 0.6 },
           });
         }
-        return () => ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach((ev) => window.removeEventListener(ev, hurry));
+        return;
       }
 
       /* ---- fallback: the CSS mark assembles and fires its arrow (once per page load) ---- */
@@ -297,7 +348,6 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onExploreTracks }) => 
         gsap.fromTo('.hero-orbit', { autoAlpha: 1 }, { autoAlpha: 0, ease: 'power1.in', scrollTrigger: scrub });
         gsap.fromTo('.hero-lift', { y: 0, autoAlpha: 1 }, { y: -140, autoAlpha: 0, ease: 'power1.in', scrollTrigger: { ...scrub, end: 'bottom 25%' } });
       }
-      return undefined;
     }, root);
     return () => ctx.revert();
   }, [cine, wide, go]);
@@ -317,9 +367,11 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onExploreTracks }) => 
 
         {cine ? (
           <div ref={stageRef} className={`hero-stage3d ${cineWide ? 'hero-stage3d--full' : 'hero-stage3d--top'}`} aria-hidden="true">
-            <Suspense fallback={null}>
-              <BrandRevealScene active={active} low={low} />
-            </Suspense>
+            <SceneBoundary onFail={sceneFailed}>
+              <Suspense fallback={null}>
+                <BrandRevealScene active={active} low={low} welcome />
+              </Suspense>
+            </SceneBoundary>
           </div>
         ) : (
           <HeroOrbit />
@@ -339,16 +391,16 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onExploreTracks }) => 
           {/* remounts when the scene is ready, so every reveal plays after the welcome */}
           <div key={go ? 'go' : 'wait'} className={go ? undefined : 'invisible'}>
             <Reveal start={HERO_START} y={8} delay={copyAt - 0.15} className="hero-kicker" data-hero-copy>
-              <span>TOPq Academy</span>
+              <span>{HERO_KICKER[0]}</span>
               <span aria-hidden="true" className="hero-kicker-dot" />
-              <span>AI Engineering &amp; Technology</span>
+              <span>{HERO_KICKER[1]}</span>
             </Reveal>
 
             <h1 ref={titleRef} data-hero-copy className="hero-headline">
-              <span className="sr-only">Welcome to TOPq Academy. </span>
+              <span className="sr-only">{HERO_H1_LEAD} </span>
               <span className="block">
                 <SplitWords start={HERO_START} text="Become a" delay={copyAt} />
-              </span>
+              </span>{' '}
               <Reveal as="span" start={HERO_START} delay={copyAt + 0.15} y={18} className="block">
                 <RoleRotator index={cycle.index} prev={cycle.prev} />
               </Reveal>

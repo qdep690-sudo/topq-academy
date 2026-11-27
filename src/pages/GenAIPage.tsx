@@ -14,12 +14,16 @@ import { EnrollModal } from '../components/EnrollModal';
 import { PageHero } from '../components/PageHero';
 import { Band } from '../components/Band';
 import { Sparkles, GraduationCap, ArrowRight } from 'lucide-react';
-import { useRouter } from '../lib/router';
+import { Link } from '../lib/router';
+import { COURSES, coursePath } from '../data/courses';
+
+/** Syllabus = curriculum section of the Generative AI course page; this page's pathway cards if it isn't live. */
+const genAiCourse = COURSES.find((c) => c.slug === 'generative-ai-agents' && (c.published || import.meta.env.DEV));
+const SYLLABUS_HREF = genAiCourse ? `${coursePath(genAiCourse)}#curriculum` : '/genai#tracks';
 
 export const GenAIPage: React.FC = () => {
   const [isEnrollOpen, setIsEnrollOpen] = useState(false);
   const [selectedTrack, setSelectedTrack] = useState('Gen AI & Multi-Agent Engineering');
-  const { navigate } = useRouter();
 
   const handleOpenEnroll = (track?: string) => {
     if (track) setSelectedTrack(track);
@@ -43,13 +47,11 @@ export const GenAIPage: React.FC = () => {
           <span>Enroll in 12-Week Cohort</span>
         </button>
 
-        <button
-          onClick={() => navigate('/curriculum')}
-          className="btn btn-ghost surface-raised !border-0"
-        >
+        {/* The 12-week module list lives on the Generative AI course page */}
+        <Link href={SYLLABUS_HREF} className="btn btn-ghost surface-raised !border-0">
           <span>Explore 12-Week Syllabus</span>
           <ArrowRight className="w-4 h-4" />
-        </button>
+        </Link>
       </PageHero>
 
       {/* Pathways Overview */}

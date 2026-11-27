@@ -7,8 +7,7 @@
  * high-performance 3D Mountain ascent engine, Supabase authentication, and Excel export.
  */
 
-import React, { useState, useEffect, useCallback, lazy, Suspense } from 'react';
-import type { ComponentType } from 'react';
+import React, { useState, useEffect, useCallback, Suspense } from 'react';
 import { MountainBackground } from './components/MountainBackground';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
@@ -23,37 +22,21 @@ import { AuthProvider } from './context/AuthContext';
 import { refreshScrollTriggers } from './lib/anim';
 import { scrollToSection } from './lib/sectionNav';
 import { initSmoothScroll } from './lib/smoothScroll';
-import { resolveSeo } from './seo/routes';
+import { whenIdle } from './lib/idle';
+import { NOT_FOUND, resolveSeo } from './seo/routes';
 import { applySeo } from './seo/applySeo';
 import { COURSES, findCourse } from './data/courses';
 import { findLegalPage } from './data/legal';
 import { BLOG_INDEX, BLOG_POSTS, findBlogPost } from './data/blog';
+import { ABOUT, ADMISSIONS, CONTACT, COURSES_HUB, TRAINERS_PAGE } from './data/sitePages';
+import { initAnalytics, trackPageView } from './lib/analytics';
 
 // Pages
-import { HomePage } from './pages/HomePage';
+import { HomePage, HomeSections } from './pages/HomePage';
+import { lazyPage } from './lib/lazyPage';
 // Secondary routes load on demand, so the home page doesn't download admin-only code
 // (xlsx export, Supabase client, auth forms) on first visit.
 
-/**
- * A lazily loaded page that can also be loaded ahead of time. Once preload()
- * has finished, the page renders synchronously (no Suspense fallback), which
- * is what lets the router swap pages in one commit without a blank frame.
- */
-function lazyPage<P extends object>(load: () => Promise<ComponentType<P>>) {
-  let Loaded: ComponentType<P> | null = null;
-  let pending: Promise<ComponentType<P>> | null = null;
-  const preload = () =>
-    (pending ??= load().then(
-      (C) => (Loaded = C),
-      (err) => {
-        pending = null; // allow a retry after a network error
-        throw err;
-      }
-    ));
-  const Lazy = lazy(() => preload().then((C) => ({ default: C })));
-  const Page = (props: P) => (Loaded ? <Loaded {...props} /> : <Lazy {...props} />);
-  return Object.assign(Page, { preload });
-}
 
 const GenAIPage = lazyPage(() => import('./pages/GenAIPage').then((m) => m.GenAIPage));
 const AIImpactPage = lazyPage(() => import('./pages/AIImpactPage').then((m) => m.AIImpactPage));
@@ -67,6 +50,18 @@ const LegalPage = lazyPage(() => import('./pages/LegalPage').then((m) => m.Legal
 // Both blog views live in one chunk
 const BlogIndexPage = lazyPage(() => import('./pages/BlogPage').then((m) => m.BlogIndexPage));
 const BlogPostPage = lazyPage(() => import('./pages/BlogPage').then((m) => m.BlogPostPage));
+const NotFoundPage = lazyPage(() => import('./pages/NotFoundPage').then((m) => m.NotFoundPage));
+// About, Contact, Courses hub and the draft Fees & Admissions / Trainers pages share one chunk
+const AboutPage = lazyPage(() => import('./pages/SitePages').then((m) => m.AboutPage));
+const ContactPage = lazyPage(() => import('./pages/SitePages').then((m) => m.ContactPage));
+const CoursesHubPage = lazyPage(() => import('./pages/SitePages').then((m) => m.CoursesHubPage));
+const AdmissionsPage = lazyPage(() => import('./pages/SitePages').then((m) => m.AdmissionsPage));
+const TrainersPage = lazyPage(() => import('./pages/SitePages').then((m) => m.TrainersPage));
+
+/** Courses hub: once any course is visible. Fees & Admissions / Trainers: published, or the dev server. */
+const coursesHubVisible = () => COURSES.some((c) => c.published || import.meta.env.DEV);
+const admissionsVisible = () => ADMISSIONS.published || import.meta.env.DEV;
+const trainersVisible = () => TRAINERS_PAGE.published || import.meta.env.DEV;
 
 /** Courses that have a page here: published ones everywhere, drafts on the dev server only. */
 const routableCourse = (path: string) => {
@@ -103,11 +98,23 @@ const preloadRoute = (path: string): Promise<unknown> | void => {
       return LoginPage.preload();
     case '/register':
       return RegisterPage.preload();
+    case ABOUT.path:
+      return AboutPage.preload();
+    case CONTACT.path:
+      return ContactPage.preload();
+    case COURSES_HUB.path:
+      return coursesHubVisible() ? CoursesHubPage.preload() : NotFoundPage.preload();
+    case ADMISSIONS.path:
+      return admissionsVisible() ? AdmissionsPage.preload() : NotFoundPage.preload();
+    case TRAINERS_PAGE.path:
+      return trainersVisible() ? TrainersPage.preload() : NotFoundPage.preload();
     default:
       if (routableCourse(path)) return CoursePage.preload();
       if (routableLegal(path)) return LegalPage.preload();
       if (path === BLOG_INDEX.path && blogVisible()) return BlogIndexPage.preload();
       if (routablePost(path)) return BlogPostPage.preload();
+      if (path !== '/') return NotFoundPage.preload();
+      return HomeSections.preload();
   }
 };
 
@@ -120,16 +127,15 @@ const THEME_KEY = 'topq-theme-choice';
 function AppContent() {
   const { currentPath, navigate } = useRouter();
 
-  // One smooth-scroll system for the whole site (Lenis driving GSAP ScrollTrigger)
-  useEffect(() => {
-    initSmoothScroll();
-  }, []);
+  // One smooth-scroll system for the whole site (Lenis driving GSAP ScrollTrigger).
+  // Started at the first idle moment, so it never delays the first paint.
+  useEffect(() => whenIdle(() => void initSmoothScroll(), { afterLoad: false, timeout: 1000 }), []);
 
   // Once the visit has settled, fetch the public pages' code in the background
   // so that moving between them is instant (private pages load on demand).
   useEffect(() => {
     const warm = () => {
-      for (const p of ['/genai', '/aiimpact', '/placementdesk', BLOG_INDEX.path]) void Promise.resolve(preloadRoute(p)).catch(() => {});
+      for (const p of ['/genai', '/aiimpact', '/placementdesk', BLOG_INDEX.path, COURSES_HUB.path]) void Promise.resolve(preloadRoute(p)).catch(() => {});
       if (COURSES.some((c) => c.published || import.meta.env.DEV)) void CoursePage.preload().catch(() => {});
     };
     const t = window.setTimeout(() => {
@@ -139,9 +145,14 @@ function AppContent() {
     return () => window.clearTimeout(t);
   }, []);
 
-  // Per-route title, description, robots, canonical and social tags
+  // Per-route title, description, robots, canonical and social tags; then the
+  // GA4 page view (a no-op until a Measurement ID is set in src/data/analytics.ts)
   useEffect(() => {
-    applySeo(resolveSeo(currentPath));
+    const seo = resolveSeo(currentPath);
+    // drafts are a 404 outside the dev server, so they get the not-found metadata too
+    applySeo(seo.draft && !import.meta.env.DEV ? NOT_FOUND : seo);
+    initAnalytics(); // once; must run before the first page view
+    trackPageView(currentPath);
   }, [currentPath]);
 
   // Theme state: dark by default; light only if the visitor chose it with the toggle.
@@ -243,6 +254,19 @@ function AppContent() {
       case '/placementdesk':
       case '/placement':
         return <PlacementDeskPage />;
+      case ABOUT.path:
+        return <AboutPage onOpenGuidance={openGuidance} />;
+      case CONTACT.path:
+        return <ContactPage onOpenGuidance={openGuidance} />;
+      case COURSES_HUB.path:
+        if (coursesHubVisible()) return <CoursesHubPage onOpenGuidance={openGuidance} />;
+        return <NotFoundPage />;
+      case ADMISSIONS.path:
+        if (admissionsVisible()) return <AdmissionsPage onOpenGuidance={openGuidance} />;
+        return <NotFoundPage />;
+      case TRAINERS_PAGE.path:
+        if (trainersVisible()) return <TrainersPage onOpenGuidance={openGuidance} />;
+        return <NotFoundPage />;
       default: {
         // Course landing pages: published ones everywhere, drafts on the dev server only
         const course = routableCourse(currentPath);
@@ -254,6 +278,8 @@ function AppContent() {
         if (currentPath === BLOG_INDEX.path && blogVisible()) return <BlogIndexPage />;
         const post = routablePost(currentPath);
         if (post) return <BlogPostPage key={post.slug} post={post} onOpenGuidance={openGuidance} />;
+        // Any other path is unknown here (the server answers direct visits with 404.html)
+        if (!isHome) return <NotFoundPage />;
         return (
           <HomePage
             onOpenGuidance={openGuidance}
