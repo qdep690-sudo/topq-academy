@@ -13,7 +13,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { Link, useRouter } from '../lib/router';
-import { BLOG_INDEX, BLOG_POSTS, blogPath, readingMinutes } from '../data/blog';
+import { BLOG_INDEX, BLOG_POSTS, blogPath } from '../data/blog';
 
 const posts = () => BLOG_POSTS.filter((p) => p.published || import.meta.env.DEV);
 export const blogInNav = () => posts().length > 0;
@@ -81,9 +81,6 @@ export const NavBlogDesktop: React.FC = () => {
       >
         <WritingIcon className="w-[1.05rem] h-[1.05rem]" />
         <span className="nb-label">Blog</span>
-        <span className="nb-count" aria-hidden="true">
-          {posts().length}
-        </span>
       </Link>
 
       {open && (
@@ -99,7 +96,6 @@ export const NavBlogDesktop: React.FC = () => {
                 <Link href={blogPath(p)} className="nb-item" onClick={() => setOpen(false)}>
                   <span className="nb-item-meta">
                     <span className="nb-chip">{p.category}</span>
-                    <span>{readingMinutes(p)} min read</span>
                   </span>
                   <span className="nb-item-title">{p.title}</span>
                   <ArrowUpRight className="nb-item-arrow w-4 h-4" aria-hidden="true" />

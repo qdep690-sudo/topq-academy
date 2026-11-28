@@ -64,7 +64,7 @@ export const NavCoursesDesktop: React.FC<NavCoursesDesktopProps> = ({ label, hre
   }, [open]);
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
-  const onCourse = currentPath.startsWith('/courses/');
+  const onCourse = currentPath === '/courses' || currentPath.startsWith('/courses/');
 
   return (
     <div

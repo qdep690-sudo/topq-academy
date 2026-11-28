@@ -37,8 +37,10 @@ export const ABOUT = {
   seoDescription:
     'About TopQ Academy, Mysuru (Mysore): project-based training in Generative AI, AI & ML engineering and data science, online or on campus, with placement support.',
   kicker: 'About TopQ Academy · Mysuru',
-  titleLine1: 'Learn. Build.',
-  titleLine2: 'Innovate.',
+  // H1 names the page; the brand tagline sits under it as a supporting line
+  titleLine1: 'About',
+  titleLine2: 'TopQ Academy',
+  tagline: 'Learn. Build. Innovate.',
   /** contact.ts ACADEMY_SUMMARY */
   intro: ACADEMY_SUMMARY,
   sections: [

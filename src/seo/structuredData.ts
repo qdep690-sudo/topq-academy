@@ -14,7 +14,7 @@ import { ADDRESS_PARTS, EMAIL, FACEBOOK_URL, INSTAGRAM_URL, PHONE_E164 } from '.
 import { COURSES, DURATION_ISO, coursePath } from '../data/courses.ts';
 import { CONTACT, COURSES_HUB } from '../data/sitePages.ts';
 import { BLOG_INDEX, BLOG_POSTS, blogPath, publishedPosts } from '../data/blog.ts';
-import { DEFAULT_OG_IMAGE, SITE_NAME, SITE_URL, TAGLINE, absoluteUrl, type RouteSeo } from './routes.ts';
+import { DEFAULT_OG_IMAGE, SITE_NAME, SITE_URL, TAGLINE, absoluteUrl, breadcrumbTrail, type RouteSeo } from './routes.ts';
 
 const ORG_ID = `${SITE_URL}/#organization`;
 const WEBSITE_ID = `${SITE_URL}/#website`;
@@ -72,14 +72,11 @@ function website(): JsonLd {
   };
 }
 
+/** Same trail as the visible breadcrumbs (routes.ts breadcrumbTrail). */
 function breadcrumb(route: RouteSeo): JsonLd {
-  const trail: { name: string; path: string }[] = [{ name: 'Home', path: '/' }];
-  if (route.post) trail.push({ name: BLOG_INDEX.shortName, path: BLOG_INDEX.path });
-  if (route.course) trail.push({ name: COURSES_HUB.shortName, path: COURSES_HUB.path });
-  trail.push({ name: route.breadcrumb ?? route.title, path: route.path });
   return {
     '@type': 'BreadcrumbList',
-    itemListElement: trail.map((t, i) => ({ '@type': 'ListItem', position: i + 1, name: t.name, item: absoluteUrl(t.path) })),
+    itemListElement: breadcrumbTrail(route).map((t, i) => ({ '@type': 'ListItem', position: i + 1, name: t.name, item: absoluteUrl(t.path) })),
   };
 }
 

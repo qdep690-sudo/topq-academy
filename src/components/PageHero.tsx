@@ -9,12 +9,15 @@
 
 import React from 'react';
 import { Reveal, SplitWords } from '../lib/anim';
+import { Breadcrumbs } from './Breadcrumbs';
 
 interface PageHeroProps {
   kicker: React.ReactNode;
   kickerIcon?: React.ElementType;
   titleLine1: string;
   titleLine2: string;
+  /** Optional supporting line under the H1 (not part of the heading). */
+  tagline?: string;
   description: string;
   children?: React.ReactNode; // action buttons
 }
@@ -24,6 +27,7 @@ export const PageHero: React.FC<PageHeroProps> = ({
   kickerIcon: KickerIcon,
   titleLine1,
   titleLine2,
+  tagline,
   description,
   children,
 }) => {
@@ -33,6 +37,7 @@ export const PageHero: React.FC<PageHeroProps> = ({
         <div className="absolute -inset-8 heading-scrim blur-2xl -z-10 pointer-events-none rounded-[3rem]" />
 
         <Reveal y={16}>
+          <Breadcrumbs className="mb-5" />
           <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full surface-raised text-[11px] font-mono font-semibold uppercase tracking-wider text-ink">
             {KickerIcon && <KickerIcon className="w-3.5 h-3.5 text-accent" />}
             <span>{kicker}</span>
@@ -45,6 +50,12 @@ export const PageHero: React.FC<PageHeroProps> = ({
           <br />
           <SplitWords text={titleLine2} delay={0.15} wordClassName={() => 'text-aurora'} />
         </h1>
+
+        {tagline && (
+          <Reveal delay={0.25} y={12}>
+            <p className="mt-4 font-display text-xl sm:text-2xl font-semibold tracking-tight text-ink-muted">{tagline}</p>
+          </Reveal>
+        )}
 
         <Reveal delay={0.35} y={18}>
           <p className="mt-5 text-sm sm:text-base text-ink-muted font-medium max-w-2xl leading-relaxed">

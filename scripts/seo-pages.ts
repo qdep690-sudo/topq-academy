@@ -18,29 +18,68 @@ import { FAQS } from '../src/data/faqs.ts';
 import { CERTIFICATIONS } from '../src/data/certifications.ts';
 import { HERO_H1_LEAD, HERO_KICKER, HERO_ROLES } from '../src/data/heroRoles.ts';
 import { ACADEMY_SUMMARY, ADDRESS, EMAIL, FACEBOOK_URL, INSTAGRAM_URL, PHONE_DISPLAY, PHONE_E164, WHATSAPP_URL } from '../src/data/contact.ts';
-import { ROUTES, SITE_NAME, TAGLINE } from '../src/seo/routes.ts';
+import { ROUTES, SITE_NAME, TAGLINE, breadcrumbTrail } from '../src/seo/routes.ts';
 import { COURSES, courseLinkText, coursePath, findCourse, type Course } from '../src/data/courses.ts';
-import { PLACEMENT_HERO } from '../src/data/placement.ts';
-import { findLegalPage, type LegalPage } from '../src/data/legal.ts';
+import { ADVANTAGE_LINKS, PLACEMENT_HERO } from '../src/data/placement.ts';
+import { LEGAL_PAGES, findLegalPage, type LegalPage } from '../src/data/legal.ts';
 import { BLOG_INDEX, blogPath, findBlogPost, formatDate, guidesForCourse, publishedPosts, type BlogPost } from '../src/data/blog.ts';
 import { ABOUT, ADMISSIONS, CONTACT, COURSES_HUB, TRAINERS, TRAINERS_PAGE } from '../src/data/sitePages.ts';
 
 const esc = (s: string) =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
+const LEGAL_PATHS = new Set(LEGAL_PAGES.map((l) => l.path));
+
 const section = (heading: string, body = '') => `<section><h2>${esc(heading)}</h2>${body}</section>`;
 const p = (text: string) => `<p>${esc(text)}</p>`;
 
+const publicRoute = (path: string) => ROUTES.find((r) => r.path === path && r.public);
+const link = (path: string, label?: string) => {
+  const r = publicRoute(path);
+  return r ? `<a href="${r.path}">${esc(label ?? r.breadcrumb ?? 'Home')}</a>` : '';
+};
+const li = (html: string) => (html ? `<li>${html}</li>` : '');
+
+/**
+ * Main navigation, ordered like the site's own menus (Navbar, NavCourses, Footer):
+ * the course hub with its course pages nested under it, then the other key pages.
+ * Only public pages are linked; legal pages are in the footer.
+ */
 function nav(): string {
-  const links = ROUTES.filter((r) => r.public && !r.post)
-    .map((r) => `<li><a href="${r.path}">${esc(r.breadcrumb ?? 'Home')}</a></li>`)
+  const courses = COURSES.filter((c) => c.published)
+    .map((c) => li(link(coursePath(c), `${c.shortName} Course`)))
     .join('');
-  return `<nav aria-label="Main"><ul>${links}</ul></nav>`;
+  const items = [
+    li(link('/')),
+    publicRoute(COURSES_HUB.path) ? `<li>${link(COURSES_HUB.path)}${courses ? `<ul>${courses}</ul>` : ''}</li>` : '',
+    li(link('/genai')),
+    li(link('/placementdesk')),
+    li(link('/aiimpact', 'AI Job Market Research')),
+    li(link(BLOG_INDEX.path, 'Blog & Career Guides')),
+    li(link(ABOUT.path, 'About TopQ Academy')),
+    li(link(CONTACT.path, 'Contact Us')),
+  ].join('');
+  return `<nav aria-label="Main"><ul>${items}</ul></nav>`;
+}
+
+/** Visible breadcrumb trail; the same trail as the BreadcrumbList JSON-LD (routes.ts). */
+function breadcrumbs(path: string): string {
+  const route = publicRoute(path);
+  const trail = route ? breadcrumbTrail(route) : [];
+  if (trail.length < 2) return '';
+  const items = trail
+    .map((c, i) => (i === trail.length - 1 ? `<li aria-current="page">${esc(c.name)}</li>` : `<li><a href="${c.path}">${esc(c.name)}</a></li>`))
+    .join('');
+  return `<nav aria-label="Breadcrumb"><ol>${items}</ol></nav>`;
 }
 
 function footer(): string {
+  const legal = ROUTES.filter((r) => r.public && LEGAL_PATHS.has(r.path))
+    .map((r) => `<a href="${r.path}">${esc(r.breadcrumb ?? r.title)}</a>`)
+    .join(' · ');
   return (
     `<footer><p>${esc(SITE_NAME)} · ${esc(TAGLINE)}</p>${p(ACADEMY_SUMMARY)}` +
+    (legal ? `<p>${legal}</p>` : '') +
     `<address>${esc(ADDRESS)}<br>` +
     `<a href="tel:${PHONE_DISPLAY.replace(/\s+/g, '')}">${esc(PHONE_DISPLAY)}</a><br>` +
     `<a href="mailto:${EMAIL}">${esc(EMAIL)}</a></address>` +
@@ -48,8 +87,8 @@ function footer(): string {
   );
 }
 
-function hero(kicker: string, title: string, description?: string): string {
-  return `<header>${p(kicker)}<h1>${esc(title)}</h1>${description ? p(description) : ''}</header>`;
+function hero(kicker: string, title: string, description?: string, tagline?: string): string {
+  return `<header>${p(kicker)}<h1>${esc(title)}</h1>${tagline ? p(tagline) : ''}${description ? p(description) : ''}</header>`;
 }
 
 // Section copy mirrored from the components (src/components/*.tsx)
@@ -81,7 +120,15 @@ const pathways = () =>
   );
 
 const ecosystem = () => section('Enterprise Ecosystem We Prepare You For');
-const advantage = () => section('The TopQ Advantage');
+// TopQAdvantage: heading plus the links under it (the page being viewed is left out)
+const advantage = (current: string) =>
+  section(
+    'The TopQ Advantage',
+    `<p>${ADVANTAGE_LINKS.filter((l) => l.href !== current)
+      .map((l) => link(l.href, l.label))
+      .filter(Boolean)
+      .join(' · ')}</p>`
+  );
 const alumni = () => section('Meet the Minds Building the Future.');
 
 const certifications = () =>
@@ -104,7 +151,7 @@ const publishedCourses = () => COURSES.filter((c) => c.published);
 
 // AboutPage (src/pages/SitePages.tsx)
 const aboutPage = () =>
-  hero(ABOUT.kicker, `${ABOUT.titleLine1} ${ABOUT.titleLine2}`, ABOUT.intro) +
+  hero(ABOUT.kicker, `${ABOUT.titleLine1} ${ABOUT.titleLine2}`, ABOUT.intro, ABOUT.tagline) +
   ABOUT.sections.map((s) => section(s.heading, (s.paragraphs ?? []).map(p).join('') + (s.items ? ul(s.items) : ''))).join('') +
   section('What You Can Study', `<ul>${publishedCourses().map((c) => `<li><a href="${coursePath(c)}">${esc(c.shortName)}</a> (${esc(c.duration)})</li>`).join('')}</ul>`) +
   `<p><a href="${COURSES_HUB.path}">All courses</a> · <a href="/placementdesk">Placement Desk</a> · <a href="${CONTACT.path}">Contact us</a></p>`;
@@ -168,7 +215,7 @@ const PAGES: Record<string, () => string> = {
   '/': () =>
     `<header>${p(HERO_KICKER.join(' · '))}` +
     `<h1>${esc(HERO_H1_LEAD)} Become a ${esc(HERO_ROLES.join(', '))}</h1></header>` +
-    genAiSystems() + insights() + pathways() + ecosystem() + advantage() + certifications() + alumni(),
+    genAiSystems() + insights() + pathways() + ecosystem() + advantage('/') + certifications() + alumni(),
 
   // GenAIPage
   '/genai': () =>
@@ -195,7 +242,7 @@ const PAGES: Record<string, () => string> = {
       PLACEMENT_HERO.kicker,
       `${PLACEMENT_HERO.titleLine1} ${PLACEMENT_HERO.titleLine2}`,
       PLACEMENT_HERO.description
-    ) + ecosystem() + advantage() + alumni() + faq() + leadCapture(),
+    ) + ecosystem() + advantage('/placementdesk') + alumni() + faq() + leadCapture(),
 };
 
 // CoursePage (src/pages/CoursePage.tsx) - same sections, same order
@@ -278,5 +325,5 @@ export function renderPage(path: string): string | null {
             ? () => blogPost(post)
             : undefined);
   if (!page) return null;
-  return `${nav()}<main>${page()}</main>${footer()}`;
+  return `${nav()}<main>${breadcrumbs(path)}${page()}</main>${footer()}`;
 }

@@ -12,9 +12,10 @@
  */
 
 import React, { useLayoutEffect, useRef } from 'react';
-import { UserCheck, GitBranch, Video, Send } from 'lucide-react';
+import { UserCheck, GitBranch, Video, Send, ArrowRight } from 'lucide-react';
 import { Reveal, gsap, prefersReducedMotion } from '../lib/anim';
-import { HIRING_PARTNER_COUNT } from '../data/placement';
+import { ADVANTAGE_LINKS, HIRING_PARTNER_COUNT } from '../data/placement';
+import { Link, useRouter } from '../lib/router';
 
 const STATS = [
   { value: '1:1', label: 'Personal AI Mentorship', desc: 'Customized learning pace with dedicated technical staff' },
@@ -71,6 +72,7 @@ const StatValue: React.FC<{ value: string }> = ({ value }) => (
 
 export const TopQAdvantage: React.FC = () => {
   const rootRef = useRef<HTMLElement | null>(null);
+  const { currentPath } = useRouter();
 
   useLayoutEffect(() => {
     const root = rootRef.current;
@@ -209,8 +211,17 @@ export const TopQAdvantage: React.FC = () => {
           })}
         </div>
 
+        {/* Where to go next: the pages behind this section (crawlable links; mirrored in scripts/seo-pages.ts) */}
+        <p className="mt-10 sm:mt-12 pt-5 border-t border-[var(--line)] flex flex-wrap gap-x-6 gap-y-2 text-sm font-semibold">
+          {ADVANTAGE_LINKS.filter((l) => l.href !== currentPath).map((l) => (
+            <Link key={l.href} href={l.href} className="inline-flex items-center gap-1.5 text-accent hover:underline">
+              {l.label} <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
+          ))}
+        </p>
+
         {/* Footnote */}
-        <p className="mt-10 sm:mt-12 pt-5 border-t border-[var(--line)] text-[11px] text-ink-faint italic max-w-3xl">
+        <p className="mt-4 text-[11px] text-ink-faint italic max-w-3xl empty:hidden">
           {/* * Projected salary bands (₹6–30L) and referral pipeline figures based on 2024–2025 entry-to-mid career
           Generative AI and LLMOps compensation benchmarks in India. */}
         </p>

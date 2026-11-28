@@ -49,7 +49,7 @@ const DATAMATRIX: CompanyLogo = { kind: 'wordmark', src: `${LOGO_DIR}/datamatrix
 
 const ALUMNI: Alumnus[] = [
   { name: 'Nikhil', company: 'Deloitte', logo: DELOITTE },
-  { name: 'Supritha R', company: 'Infosys', logo: INFOSYS },
+  { name: 'Supritha', company: 'Infosys', logo: INFOSYS },
   { name: 'Tejaswi', company: 'Ecolab', logo: ECOLAB },
   { name: 'Rohith', company: 'Deloitte', logo: DELOITTE },
   { name: 'Nikitha', company: 'Philips', logo: PHILIPS },

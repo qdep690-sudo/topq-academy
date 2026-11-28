@@ -8,8 +8,10 @@
  * - Elevates to a raised surface once the page is scrolled
  * - Blog: an animated pill with a latest-guides preview (NavBlog.tsx)
  * - Courses: a menu of the course pages on the Courses link (NavCourses.tsx)
- * - Small screens: a drawer with a featured blog card and the five homepage section links
- *   (course pages nested under Courses)
+ * - Section links with their own page (Courses, AI Insights, Why TopQ) carry that page's
+ *   URL as href, so crawlers reach /courses, /aiimpact and /placementdesk from every page
+ * - Small screens: a drawer with a featured blog card, the five homepage section links
+ *   (course pages nested under Courses) and links to Placement Desk, About and Contact
  */
 
 import React, { useState, useEffect } from 'react';
@@ -26,6 +28,9 @@ import {
   LogOut,
   Route,
   Users,
+  Briefcase,
+  Info,
+  MapPin,
 } from 'lucide-react';
 import { useRouter } from '../lib/router';
 import { useAuth } from '../context/AuthContext';
@@ -43,19 +48,34 @@ interface NavbarProps {
 /** Single navigation structure shared by the desktop bar and the drawer. */
 type NavItem =
   | { kind: 'page'; path: string; label: string; icon: React.ElementType; tag: string }
-  /** `path` is the page the section lives on (homepage when omitted). */
-  | { kind: 'section'; id: string; path?: string; label: string; icon: React.ElementType; tag: string };
+  /**
+   * `path` is the page the section lives on (homepage when omitted).
+   * `page`: a dedicated page covering the same topic. The link's href points
+   * there (so crawlers and new-tab clicks reach the real page); a normal click
+   * on the homepage still scrolls to the section, and elsewhere opens the page.
+   */
+  | { kind: 'section'; id: string; path?: string; page?: string; label: string; icon: React.ElementType; tag: string };
 
 
 /** Homepage sections in the bar (and the drawer), in page order. */
 const HOME_LINKS: Extract<NavItem, { kind: 'section' }>[] = [
   { kind: 'section', id: 'gen-ai', label: 'AI Lab', icon: Cpu, tag: 'Watch a multi-agent AI system at work' },
-  { kind: 'section', id: 'ai-impact', label: 'AI Insights', icon: Sparkles, tag: 'The AI job market, in research & the news' },
+  { kind: 'section', id: 'ai-impact', page: '/aiimpact', label: 'AI Insights', icon: Sparkles, tag: 'The AI job market, in research & the news' },
   // "Courses": scrolls to the pathways section; also opens the course-pages menu (NavCourses.tsx)
-  { kind: 'section', id: 'tracks', label: 'Courses', icon: Route, tag: 'Choose what you want to build' },
-  { kind: 'section', id: 'placement', label: 'Why TopQ', icon: Award, tag: 'Mentorship, portfolio & referrals' },
+  { kind: 'section', id: 'tracks', page: '/courses', label: 'Courses', icon: Route, tag: 'Choose what you want to build' },
+  { kind: 'section', id: 'placement', page: '/placementdesk', label: 'Why TopQ', icon: Award, tag: 'Mentorship, portfolio & referrals' },
   { kind: 'section', id: 'alumni', label: 'Alumni', icon: Users, tag: 'Meet the minds building the future' },
 ];
+
+/** Site pages listed in the menu drawer (the bar keeps About & Contact in the footer). */
+const PAGE_LINKS: Extract<NavItem, { kind: 'page' }>[] = [
+  { kind: 'page', path: '/placementdesk', label: 'Placement Desk', icon: Briefcase, tag: 'Mock interviews, resume reviews & referrals' },
+  { kind: 'page', path: '/about', label: 'About TopQ Academy', icon: Info, tag: 'Who we are and how we teach' },
+  { kind: 'page', path: '/contact', label: 'Contact & Campus', icon: MapPin, tag: 'Call, WhatsApp or visit us in Mysore' },
+];
+
+/** href for a bar link: the dedicated page when there is one, else the homepage section. */
+const linkHref = (l: Extract<NavItem, { kind: 'section' }>) => l.page ?? `/#${l.id}`;
 
 
 export const Navbar: React.FC<NavbarProps> = ({
@@ -112,6 +132,8 @@ export const Navbar: React.FC<NavbarProps> = ({
   const go = (item: NavItem) => {
     setIsMobileMenuOpen(false);
     if (item.kind === 'page') navigate(item.path);
+    // away from the homepage, a section that has its own page opens that page
+    else if (item.page && currentPath !== (item.path ?? '/')) navigate(item.page);
     else window.setTimeout(() => goToSection(item.id, item.path), 60);
   };
 
@@ -175,20 +197,20 @@ export const Navbar: React.FC<NavbarProps> = ({
               const active = activeSection === link.id;
               if (link.id === 'tracks' && coursesInNav()) {
                 return (
-                  <NavCoursesDesktop key={link.id} label={link.label} href={`/#${link.id}`} active={active} onGo={() => go(link)} />
+                  <NavCoursesDesktop key={link.id} label={link.label} href={linkHref(link)} active={active} onGo={() => go(link)} />
                 );
               }
               return (
                 <a
                   key={link.id}
-                  href={`/#${link.id}`}
+                  href={linkHref(link)}
                   onClick={(e) => {
                     e.preventDefault();
                     go(link);
                   }}
-                  aria-current={active ? 'location' : undefined}
+                  aria-current={active ? 'location' : link.page && currentPath === link.page ? 'page' : undefined}
                   className={`relative py-1 whitespace-nowrap transition-colors group ${
-                    active ? 'text-ink' : 'text-ink-muted hover:text-ink'
+                    active || (link.page && currentPath === link.page) ? 'text-ink' : 'text-ink-muted hover:text-ink'
                   }`}
                 >
                   {link.label}
@@ -350,6 +372,40 @@ export const Navbar: React.FC<NavbarProps> = ({
                     </button>
                     {item.id === 'tracks' && <NavCoursesDrawerLinks onGo={() => setIsMobileMenuOpen(false)} />}
                     </React.Fragment>
+                  );
+                })}
+              </nav>
+
+              {/* Site pages */}
+              <nav aria-label="More pages" className="space-y-1.5">
+                <p className="eyebrow mb-3">More from TopQ</p>
+                {PAGE_LINKS.map((item) => {
+                  const Icon = item.icon;
+                  const current = currentPath === item.path;
+                  return (
+                    <a
+                      key={item.path}
+                      href={item.path}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        go(item);
+                      }}
+                      aria-current={current ? 'page' : undefined}
+                      className={`w-full flex items-center justify-between p-3.5 rounded-2xl surface-tint transition-all text-left group ${
+                        current ? 'border-[var(--accent)]' : 'hover:border-[var(--accent)]'
+                      }`}
+                    >
+                      <div className="flex items-center gap-3">
+                        <div className="w-9 h-9 rounded-xl bg-[var(--accent-soft)] text-accent flex items-center justify-center">
+                          <Icon className="w-4 h-4" />
+                        </div>
+                        <div>
+                          <div className="text-sm font-bold text-ink group-hover:text-accent transition-colors">{item.label}</div>
+                          <div className="text-[10px] text-ink-faint font-medium">{item.tag}</div>
+                        </div>
+                      </div>
+                      <ChevronRight className="w-4 h-4 text-ink-faint group-hover:text-accent group-hover:translate-x-0.5 transition-all" />
+                    </a>
                   );
                 })}
               </nav>

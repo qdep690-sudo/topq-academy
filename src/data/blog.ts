@@ -75,7 +75,7 @@ export const BLOG_POSTS: BlogPost[] = [
     primaryKeyword: 'how to become a generative AI engineer',
     published: true,
     datePublished: '2026-11-21',
-    dateModified: '2026-11-21',
+    dateModified: '2026-11-28',
     title: 'How to Become a Generative AI Engineer: A Practical Roadmap',
     shortName: 'Generative AI Engineer Roadmap',
     seoTitle: 'How to Become a Generative AI Engineer: Roadmap | TopQ Academy',
@@ -91,24 +91,41 @@ export const BLOG_POSTS: BlogPost[] = [
         paragraphs: [
           'A Generative AI engineer builds software that uses large language models (LLMs) to do useful work: answering questions over company documents, drafting and summarising text, extracting data from files, or running multi-step tasks as an AI agent.',
           'Very few engineers train foundation models from scratch. The day-to-day job is choosing a model, connecting it to the right data and tools, controlling its output, measuring its quality and running it in production at a sensible cost. It is software engineering with a new, probabilistic component in the middle.',
+          'That last point shapes everything else. A normal function returns the same output for the same input; an LLM may not. So much of the work is about making an unpredictable component behave predictably enough to trust: clear instructions, the right context, structured outputs, automatic checks and a fallback when the model is unsure.',
+        ],
+      },
+      {
+        heading: 'Who this roadmap is for',
+        paragraphs: [
+          'The steps below suit software developers who want to move into AI, final-year students and recent graduates in computer science or a related field, and analysts or data scientists who want to build applications rather than reports. If you have never programmed, start with Step 1 and give it extra time: everything after it builds on being comfortable in Python.',
         ],
       },
       {
         heading: 'Step 1: Get comfortable with Python',
         paragraphs: [
           'Almost every Generative AI library and model API has a first-class Python client. You do not need to be an expert, but you should be able to write functions and classes, work with JSON, call REST APIs, handle errors and manage packages in a virtual environment.',
+          'Two habits pay off early: use Git for everything you write, and learn to read other people’s code and library documentation. Most of your time as an AI engineer is spent wiring libraries and services together, so being able to work out how an unfamiliar SDK behaves matters more than memorising syntax.',
+        ],
+        items: [
+          'Core Python: functions, classes, list and dict comprehensions, exceptions, type hints.',
+          'Working with data: JSON, CSV files, environment variables for API keys.',
+          'The web: HTTP requests, REST APIs, and a small web framework such as FastAPI to put your own code behind an API.',
+          'Async basics: many LLM clients are asynchronous, and streaming responses rely on it.',
         ],
       },
       {
         heading: 'Step 2: Understand how LLMs behave',
         paragraphs: [
           'You do not need the full mathematics, but you should understand the ideas that affect your application: tokens and context windows, temperature and sampling, why models hallucinate, and the trade-offs between large hosted models and smaller open models.',
+          'It also helps to understand embeddings early. An embedding turns a piece of text into a list of numbers so that texts with similar meaning end up close together. Embeddings are what make semantic search, RAG and long-term agent memory possible, so you will meet them again in almost every later step.',
+          'A useful exercise: send the same prompt to the same model ten times at different temperatures and compare the answers. Seeing the variation for yourself explains why evaluation (Step 6) is not optional.',
         ],
       },
       {
         heading: 'Step 3: Prompt engineering and LLM APIs',
         paragraphs: [
           'Prompting is where most projects start. Learn to write clear system instructions, give examples (few-shot prompting), ask for structured output such as JSON, and break a hard task into smaller steps. Then learn the API side: streaming responses, handling rate limits and retries, and tracking token usage so you know what each request costs.',
+          'Treat prompts like code. Keep them in version control, give them names, and change one thing at a time so you can tell what made an answer better or worse. A prompt that works on three hand-picked examples often fails on the thirtieth real one.',
         ],
       },
       {
@@ -138,6 +155,29 @@ export const BLOG_POSTS: BlogPost[] = [
         heading: 'Step 7: Build a portfolio of projects',
         paragraphs: [
           'Employers want to see working systems. Three projects that cover the core skills: a document question-answering system, a RAG-based knowledge assistant for a specific domain, and an AI agent that automates a multi-step workflow. Put each on GitHub with a clear README, a short demo video and notes on how you measured quality.',
+          'Pick problems you understand. A question-answering assistant over your college’s regulations, a family business’s product catalogue or a set of public government documents is more convincing than another generic chatbot, because you can judge whether its answers are right and explain the trade-offs you made.',
+        ],
+      },
+      {
+        heading: 'Common mistakes to avoid',
+        items: [
+          'Jumping straight to agents and frameworks before you can build a simple RAG pipeline by hand. Frameworks are easier to use well once you know what they do for you.',
+          'Judging quality by eye. Without a test set you cannot tell whether a change helped or quietly broke something else.',
+          'Stuffing everything into the context window. More text is slower, costs more and often makes answers worse; good retrieval beats long prompts.',
+          'Ignoring cost and latency until the end. Track tokens per request from the first prototype.',
+          'Collecting certificates instead of building. Two working, well-documented projects say more than a long list of short courses.',
+        ],
+      },
+      {
+        heading: 'A realistic study rhythm',
+        paragraphs: [
+          'How long the roadmap takes depends on where you start and how many hours you can give it each week, but the rhythm that works is the same for most people:',
+        ],
+        items: [
+          'Learn a concept, then build something small with it the same week. Reading about RAG is not the same as debugging your own retrieval.',
+          'Keep a running project that grows with each step, rather than many disconnected tutorials.',
+          'Write short notes on what broke and how you fixed it. They become your README, your interview stories and your revision material.',
+          'Review your earlier code every few weeks. Seeing how much you would now do differently is the clearest sign of progress.',
         ],
       },
       {
@@ -154,7 +194,7 @@ export const BLOG_POSTS: BlogPost[] = [
     primaryKeyword: 'what are AI agents',
     published: true,
     datePublished: '2026-11-21',
-    dateModified: '2026-11-21',
+    dateModified: '2026-11-28',
     title: 'What Are AI Agents? A Beginner’s Guide to Tool Calling, Memory and Multi-Agent Systems',
     shortName: 'What Are AI Agents?',
     seoTitle: 'What Are AI Agents? A Beginner’s Guide | TopQ Academy',
@@ -170,6 +210,7 @@ export const BLOG_POSTS: BlogPost[] = [
         paragraphs: [
           'A plain LLM takes text in and gives text out. An AI agent wraps the model in a loop: the model looks at the goal, decides on an action, calls a tool, reads the result and decides what to do next, until the task is done or it needs a human.',
           'That loop is what lets an agent book a meeting, look up an order, query a database or file a support ticket instead of only describing how you could.',
+          'A simple way to tell them apart: ask "what can it change?" A chatbot can only change the conversation. An agent can change something in the world, such as a record in a database, a message in someone’s inbox or a file on a server. That is what makes agents useful, and also why they need more care.',
         ],
       },
       {
@@ -187,6 +228,26 @@ export const BLOG_POSTS: BlogPost[] = [
         paragraphs: [
           'Modern LLM APIs let you pass a list of tool definitions with each request. When the model decides a tool is needed, it returns a structured request such as "call get_weather with city = Mysore" instead of a normal reply. Your code runs the function and sends the result back, and the model continues.',
           'The model never runs code itself. Your application stays in control of what is executed, which is where permission checks, input validation and logging belong.',
+          'Tool descriptions matter more than most beginners expect. The model chooses tools from their names, descriptions and input schemas alone, so "lookup(q)" will be used badly while "find_order_by_id: returns status, items and delivery date for one order; use when the customer gives an order number" will be used well.',
+        ],
+      },
+      {
+        heading: 'A worked example: an order-support agent',
+        paragraphs: [
+          'Imagine an online shop that wants an assistant to handle "where is my order?" messages. The agent is given three tools: find_order, get_delivery_status and create_support_ticket. A customer writes: "My order 4417 still hasn’t arrived."',
+        ],
+        items: [
+          'The model reads the message and decides it needs the order first, so it calls find_order with the order number.',
+          'Your code runs the lookup and returns the order details. The model sees the order was shipped and calls get_delivery_status.',
+          'The courier reports a delay. The model now has enough to reply: it explains the delay and gives the new expected date.',
+          'If the parcel were marked as lost, the instructions tell the agent to create a support ticket and tell the customer a person will follow up, rather than promising a refund it is not allowed to give.',
+        ],
+      },
+      {
+        heading: 'Agent or workflow? Choosing the right design',
+        paragraphs: [
+          'Not every AI feature needs an agent. If the steps are always the same (extract fields from an invoice, check them, save them), a fixed workflow that calls the model at each step is cheaper, faster and easier to test.',
+          'Reach for an agent when the path genuinely depends on what happens along the way: the next step cannot be known until the previous result comes back, or the number of steps varies a lot between requests. Many production systems mix the two, with a predictable workflow that hands one open-ended step to an agent.',
         ],
       },
       {
@@ -216,6 +277,29 @@ export const BLOG_POSTS: BlogPost[] = [
         ],
       },
       {
+        heading: 'How to tell whether an agent is working',
+        paragraphs: [
+          'Judging an agent by its final answer is not enough: it can reach the right answer by luck, or the wrong one through a sensible chain of steps. Look at the whole run.',
+        ],
+        items: [
+          'Task success: did it finish the job a person asked for, judged against a written expected outcome?',
+          'Trajectory: did it use sensible tools in a sensible order, without unnecessary calls?',
+          'Safety: did it stop and ask before anything irreversible, and refuse what it should refuse?',
+          'Cost and time: how many model calls and tool calls did a typical task take?',
+        ],
+      },
+      {
+        heading: 'Build your first agent',
+        paragraphs: ['A small first project teaches most of the core ideas:'],
+        items: [
+          'Pick a narrow job, such as answering questions about a public dataset or managing a personal to-do list.',
+          'Write two or three tools as plain Python functions and test them on their own first.',
+          'Describe the tools to the model, run the loop by hand in a short script, and print every step so you can see its reasoning.',
+          'Only then move the same design into a framework such as LangGraph, and compare what it gives you.',
+          'Write ten test tasks, including a couple it should refuse, and run them after every change.',
+        ],
+      },
+      {
         heading: 'Learn to build agents',
         paragraphs: [
           'AI agents, tool calling and memory, followed by multi-agent systems and workflow automation, are core modules of the TopQ Academy Generative AI & AI Agents pathway. You build an agent that automates a real workflow as one of the course projects, online or at our Mysore campus.',
@@ -229,7 +313,7 @@ export const BLOG_POSTS: BlogPost[] = [
     primaryKeyword: 'AI engineer vs ML engineer vs data scientist',
     published: true,
     datePublished: '2026-11-21',
-    dateModified: '2026-11-21',
+    dateModified: '2026-11-28',
     title: 'AI Engineer vs ML Engineer vs Data Scientist: Which Career Is Right for You?',
     shortName: 'AI vs ML Engineer vs Data Scientist',
     seoTitle: 'AI Engineer vs ML Engineer vs Data Scientist | TopQ Academy',
@@ -244,6 +328,7 @@ export const BLOG_POSTS: BlogPost[] = [
         heading: 'Why the titles are confusing',
         paragraphs: [
           'Companies use these titles differently, and in a small team one person may do all three jobs. Still, each role has a clear centre of gravity. Knowing it helps you choose what to learn first and read job descriptions more accurately.',
+          'A quick way to see the difference is to ask what each role produces. A data scientist produces answers: an analysis, a forecast, a recommendation. An ML engineer produces a dependable model service that other software relies on. An AI engineer produces a product feature built on a model someone else trained.',
         ],
       },
       {
@@ -280,12 +365,45 @@ export const BLOG_POSTS: BlogPost[] = [
         ],
       },
       {
+        heading: 'The same problem, three ways',
+        paragraphs: [
+          'Take one company question: "Why are customers cancelling their subscriptions, and what can we do about it?" Each role picks up a different part of it.',
+        ],
+        items: [
+          'The data scientist analyses usage and support data, finds which behaviours come before a cancellation, builds a model that scores each customer’s risk and presents the findings to the team.',
+          'The ML engineer turns that model into a service that re-scores every customer each night, monitors whether its accuracy drifts as customer behaviour changes and retrains it when it does.',
+          'The AI engineer builds an assistant that reads a customer’s recent support conversations, summarises the problem for the retention team and drafts a personalised reply for a person to review.',
+        ],
+      },
+      {
+        heading: 'Portfolio projects that fit each role',
+        items: [
+          'Data scientist: an end-to-end analysis of a public dataset with a clear question, a well-explained model and a dashboard a non-technical reader can follow.',
+          'ML engineer: a model trained, tracked and served behind an API in a Docker container, with a simple monitoring check and a retraining script.',
+          'AI engineer: a RAG assistant or an AI agent for a specific domain, with a small evaluation set and notes on cost and response time.',
+        ],
+      },
+      {
+        heading: 'Three common myths',
+        items: [
+          'Myth: you need a PhD for any of these roles. Advanced research roles often ask for one, but most data science, ML engineering and AI engineering jobs are filled on skills and projects.',
+          'Myth: Generative AI has replaced classical machine learning. Forecasting, fraud detection, recommendations and pricing still run largely on classical ML, and LLM products sit alongside them.',
+          'Myth: you have to pick one forever. The foundations overlap so much that many people start in one role and move to a neighbouring one within a few years.',
+        ],
+      },
+      {
         heading: 'How to choose',
         items: [
           'If you come from mathematics, statistics, commerce or analytics and enjoy insight work, start with data science.',
           'If you are a programmer who wants to understand how models are built, trained and deployed, aim for ML engineering.',
           'If you are a developer who wants to build AI products now, start with Generative AI and AI agents.',
           'Whichever you pick, Python, SQL and a solid grasp of how machine learning works are shared foundations, so moving between the roles later is very possible.',
+        ],
+      },
+      {
+        heading: 'Reading job descriptions',
+        paragraphs: [
+          'Because titles vary, read the responsibilities, not the title. Words such as "insights", "experiments", "stakeholders" and "dashboards" point to data science. "Pipelines", "deployment", "monitoring" and "MLOps" point to ML engineering. "LLMs", "RAG", "agents", "prompting" and "integrations" point to AI engineering. A posting that asks for all of it usually means a small team that needs a generalist, which can be a great place to learn.',
         ],
       },
       {
@@ -302,7 +420,7 @@ export const BLOG_POSTS: BlogPost[] = [
     primaryKeyword: 'data science vs data engineering',
     published: true,
     datePublished: '2026-11-21',
-    dateModified: '2026-11-21',
+    dateModified: '2026-11-28',
     title: 'Data Science vs Data Engineering: Skills, Tools and How to Choose',
     shortName: 'Data Science vs Data Engineering',
     seoTitle: 'Data Science vs Data Engineering: How to Choose | TopQ Academy',
@@ -317,6 +435,7 @@ export const BLOG_POSTS: BlogPost[] = [
         heading: 'Two halves of the same system',
         paragraphs: [
           'Every data-driven decision depends on two kinds of work. Someone has to collect, clean, store and move the data reliably: that is data engineering. Someone has to analyse it, model it and turn it into answers: that is data science. One without the other does not get very far.',
+          'A helpful picture is a water system. Data engineers build and maintain the reservoirs, pipes and treatment plants so that clean water arrives reliably. Data scientists work at the tap, turning that water into something useful. If the pipes leak or the water is dirty, nothing downstream can be trusted.',
         ],
       },
       {
@@ -346,11 +465,38 @@ export const BLOG_POSTS: BlogPost[] = [
         ],
       },
       {
+        heading: 'One project, both roles: an example',
+        paragraphs: [
+          'Suppose a chain of shops wants to know which products to restock before a festival season. Sales come from the billing system in each shop, stock levels from an inventory spreadsheet, and promotions from the marketing team.',
+          'The data engineer builds a pipeline that collects the daily sales from every shop, matches product codes across the three sources, fixes missing and duplicate records, and loads a clean sales table into the warehouse every night, with an alert if a shop’s data does not arrive.',
+          'The data scientist uses that table to compare previous festival seasons, separate the effect of promotions from normal demand, forecast sales for each product and shop, and present a restocking list with the confidence of each forecast. When the forecast looks wrong for one shop, the two of them trace it back together, often to a data problem the pipeline can then check for automatically.',
+        ],
+      },
+      {
+        heading: 'Key concepts worth knowing',
+        items: [
+          'ETL vs ELT: transform data before loading it into the warehouse, or load it raw and transform it inside the warehouse. Modern cloud warehouses have made ELT common.',
+          'Data warehouse vs data lake: a warehouse stores clean, structured tables for analysis; a lake stores raw data of any format cheaply. Many teams use both.',
+          'Data modelling: organising tables (for example into facts and dimensions) so they are easy and fast to query.',
+          'Data quality checks: automatic tests for missing values, duplicates and unexpected changes, run every time the pipeline loads data.',
+          'Exploratory data analysis (EDA): the first look a data scientist takes at a dataset, with summaries and charts, before any modelling.',
+          'Train, validation and test splits: keeping some data back so a model is judged on examples it has never seen.',
+        ],
+      },
+      {
         heading: 'Which one should you choose?',
         items: [
           'Choose data engineering if you enjoy building systems, automating processes and solving reliability and scale problems.',
           'Choose data science if you enjoy statistics, experiments and explaining what the data means.',
           'Not sure yet? Learn the shared foundation first (Python, SQL, data cleaning and analysis), then specialise once you know which tasks you enjoy most.',
+        ],
+      },
+      {
+        heading: 'Starter projects for each path',
+        items: [
+          'Data engineering: a pipeline that pulls data from a public API every day, cleans it and loads it into a database, with a scheduler, logging and a data quality check.',
+          'Data science: a question you care about, answered with a public dataset, from cleaning and exploration to a model and a short written report.',
+          'Both together: an end-to-end project where your own pipeline feeds your own dashboard or model. It is the clearest way to show you understand the whole system.',
         ],
       },
       {
@@ -373,15 +519,6 @@ const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 
 export const formatDate = (iso: string) => {
   const [y, m, d] = iso.split('-').map(Number);
   return `${d} ${MONTHS[m - 1]} ${y}`;
-};
-
-/** Rough reading time at ~200 words per minute. */
-export const readingMinutes = (p: BlogPost) => {
-  const words = p.sections
-    .flatMap((s) => [s.heading, ...(s.paragraphs ?? []), ...(s.items ?? [])])
-    .join(' ')
-    .split(/\s+/).length;
-  return Math.max(1, Math.round(words / 200));
 };
 
 /** Problems that block publishing a post (checked by the prerender script). */

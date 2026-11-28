@@ -2316,7 +2316,7 @@
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
-  padding: 0.4rem 0.55rem 0.4rem 0.75rem;
+  padding: 0.4rem 0.85rem 0.4rem 0.75rem;
   border-radius: 999px;
   border: 1.5px solid transparent;
   color: var(--ink);
@@ -2360,23 +2360,6 @@
     conic-gradient(from var(--nb-angle), var(--brand), var(--accent-2), var(--brand)) border-box;
 }
 .nb-pill .nb-write { color: var(--accent); }
-.nb-count {
-  min-width: 1.15rem;
-  height: 1.15rem;
-  padding: 0 0.3rem;
-  border-radius: 999px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-family: var(--font-mono);
-  font-size: 10px;
-  font-weight: 700;
-  color: var(--brand-ink);
-  background: linear-gradient(135deg, var(--brand), var(--accent-2));
-  transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-.nb-pill:hover .nb-count,
-.nb-pill.is-open .nb-count { transform: scale(1.15) rotate(-8deg); }
 
 /* The writing page: lines draw left to right, one after another, then rest */
 .nb-line {

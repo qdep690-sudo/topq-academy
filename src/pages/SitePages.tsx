@@ -129,7 +129,7 @@ const ABOUT_EYEBROWS = ['Our purpose', 'Learning approach', 'Format', 'Career fo
 
 export const AboutPage: React.FC<{ onOpenGuidance: OpenGuidance }> = ({ onOpenGuidance }) => (
   <div className="text-left pb-10">
-    <PageHero kicker={ABOUT.kicker} kickerIcon={Compass} titleLine1={ABOUT.titleLine1} titleLine2={ABOUT.titleLine2} description={ABOUT.intro}>
+    <PageHero kicker={ABOUT.kicker} kickerIcon={Compass} titleLine1={ABOUT.titleLine1} titleLine2={ABOUT.titleLine2} tagline={ABOUT.tagline} description={ABOUT.intro}>
       <Link href={COURSES_HUB.path} className="btn btn-accent">
         <GraduationCap className="w-4 h-4" />
         <span>Explore Our Courses</span>

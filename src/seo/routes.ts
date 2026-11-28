@@ -272,3 +272,23 @@ export function resolveSeo(rawPath: string): RouteSeo {
 }
 
 export const absoluteUrl = (path: string) => (path === '/' ? `${SITE_URL}/` : `${SITE_URL}${path}`);
+
+export interface Crumb {
+  name: string;
+  path: string;
+}
+
+/**
+ * Breadcrumb trail for a page: Home > (Courses | Blog) > page. One source for the
+ * visible breadcrumbs (components/Breadcrumbs.tsx), the prerendered HTML and the
+ * BreadcrumbList JSON-LD, so the three always agree. Empty for the homepage and
+ * for pages without a canonical path (404).
+ */
+export function breadcrumbTrail(route: RouteSeo): Crumb[] {
+  if (!route.path || route.path === '/') return [];
+  const trail: Crumb[] = [{ name: 'Home', path: '/' }];
+  if (route.post) trail.push({ name: BLOG_INDEX.shortName, path: BLOG_INDEX.path });
+  if (route.course) trail.push({ name: COURSES_HUB.shortName, path: COURSES_HUB.path });
+  trail.push({ name: route.breadcrumb ?? route.title, path: route.path });
+  return trail;
+}

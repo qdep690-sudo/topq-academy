@@ -34,7 +34,9 @@ interface HeroSectionProps {
 
 /** When the intro has played, the copy starts (seconds): CSS emblem / 3D brand reveal. */
 const COPY_AT = 1.15;
-const COPY_AT_3D = 5.7; // logo builds, the welcome holds, then the content arrives
+const COPY_AT_3D = 1.75; // logo builds, the welcome flashes, then the content arrives
+/** Longest wait (ms) for the 3D scene before the intro and copy start anyway. */
+const SCENE_WAIT_MS = 1200;
 /** Hero reveals are timed from mount, not from scrolling into view (the hero can be taller than a phone screen). */
 const HERO_START = 'top 400%';
 
@@ -84,7 +86,17 @@ const HeroEmblem: React.FC = () => (
   </div>
 );
 
-const BrandRevealScene = lazy(() => import('../cinematic/BrandRevealScene'));
+const loadScene = () => import('../cinematic/BrandRevealScene');
+// Start fetching the 3D chunk as soon as this module runs (before React's first render)
+// on screens that will use it, so it isn't queued behind the rest of the app.
+const scenePromise =
+  typeof window !== 'undefined' && window.matchMedia('(min-width: 768px)').matches && !prefersReducedMotion() && mayHaveWebGL()
+    ? loadScene()
+    : null;
+scenePromise?.catch(() => {
+  /* surfaced through lazy() below; SceneBoundary switches to the CSS hero */
+});
+const BrandRevealScene = lazy(() => scenePromise ?? loadScene());
 
 /**
  * If the 3D scene can't run (no WebGL context, or its chunk failed to load),
@@ -122,7 +134,7 @@ const finishIntro = () => {
 /** Full cinematic mode (sticky frame + scroll fly-through) needs room for the copy beside the stats. */
 const WIDE = '(min-width: 1280px)';
 /** Smallest screen that loads the 3D brand scene (tablets and up). */
-const CINE_MIN = '(min-width: 768px)';
+const CINE_MIN = '(min-width: 768px)'; // keep in sync with the early chunk fetch above
 
 export const HeroSection: React.FC<HeroSectionProps> = ({ onExploreTracks }) => {
   const rootRef = useRef<HTMLElement | null>(null);
@@ -151,7 +163,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onExploreTracks }) => 
     if (!cine || skipIntro) return;
     brandState.ready = false;
     brandState.onReady = () => setGo(true);
-    const t = window.setTimeout(() => setGo(true), 6000);
+    const t = window.setTimeout(() => setGo(true), SCENE_WAIT_MS);
     return () => {
       brandState.onReady = null;
       window.clearTimeout(t);
@@ -262,20 +274,20 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onExploreTracks }) => 
       finishIntro();
       return;
     }
-    // 0–2.6s the light trail builds the mark · 2.5s WELCOME rises and holds
-    // ~4.9s the welcome recedes as the mark glides up · 5.7s the content arrives
+    // 0–0.9s the light trail builds the mark · 0.8s WELCOME rises, holds briefly
+    // ~1.5s the welcome recedes as the mark glides up · 1.75s the content arrives
     const intro = gsap
-      .timeline({ delay: 0.25 })
-      .to(I, { camera: 1, duration: 3.4, ease: 'power2.out' }, 0)
-      .to(I, { trail: 1, duration: 1.4, ease: 'power2.inOut' }, 0)
-      .to(I, { tile: 1, duration: 0.9, ease: 'back.out(1.5)' }, 0.8)
-      .to(I, { bowl: 1, duration: 0.6, ease: 'power1.inOut' }, 1.4)
-      .to(I, { stem: 1, duration: 0.3, ease: 'power2.out' }, 2.0)
-      .to(I, { arrow: 1, duration: 0.55, ease: 'power3.out' }, 2.3)
-      .to(I, { burst: 1, duration: 1.1, ease: 'power2.out' }, 2.35)
-      .to(I, { welcome: 1, duration: 1.3, ease: 'power1.out' }, 2.5)
-      .to(I, { welcomeOut: 1, duration: 0.8, ease: 'power2.in' }, 4.85)
-      .to(I, { settle: 1, duration: 1.15, ease: 'power3.inOut' }, 4.85);
+      .timeline({ delay: 0.05 })
+      .to(I, { camera: 1, duration: 1.3, ease: 'power2.out' }, 0)
+      .to(I, { trail: 1, duration: 0.5, ease: 'power2.inOut' }, 0)
+      .to(I, { tile: 1, duration: 0.4, ease: 'back.out(1.5)' }, 0.2)
+      .to(I, { bowl: 1, duration: 0.25, ease: 'power1.inOut' }, 0.45)
+      .to(I, { stem: 1, duration: 0.15, ease: 'power2.out' }, 0.65)
+      .to(I, { arrow: 1, duration: 0.25, ease: 'power3.out' }, 0.75)
+      .to(I, { burst: 1, duration: 0.5, ease: 'power2.out' }, 0.8)
+      .to(I, { welcome: 1, duration: 0.5, ease: 'power1.out' }, 0.8)
+      .to(I, { welcomeOut: 1, duration: 0.35, ease: 'power2.in' }, 1.5)
+      .to(I, { settle: 1, duration: 0.6, ease: 'power3.inOut' }, 1.5);
 
     // impatient visitors: any interaction fast-forwards the intro
     const events = ['wheel', 'touchstart', 'keydown', 'pointerdown'];
