@@ -17,65 +17,80 @@ interface BrandMarkProps {
   className?: string;
 }
 
-/** The square app-icon mark on its own. */
+/** Public files for the mark, so people can save, copy or download it. */
+export const LOGO_SVG = '/favicon.svg';
+export const LOGO_PNG = '/logo-512.png';
+
+/**
+ * The square app-icon mark on its own. Rendered as an <img> of the public
+ * SVG (not inline SVG) so the browser offers "Save image" / "Copy image".
+ */
 export const BrandMark: React.FC<BrandMarkProps> = ({ size = 36, className = '' }) => (
-  <svg
+  <img
+    src={LOGO_SVG}
     width={size}
     height={size}
-    viewBox="0 0 100 100"
+    alt="TopQ Academy logo"
+    decoding="async"
     className={`shrink-0 ${className}`}
-    aria-hidden="true"
-  >
-    <rect width="100" height="100" rx="24" fill={BRAND_BLACK} />
-    {/* faint rim so the tile still reads on near-black backgrounds */}
-    <rect x="0.75" y="0.75" width="98.5" height="98.5" rx="23.25" fill="none" stroke="rgba(255,255,255,0.08)" strokeWidth="1.5" />
-    {/* q bowl */}
-    <circle cx="43" cy="57" r="18.5" fill="none" stroke={BRAND_ORANGE} strokeWidth="12" />
-    {/* stem rising into the arrow */}
-    <rect x="61" y="31" width="12" height="57" rx="1.5" fill={BRAND_ORANGE} />
-    <path d="M67.5 10 L84 34 L51 34 Z" fill={BRAND_ORANGE} />
-  </svg>
+  />
 );
 
+/** Full logo (mark + "TOPq ACADEMY"), text outlined so it looks identical anywhere. */
+export const LOGO_FULL_SVG = '/logo-full.svg'; // dark text, for light backgrounds
+export const LOGO_FULL_PNG = '/logo-full.png';
+export const LOGO_FULL_LIGHT_SVG = '/logo-full-light.svg'; // light text, for dark backgrounds
+export const LOGO_FULL_LIGHT_PNG = '/logo-full-light.png';
+/** Width / height of the full logo files. */
+const FULL_ASPECT = 4.6584;
+
 interface BrandLogoProps {
-  /** Height of the mark in px; the wordmark scales with it. */
+  /** Height of the logo in px. */
   size?: number;
-  /** Show the "Academy" descriptor next to the wordmark. */
-  showDescriptor?: boolean;
-  /** Hide the wordmark on very small screens, keeping only the mark. */
+  /** Show only the mark on very small screens. */
   compactOnMobile?: boolean;
+  /** 'auto' follows the site theme; 'light' is for always-dark panels (footer). */
+  tone?: 'auto' | 'light';
   className?: string;
 }
 
 /**
- * Mark + "TOPq" wordmark. "TOP" uses currentColor so it follows the
- * surrounding text colour (ink on light surfaces, light on inverted panels).
+ * The complete logo as a real image, so "Save image" / "Copy image" captures
+ * the whole thing (mark and wordmark), not just the icon.
  */
 export const BrandLogo: React.FC<BrandLogoProps> = ({
   size = 36,
-  showDescriptor = true,
   compactOnMobile = false,
+  tone = 'auto',
   className = '',
-}) => (
-  <span className={`inline-flex items-center gap-2.5 ${className}`} aria-label="TopQ Academy">
-    <BrandMark size={size} />
-    <span className={`items-baseline gap-2 ${compactOnMobile ? 'hidden min-[380px]:inline-flex' : 'inline-flex'}`} aria-hidden="true">
-      <span
-        className="font-brand font-bold leading-none tracking-tight"
-        style={{ fontSize: size * 0.68 }}
-      >
-        TOP<span style={{ color: BRAND_ORANGE }}>q</span>
+}) => {
+  const full = (src: string, extra = 'block') => (
+    <img
+      src={src}
+      width={Math.round(size * FULL_ASPECT)}
+      height={size}
+      alt="TopQ Academy"
+      decoding="async"
+      className={extra}
+      style={{ height: size, width: 'auto' }}
+    />
+  );
+  return (
+    <span className={`inline-flex items-center ${className}`}>
+      {compactOnMobile && <BrandMark size={size} className="min-[380px]:hidden" />}
+      {/* visibility by screen size on the wrapper, by theme on the images */}
+      <span className={compactOnMobile ? 'hidden min-[380px]:inline-flex' : 'inline-flex'}>
+        {tone === 'light' ? (
+          full(LOGO_FULL_LIGHT_SVG)
+        ) : (
+          <>
+            {full(LOGO_FULL_SVG, 'block dark:hidden')}
+            {full(LOGO_FULL_LIGHT_SVG, 'hidden dark:block')}
+          </>
+        )}
       </span>
-      {showDescriptor && (
-        <span
-          className="font-mono font-semibold uppercase tracking-[0.2em] opacity-60 leading-none"
-          style={{ fontSize: Math.max(9, size * 0.26) }}
-        >
-          Academy
-        </span>
-      )}
     </span>
-  </span>
-);
+  );
+};
 
 export default BrandLogo;

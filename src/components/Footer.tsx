@@ -11,7 +11,7 @@
 import React, { useLayoutEffect, useRef } from 'react';
 import { MapPin, Phone, Mail, Instagram, Facebook } from 'lucide-react';
 import { gsap, prefersReducedMotion } from '../lib/anim';
-import { BrandLogo, BRAND_ORANGE } from './BrandLogo';
+import { BrandLogo, BRAND_ORANGE, LOGO_FULL_PNG, LOGO_FULL_SVG, LOGO_FULL_LIGHT_PNG } from './BrandLogo';
 import { useGoHome, useGoToSection } from '../lib/sectionNav';
 import { useRouter } from '../lib/router';
 import { ACADEMY_SUMMARY, ADDRESS, PHONE_DISPLAY, EMAIL, INSTAGRAM_URL, FACEBOOK_URL, WHATSAPP_URL } from '../data/contact';
@@ -211,8 +211,16 @@ export const Footer: React.FC<FooterProps> = () => {
               }}
               className="inline-block rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-2)]"
             >
-              <BrandLogo size={38} />
+              <BrandLogo size={38} tone="light" />
             </a>
+            <p className="text-[11px] opacity-65">
+              Download logo:{' '}
+              <a href={LOGO_FULL_PNG} download="topq-academy-logo.png" className="underline underline-offset-2 hover:text-[var(--accent-2)]">PNG</a>
+              {' · '}
+              <a href={LOGO_FULL_SVG} download="topq-academy-logo.svg" className="underline underline-offset-2 hover:text-[var(--accent-2)]">SVG</a>
+              {' · '}
+              <a href={LOGO_FULL_LIGHT_PNG} download="topq-academy-logo-white-text.png" className="underline underline-offset-2 hover:text-[var(--accent-2)]">White text</a>
+            </p>
             <p className="leading-relaxed opacity-65">
               {ACADEMY_SUMMARY}
             </p>
