@@ -1,4 +1,4 @@
-# TopQ Academy - Interactive 3D Gen AI Platform
+# TOPq Academy - Interactive 3D Gen AI Platform
 
 A production-grade, highly performant web application featuring a scroll-driven **3D Mountain Ascent experience** (Three.js), real-time **Neural Activation Matrix**, and complete **Supabase PostgreSQL & Auth** integration.
 
