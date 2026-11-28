@@ -50,7 +50,7 @@
       "headers": [{ "key": "Cache-Control", "value": "public, max-age=604800, stale-while-revalidate=86400" }]
     },
     {
-      "source": "/(og-image\\.png|logo-512\\.png|apple-touch-icon\\.png|favicon\\.svg|logo-full(-light)?\\.(svg|png))",
+      "source": "/(og-image\\.png|logo-512\\.png|apple-touch-icon\\.png|favicon\\.svg|logo-full\\.svg|logo-full\\.png|logo-full-light\\.svg|logo-full-light\\.png)",
       "headers": [{ "key": "Cache-Control", "value": "public, max-age=86400, stale-while-revalidate=604800" }]
     },
     {
