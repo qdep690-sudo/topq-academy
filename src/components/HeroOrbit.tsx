@@ -66,9 +66,17 @@ const Particles: React.FC<{ pointer: React.MutableRefObject<{ x: number; y: numb
     resize();
     const ro = new ResizeObserver(resize);
     ro.observe(canvas);
+    // One loop at a time: the observer's first callback used to start a second loop
+    // next to the one started below, so the canvas was drawn twice every frame.
+    const start = () => {
+      if (!raf) {
+        last = performance.now();
+        raf = requestAnimationFrame(tick);
+      }
+    };
     const io = new IntersectionObserver(([e]) => {
       visible = e.isIntersecting;
-      if (visible) raf = requestAnimationFrame(tick);
+      if (visible) start();
     });
     io.observe(canvas);
 
@@ -76,8 +84,17 @@ const Particles: React.FC<{ pointer: React.MutableRefObject<{ x: number; y: numb
     const isDark = () => canvas.closest('.dark') !== null;
 
     let last = performance.now();
+    // phones: 30 fps is plenty for a slow drift, and halves the canvas work
+    const minStep = isMobile ? 32 : 0;
     function tick(now: number) {
-      if (!visible) return;
+      if (!visible) {
+        raf = 0;
+        return;
+      }
+      if (now - last < minStep) {
+        raf = requestAnimationFrame(tick);
+        return;
+      }
       const dt = Math.min(48, now - last);
       last = now;
       ctx!.clearRect(0, 0, w, h);
@@ -128,7 +145,7 @@ const Particles: React.FC<{ pointer: React.MutableRefObject<{ x: number; y: numb
       }
       raf = requestAnimationFrame(tick);
     }
-    raf = requestAnimationFrame(tick);
+    start();
 
     return () => {
       cancelAnimationFrame(raf);

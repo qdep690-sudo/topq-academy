@@ -14,7 +14,7 @@
 
 import React, { useLayoutEffect, useRef } from 'react';
 import { ArrowRight } from 'lucide-react';
-import { Reveal, gsap, prefersReducedMotion } from '../lib/anim';
+import { Reveal, gsap, prefersReducedMotion, whenNear } from '../lib/anim';
 import { PATHWAYS, PATHWAYS_INTRO } from '../data/pathways';
 import { COURSES, courseLinkText, coursePath } from '../data/courses';
 import { Link } from '../lib/router';
@@ -179,15 +179,17 @@ export const CourseTracks: React.FC<CourseTracksProps> = ({ onOpenSyllabus }) =>
     });
 
     // Smaller screens: stacked routes, each trail draws as its card scrolls in.
-    mm.add('(max-width: 1023px)', () => {
-      gsap.utils.toArray<SVGPathElement>('.route-trail', rail).forEach((trail) => {
-        gsap.fromTo(
-          trail,
-          { strokeDashoffset: 1 },
-          { strokeDashoffset: 0, duration: 1.4, ease: 'power2.inOut', scrollTrigger: { trigger: trail, start: 'top 90%', toggleActions: 'play none none reverse' } }
-        );
-      });
-    });
+    mm.add('(max-width: 1023px)', () =>
+      whenNear(rail, () => {
+        gsap.utils.toArray<SVGPathElement>('.route-trail', rail).forEach((trail) => {
+          gsap.fromTo(
+            trail,
+            { strokeDashoffset: 1 },
+            { strokeDashoffset: 0, duration: 1.4, ease: 'power2.inOut', scrollTrigger: { trigger: trail, start: 'top 90%', toggleActions: 'play none none reverse' } }
+          );
+        });
+      })
+    );
 
     return () => mm.revert();
   }, []);

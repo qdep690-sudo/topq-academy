@@ -36,7 +36,7 @@ import { useRouter } from '../lib/router';
 import { useAuth } from '../context/AuthContext';
 import { BrandLogo } from './BrandLogo';
 import { useGoHome, useGoToSection } from '../lib/sectionNav';
-import { NavBlogDesktop, NavBlogDrawer, blogInNav } from './NavBlog';
+import { NavBlogDesktop, NavBlogDrawer, NavBlogMobile, blogInNav } from './NavBlog';
 import { NavCoursesDesktop, NavCoursesDrawerLinks, coursesInNav } from './NavCourses';
 
 interface NavbarProps {
@@ -259,6 +259,13 @@ export const Navbar: React.FC<NavbarProps> = ({
                   <LogOut className="w-4 h-4" />
                 </button>
               </div>
+            )}
+
+            {/* Blog, always visible on small screens (large screens have it in the bar) */}
+            {blogInNav() && (
+              <span className="lg:hidden inline-flex">
+                <NavBlogMobile />
+              </span>
             )}
 
             {/* Theme toggle */}

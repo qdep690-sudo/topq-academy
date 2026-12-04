@@ -14,13 +14,12 @@ import { ArrowRight, Compass } from 'lucide-react';
 import { PageHero } from '../components/PageHero';
 import { Link } from '../lib/router';
 import { COURSES, coursePath } from '../data/courses';
-import { BLOG_INDEX, BLOG_POSTS } from '../data/blog';
+import { BLOG_INDEX } from '../data/blog';
 
 const visible = (published: boolean) => published || import.meta.env.DEV;
 
 export const NotFoundPage: React.FC = () => {
   const courses = COURSES.filter((c) => visible(c.published));
-  const blog = BLOG_POSTS.some((p) => visible(p.published));
 
   return (
     <div className="text-left pb-10 min-h-[70svh]">
@@ -43,11 +42,9 @@ export const NotFoundPage: React.FC = () => {
         <Link href="/placementdesk" className="btn btn-ghost surface-raised !border-0">
           Placement Desk
         </Link>
-        {blog && (
-          <Link href={BLOG_INDEX.path} className="btn btn-ghost surface-raised !border-0">
-            Blog &amp; Career Guides
-          </Link>
-        )}
+        <Link href={BLOG_INDEX.path} className="btn btn-ghost surface-raised !border-0">
+          Blog &amp; Career Guides
+        </Link>
       </PageHero>
     </div>
   );

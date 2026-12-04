@@ -13,7 +13,7 @@
 import { ADDRESS_PARTS, EMAIL, FACEBOOK_URL, INSTAGRAM_URL, PHONE_E164 } from '../data/contact.ts';
 import { COURSES, DURATION_ISO, coursePath } from '../data/courses.ts';
 import { CONTACT, COURSES_HUB } from '../data/sitePages.ts';
-import { BLOG_INDEX, BLOG_POSTS, blogPath, publishedPosts } from '../data/blog.ts';
+import { BLOG_INDEX } from '../data/blog.ts';
 import { DEFAULT_OG_IMAGE, SITE_NAME, SITE_URL, TAGLINE, absoluteUrl, breadcrumbTrail, type RouteSeo } from './routes.ts';
 
 const ORG_ID = `${SITE_URL}/#organization`;
@@ -82,43 +82,70 @@ function breadcrumb(route: RouteSeo): JsonLd {
 
 const publisher = () => ({ '@type': 'EducationalOrganization', '@id': ORG_ID, name: SITE_NAME, url: `${SITE_URL}/`, logo: `${SITE_URL}/logo-512.png` });
 
-/** schema.org BlogPosting; author is the academy (posts carry no personal byline). */
+/**
+ * schema.org BlogPosting, from the same data as the visible article
+ * (src/seo/blogRoutes.ts). Author is the academy unless the post names a
+ * person in the admin.
+ */
 function blogPosting(route: RouteSeo): JsonLd | null {
-  const p = BLOG_POSTS.find((x) => x.slug === route.post);
+  const p = route.blogPosting;
   if (!p) return null;
+  const url = absoluteUrl(route.path);
   return {
     '@type': 'BlogPosting',
-    headline: p.title,
-    description: p.seoDescription,
-    url: absoluteUrl(route.path),
-    mainEntityOfPage: absoluteUrl(route.path),
-    image: absoluteUrl((route.ogImage ?? DEFAULT_OG_IMAGE).src),
+    '@id': `${url}#article`,
+    headline: p.headline.length > 110 ? `${p.headline.slice(0, 107)}...` : p.headline,
+    description: p.description,
+    url,
+    mainEntityOfPage: { '@type': 'WebPage', '@id': url },
+    image: [absoluteUrl(p.image)],
     datePublished: p.datePublished,
     dateModified: p.dateModified,
     inLanguage: 'en-IN',
-    articleSection: p.category,
-    author: publisher(),
+    articleSection: p.section,
+    ...(p.keywords.length ? { keywords: p.keywords.join(', ') } : {}),
+    ...(p.wordCount ? { wordCount: p.wordCount } : {}),
+    author: p.author
+      ? { '@type': 'Person', name: p.author.name, ...(p.author.url ? { url: p.author.url } : {}), ...(p.author.jobTitle ? { jobTitle: p.author.jobTitle } : {}) }
+      : publisher(),
     publisher: publisher(),
+    isPartOf: { '@type': 'Blog', '@id': `${absoluteUrl(BLOG_INDEX.path)}#blog` },
   };
 }
 
+const listPosting = (i: NonNullable<RouteSeo['blogList']>[number]) => ({
+  '@type': 'BlogPosting',
+  headline: i.headline,
+  url: absoluteUrl(i.path),
+  datePublished: i.datePublished,
+  dateModified: i.dateModified,
+});
+
 /** schema.org Blog listing the published posts. */
-function blog(): JsonLd {
+function blog(route: RouteSeo): JsonLd {
   return {
     '@type': 'Blog',
+    '@id': `${absoluteUrl(BLOG_INDEX.path)}#blog`,
     name: `${SITE_NAME} Blog`,
     description: BLOG_INDEX.seoDescription,
     url: absoluteUrl(BLOG_INDEX.path),
     inLanguage: 'en-IN',
     publisher: publisher(),
-    blogPost: publishedPosts().map((p) => ({
-      '@type': 'BlogPosting',
-      headline: p.title,
-      url: absoluteUrl(blogPath(p)),
-      datePublished: p.datePublished,
-      dateModified: p.dateModified,
-    })),
+    blogPost: (route.blogList ?? []).map(listPosting),
   };
+}
+
+/** Category page: a CollectionPage whose main entity is the list of its posts. */
+function blogCategoryPage(route: RouteSeo): JsonLd {
+  const list = route.blogList ?? [];
+  return webPage('CollectionPage', route, route.breadcrumb ?? route.title, {
+    isPartOf: { '@type': 'Blog', '@id': `${absoluteUrl(BLOG_INDEX.path)}#blog` },
+    mainEntity: {
+      '@type': 'ItemList',
+      numberOfItems: list.length,
+      itemListElement: list.map((i, n) => ({ '@type': 'ListItem', position: n + 1, url: absoluteUrl(i.path), name: i.headline })),
+    },
+  });
 }
 
 /**
@@ -201,7 +228,15 @@ function sitePage(route: RouteSeo): JsonLd[] {
 export function structuredDataFor(route: RouteSeo): JsonLd | null {
   if (!route.public || !route.robots.startsWith('index')) return null;
   if (route.path === '/') return { '@context': 'https://schema.org', '@graph': [organization(), website()] };
-  const extra = route.course ? course(route) : route.post ? blogPosting(route) : route.blogIndex ? blog() : null;
+  const extra = route.course
+    ? course(route)
+    : route.post
+      ? blogPosting(route)
+      : route.blogIndex
+        ? blog(route)
+        : route.blogCategoryPage
+          ? blogCategoryPage(route)
+          : null;
   const graph = [breadcrumb(route), ...(extra ? [extra] : []), ...sitePage(route)];
   return { '@context': 'https://schema.org', '@graph': graph };
 }

@@ -1319,29 +1319,6 @@
   margin: 0 auto 1.6rem;
 }
 .he-mark { position: relative; z-index: 1; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 14px 30px rgba(255, 106, 19, 0.28)); }
-.he-trail {
-  /* flare fired by the arrow, rising from the tip */
-  position: absolute;
-  left: 67.5%;
-  bottom: 88%;
-  width: 2px;
-  height: 46vh;
-  margin-left: -1px;
-  transform-origin: 50% 100%;
-  background: linear-gradient(to top, #ffb547, rgba(255, 106, 19, 0.6) 35%, transparent);
-  box-shadow: 0 0 12px rgba(255, 138, 61, 0.7);
-  border-radius: 2px;
-  opacity: 0;
-  pointer-events: none;
-}
-.he-ring {
-  position: absolute;
-  inset: 0;
-  border-radius: 24%;
-  border: 1.5px solid rgba(255, 138, 61, 0.7);
-  opacity: 0;
-  pointer-events: none;
-}
 @media (max-width: 639px) {
   .hero-emblem { width: 60px; height: 60px; margin-bottom: 1.2rem; }
 }
@@ -1454,6 +1431,10 @@
   text-shadow: 0 0 0 transparent;
   animation: hero-role-glint 0.9s ease-out calc(0.32s + var(--i) * 32ms) both;
 }
+/* the first role arrives with the headline's own fade (it is the hero's largest
+   text, so it paints with the page: LCP); only later roles flip in */
+.hero-role.is-first .hero-role-ch { opacity: 1; transform: none; filter: none; transition: none; animation: none; }
+.hero-role.is-first::after { animation: none; }
 /* the outgoing role tips back over the top, letter by letter */
 .hero-role.is-leaving .hero-role-ch {
   transform-origin: 50% 0%;
@@ -2360,6 +2341,7 @@
     conic-gradient(from var(--nb-angle), var(--brand), var(--accent-2), var(--brand)) border-box;
 }
 .nb-pill .nb-write { color: var(--accent); }
+.nb-pill--sm { gap: 0.35rem; padding: 0.35rem 0.7rem 0.35rem 0.6rem; font-size: 0.8125rem; font-weight: 600; }
 
 /* The writing page: lines draw left to right, one after another, then rest */
 .nb-line {
@@ -2608,4 +2590,26 @@
   .nb-caret { animation: none; }
   .nb-line { animation: none; stroke-dashoffset: 0; }
   .nb-nib { animation: none; opacity: 0; }
+}
+
+/* static TopQ mark in the hero until the 3D one has rendered (HeroSection), then a crossfade */
+.hero-logo-ph {
+  width: 100%;
+  height: 100%;
+  border-radius: 24%;
+  filter: drop-shadow(0 14px 30px rgba(255, 106, 19, 0.28));
+  transition: opacity 0.45s ease, transform 0.45s ease;
+}
+.hero-logo-ph.is-gone { opacity: 0; transform: scale(0.92); }
+
+/* the hero mark simply fades in with the copy (no assembly, rings or flare) */
+@keyframes hero-mark-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.hero-emblem { animation: hero-mark-in 0.6s ease-out both; } /* the 3D anchor (.hero-logo-anchor) fades in via GSAP: HeroSection */
+@media (prefers-reduced-motion: reduce) { .hero-emblem { animation: none; } }
+
+/* Sections scrolled far out of view (lib/offscreen.ts): decorative animations wait, nothing is hidden */
+[data-offscreen] *,
+[data-offscreen] *::before,
+[data-offscreen] *::after {
+  animation-play-state: paused !important;
 }

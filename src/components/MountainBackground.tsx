@@ -20,7 +20,7 @@
  */
 
 import React, { useLayoutEffect, useMemo, useRef, useState, useEffect } from 'react';
-import { gsap, ScrollTrigger, prefersReducedMotion } from '../lib/anim';
+import { gsap, ScrollTrigger, MotionPathPlugin, prefersReducedMotion } from '../lib/anim';
 import { COURSE_STEPS, TRAIL_TOPICS } from '../data/journey';
 import { setJourneyState } from '../lib/journeyProgress';
 import { whenIdle } from '../lib/idle';
@@ -128,6 +128,26 @@ const smoothstep = (e0: number, e1: number, x: number) => {
 
 const SEGMENTS = toSegments(TRAIL_POINTS);
 const TRAIL_D = segmentsToPath(SEGMENTS);
+
+/**
+ * Point on the trail at progress p (0–1, by length), computed in JS from cached
+ * measurements. The ~360 samples the timeline needs cost ~2 s of main thread on a
+ * slow phone through SVGPathElement.getPointAtLength; this takes a few ms.
+ */
+let trailRaw: ReturnType<typeof MotionPathPlugin.getRawPath> | null = null;
+const trailPath = () => {
+  if (!trailRaw) {
+    trailRaw = MotionPathPlugin.getRawPath(TRAIL_D);
+    MotionPathPlugin.cacheRawPathMeasurements(trailRaw);
+  }
+  return trailRaw;
+};
+const trailPointAt = (p: number) => {
+  const { x, y } = MotionPathPlugin.getPositionOnPath(trailPath(), Math.min(1, Math.max(0, p)));
+  return { x, y };
+};
+/** Trail length, from the same cached measurements (SVG getTotalLength() forces a layout). */
+const trailLength = () => (trailPath() as unknown as { totalLength: number }).totalLength;
 const SEG_LENGTHS = SEGMENTS.map((s) => segmentLength(s));
 const TRAIL_TOTAL = SEG_LENGTHS.reduce((a, b) => a + b, 0);
 const CUMULATIVE = SEG_LENGTHS.reduce<number[]>((acc, l) => [...acc, acc[acc.length - 1] + l], [0]);
@@ -364,11 +384,13 @@ export const MountainBackground: React.FC<MountainBackgroundProps> = ({ isDark }
     const climberScale = isMobile ? 1.9 : isTablet ? 1.6 : 1.35;
     const labelsVisible = !isMobile;
 
-    const L = trail.getTotalLength();
+    // +1%: the JS-measured length runs ~0.2% short of the browser's, and the walked-trail
+    // dash must cover (and its gap hide) the whole path
+    const L = trailLength() * 1.01;
 
     /** Camera rectangle for a climb progress p, derived from the trail point at p. */
     const cameraAt = (p: number) => {
-      const pt = trail.getPointAtLength(L * p);
+      const pt = trailPointAt(p);
       const follow = smoothstep(0, 0.16, p) * (1 - smoothstep(0.84, 1, p));
       const span = lerp(p < 0.5 ? spanWide : spanSummit, spanFollow, follow);
       // Wide framing centres the massif; summit framing keeps the peak high on screen
@@ -424,8 +446,8 @@ export const MountainBackground: React.FC<MountainBackgroundProps> = ({ isDark }
       courseStepRefs.current.forEach((el) => gsap.set(el, { attr: { fill: '#9aa6bb' } }));
       gsap.set(coursesRef.current, { opacity: 0 });
 
-      const p0 = trail.getPointAtLength(0);
-      const pA = trail.getPointAtLength(L * 0.01);
+      const p0 = trailPointAt(0);
+      const pA = trailPointAt(0.01);
       facing = pA.x >= p0.x ? 1 : -1;
       gsap.set(climberFlipRef.current, { scaleX: facing, svgOrigin: '0 0' });
       // A scrubbed timeline doesn't render until the first scroll: place the climber
@@ -545,9 +567,9 @@ export const MountainBackground: React.FC<MountainBackgroundProps> = ({ isDark }
 
           /* 4. Facing flips at each switchback (derived from the path) */
           const FACE_SAMPLES = 240;
-          let prev = trail.getPointAtLength(0);
+          let prev = trailPointAt(0);
           for (let i = 1; i <= FACE_SAMPLES; i++) {
-            const p = trail.getPointAtLength((L * i) / FACE_SAMPLES);
+            const p = trailPointAt(i / FACE_SAMPLES);
             const dx = p.x - prev.x;
             prev = p;
             if (Math.abs(dx) < 1) continue;

@@ -23,11 +23,12 @@ import { refreshScrollTriggers } from './lib/anim';
 import { scrollToSection } from './lib/sectionNav';
 import { initSmoothScroll } from './lib/smoothScroll';
 import { whenIdle } from './lib/idle';
-import { NOT_FOUND, resolveSeo } from './seo/routes';
+import { NOT_FOUND, isKnownRoute, resolveSeo } from './seo/routes';
 import { applySeo } from './seo/applySeo';
 import { COURSES, findCourse } from './data/courses';
 import { findLegalPage } from './data/legal';
-import { BLOG_INDEX, BLOG_POSTS, findBlogPost } from './data/blog';
+import { BLOG_INDEX, categoryFromPath, isBlogPath, slugFromPath } from './data/blog';
+import { hydrateBlogFromPage, loadBlogIndex, loadBlogPost } from './lib/blogStore';
 import { ABOUT, ADMISSIONS, CONTACT, COURSES_HUB, TRAINERS_PAGE } from './data/sitePages';
 import { initAnalytics, trackPageView } from './lib/analytics';
 
@@ -47,9 +48,14 @@ const LoginPage = lazyPage(() => import('./pages/LoginPage').then((m) => m.Login
 const RegisterPage = lazyPage(() => import('./pages/RegisterPage').then((m) => m.RegisterPage));
 const CoursePage = lazyPage(() => import('./pages/CoursePage').then((m) => m.CoursePage));
 const LegalPage = lazyPage(() => import('./pages/LegalPage').then((m) => m.LegalPage));
-// Both blog views live in one chunk
+// All blog views live in one chunk
 const BlogIndexPage = lazyPage(() => import('./pages/BlogPage').then((m) => m.BlogIndexPage));
+const BlogCategoryPage = lazyPage(() => import('./pages/BlogPage').then((m) => m.BlogCategoryPage));
 const BlogPostPage = lazyPage(() => import('./pages/BlogPage').then((m) => m.BlogPostPage));
+
+// Blog data embedded in a prerendered page is read before the first render,
+// so a direct visit shows the article (and its metadata) without a loading state.
+hydrateBlogFromPage();
 const NotFoundPage = lazyPage(() => import('./pages/NotFoundPage').then((m) => m.NotFoundPage));
 // About, Contact, Courses hub and the draft Fees & Admissions / Trainers pages share one chunk
 const AboutPage = lazyPage(() => import('./pages/SitePages').then((m) => m.AboutPage));
@@ -75,11 +81,18 @@ const routableLegal = (path: string) => {
   return page && (page.published || import.meta.env.DEV) ? page : undefined;
 };
 
-/** Blog: index once any post is visible; posts published everywhere, drafts on the dev server only. */
-const blogVisible = () => BLOG_POSTS.some((p) => p.published || import.meta.env.DEV);
-const routablePost = (path: string) => {
-  const post = path.startsWith(`${BLOG_INDEX.path}/`) ? findBlogPost(path) : undefined;
-  return post && (post.published || import.meta.env.DEV) ? post : undefined;
+/**
+ * Blog: posts come from the database (published only; drafts are previewed in
+ * /admin). Preloading a blog route also loads its data, so the page swaps in
+ * complete instead of showing a loading state.
+ */
+const preloadBlog = (path: string): Promise<unknown> => {
+  const slug = slugFromPath(path);
+  return Promise.all([
+    BlogIndexPage.preload(),
+    loadBlogIndex(),
+    slug && slug !== 'category' ? loadBlogPost(slug) : null,
+  ]);
 };
 
 /** Loads the code for a route (paths are already normalized by the router). */
@@ -111,8 +124,7 @@ const preloadRoute = (path: string): Promise<unknown> | void => {
     default:
       if (routableCourse(path)) return CoursePage.preload();
       if (routableLegal(path)) return LegalPage.preload();
-      if (path === BLOG_INDEX.path && blogVisible()) return BlogIndexPage.preload();
-      if (routablePost(path)) return BlogPostPage.preload();
+      if (isBlogPath(path)) return preloadBlog(path);
       if (path !== '/') return NotFoundPage.preload();
       return HomeSections.preload();
   }
@@ -135,6 +147,9 @@ function AppContent() {
   // so that moving between them is instant (private pages load on demand).
   useEffect(() => {
     const warm = () => {
+      // Data Saver / 2G: don't spend the visitor's data on pages they may never open
+      const conn = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+      if (conn?.saveData || /(^|-)2g$/.test(conn?.effectiveType ?? '')) return;
       for (const p of ['/genai', '/aiimpact', '/placementdesk', BLOG_INDEX.path, COURSES_HUB.path]) void Promise.resolve(preloadRoute(p)).catch(() => {});
       if (COURSES.some((c) => c.published || import.meta.env.DEV)) void CoursePage.preload().catch(() => {});
     };
@@ -148,9 +163,13 @@ function AppContent() {
   // Per-route title, description, robots, canonical and social tags; then the
   // GA4 page view (a no-op until a Measurement ID is set in src/data/analytics.ts)
   useEffect(() => {
-    const seo = resolveSeo(currentPath);
-    // drafts are a 404 outside the dev server, so they get the not-found metadata too
-    applySeo(seo.draft && !import.meta.env.DEV ? NOT_FOUND : seo);
+    // Blog pages whose data hasn't arrived yet apply their own metadata once it does
+    // (a prerendered page already carries the right tags until then).
+    if (!isBlogPath(currentPath) || isKnownRoute(currentPath)) {
+      const seo = resolveSeo(currentPath);
+      // drafts are a 404 outside the dev server, so they get the not-found metadata too
+      applySeo(seo.draft && !import.meta.env.DEV ? NOT_FOUND : seo);
+    }
     initAnalytics(); // once; must run before the first page view
     trackPageView(currentPath);
   }, [currentPath]);
@@ -275,9 +294,11 @@ function AppContent() {
         }
         const legal = routableLegal(currentPath);
         if (legal) return <LegalPage key={legal.slug} page={legal} />;
-        if (currentPath === BLOG_INDEX.path && blogVisible()) return <BlogIndexPage />;
-        const post = routablePost(currentPath);
-        if (post) return <BlogPostPage key={post.slug} post={post} onOpenGuidance={openGuidance} />;
+        if (currentPath === BLOG_INDEX.path) return <BlogIndexPage onOpenGuidance={openGuidance} />;
+        const blogCategory = categoryFromPath(currentPath);
+        if (blogCategory) return <BlogCategoryPage key={blogCategory} slug={blogCategory} onOpenGuidance={openGuidance} />;
+        const blogSlug = isBlogPath(currentPath) ? slugFromPath(currentPath) : '';
+        if (blogSlug && blogSlug !== 'category') return <BlogPostPage key={blogSlug} slug={blogSlug} onOpenGuidance={openGuidance} />;
         // Any other path is unknown here (the server answers direct visits with 404.html)
         if (!isHome) return <NotFoundPage />;
         return (

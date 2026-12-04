@@ -17,12 +17,14 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { ROUTES, NOINDEX, DEFAULT_OG_IMAGE, absoluteUrl, type RouteSeo } from '../src/seo/routes.ts';
+import { ROUTES, NOINDEX, DEFAULT_OG_IMAGE, absoluteUrl, allRoutes, registerRoutes, type RouteSeo } from '../src/seo/routes.ts';
 import { JSON_LD_ID, serializeJsonLd, structuredDataFor } from '../src/seo/structuredData.ts';
-import { renderPage } from './seo-pages.ts';
+import { renderPage, setBlogData } from './seo-pages.ts';
 import { COURSES, missingSections } from '../src/data/courses.ts';
 import { LEGAL_PAGES, legalPageProblems } from '../src/data/legal.ts';
-import { BLOG_POSTS, blogPostProblems } from '../src/data/blog.ts';
+import { blogPostProblems, postSeoDescription, postSeoTitle, toSummary, type BlogPost } from '../src/data/blog.ts';
+import { blogRoutes } from '../src/seo/blogRoutes.ts';
+import { loadBlogData } from './blog-source.ts';
 import { ADMISSIONS, TRAINERS_PAGE, admissionsProblems, trainersProblems } from '../src/data/sitePages.ts';
 import { ANALYTICS_POLICY_DATE, analyticsEnabled } from '../src/data/analytics.ts';
 import { FEATURED_ORGS, INSIGHTS, insightProblems } from '../src/data/insights.ts';
@@ -51,7 +53,7 @@ function metaTag(kind: 'name' | 'property', key: string) {
   return new RegExp(`<meta ${kind}="${key.replace(':', '\\:')}" content="[^"]*" ?/?>`);
 }
 
-function buildHtml(seo: RouteSeo, body: string | null): string {
+function buildHtml(seo: RouteSeo, body: string | null, embedded?: unknown): string {
   const indexable = seo.robots.startsWith('index');
   let html = template;
   html = replaceOne(html, /<title>[^<]*<\/title>/, `<title>${text(seo.title)}</title>`, '<title>');
@@ -84,7 +86,7 @@ function buildHtml(seo: RouteSeo, body: string | null): string {
       `<meta property="article:section" content="${attr(seo.article.section)}" />`
     );
   }
-  if (indexable) {
+  if (indexable && seo.path) {
     const url = absoluteUrl(seo.path);
     head.push(`<meta property="og:url" content="${attr(url)}" />`, `<link rel="canonical" href="${attr(url)}" />`);
   }
@@ -104,6 +106,11 @@ function buildHtml(seo: RouteSeo, body: string | null): string {
   }
   if (body) {
     html = replaceOne(html, ROOT_EMPTY, `<div id="root"><div class="seo-fallback">${body}</div></div>`, '#root');
+  }
+  // Blog data for the app (src/lib/blogStore.ts), so it renders without fetching.
+  if (embedded) {
+    const json = JSON.stringify(embedded).replace(/</g, '\\u003c');
+    html = replaceOne(html, /<\/body>/, `  <script type="application/json" id="blog-data">${json}</script>\n  </body>`, '</body>');
   }
   return html;
 }
@@ -149,17 +156,39 @@ if (analyticsEnabled() && !ANALYTICS_POLICY_DATE) {
   throw new Error('prerender: GA4_MEASUREMENT_ID is set but ANALYTICS_POLICY_DATE is empty (src/data/analytics.ts)');
 }
 
-// Blog posts: valid dates and a description short enough for search results.
-for (const p of BLOG_POSTS.filter((x) => x.published)) {
+// Blog: published posts from content/blog (Markdown files, no database).
+const blogData = loadBlogData();
+const posts: BlogPost[] = blogData.posts;
+const summaries = posts.map(toSummary);
+console.log(`prerender: ${posts.length} published blog posts from content/blog`);
+if (!posts.length) throw new Error('prerender: no published blog posts found in content/blog');
+for (const p of posts) {
   const problems = blogPostProblems(p);
-  if (problems.length) {
-    throw new Error(`prerender: blog post "${p.slug}" is published but not ready: ${problems.join('; ')} (src/data/blog.ts)`);
+  if (!blogData.categories.some((c) => c.slug === p.category)) problems.push(`unknown category "${p.category}"`);
+  if (problems.length) throw new Error(`prerender: blog post "${p.slug}" is published but not ready: ${problems.join('; ')}`);
+}
+// No two posts may share a title tag, meta description or primary keyword (duplicate metadata / cannibalisation).
+for (const [label, key] of [
+  ['SEO title', (p: BlogPost) => postSeoTitle(p).toLowerCase()],
+  ['meta description', (p: BlogPost) => postSeoDescription(p).toLowerCase()],
+  ['primary keyword', (p: BlogPost) => (p.primaryKeyword ?? '').toLowerCase()],
+] as const) {
+  const seen = new Map<string, string>();
+  for (const p of posts) {
+    const k = key(p);
+    if (!k) continue;
+    if (seen.has(k)) throw new Error(`prerender: blog posts "${seen.get(k)}" and "${p.slug}" have the same ${label}: "${k}"`);
+    seen.set(k, p.slug);
   }
 }
+registerRoutes(blogRoutes(summaries, blogData.categories));
+setBlogData(posts, summaries, blogData.categories);
 
-// Page-specific social images must be real files (public/ is copied into dist/ by Vite).
-for (const route of ROUTES.filter((r) => r.public && r.ogImage)) {
+// Page-specific social images must be real files (public/ is copied into dist/ by Vite)
+// or https URLs.
+for (const route of allRoutes().filter((r) => r.public && r.ogImage)) {
   const src = route.ogImage!.src;
+  if (src.startsWith('https://')) continue;
   if (!src.startsWith('/') || !fs.existsSync(path.join(DIST, src))) {
     throw new Error(`prerender: ogImage "${src}" for ${route.path} not found in public/`);
   }
@@ -167,20 +196,51 @@ for (const route of ROUTES.filter((r) => r.public && r.ogImage)) {
 
 // Sitemap dates must be real calendar dates (yyyy-mm-dd).
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
-for (const route of ROUTES.filter((r) => r.public && r.lastmod)) {
+for (const route of allRoutes().filter((r) => r.public && r.lastmod)) {
   if (!ISO_DATE.test(route.lastmod!) || Number.isNaN(Date.parse(route.lastmod!))) {
     throw new Error(`prerender: lastmod "${route.lastmod}" for ${route.path} is not a yyyy-mm-dd date`);
   }
 }
 
-for (const route of ROUTES.filter((r) => r.public)) {
+// Blog data the app embeds: the list on blog and course pages, plus the post on its own page.
+const indexData = { summaries, categories: blogData.categories };
+const embeddedFor = (route: RouteSeo) =>
+  route.post
+    ? { ...indexData, post: posts.find((p) => p.slug === route.post) }
+    : route.blogIndex || route.blogCategoryPage || route.course
+      ? indexData
+      : undefined;
+
+const pages = new Map<string, string>();
+for (const route of allRoutes().filter((r) => r.public)) {
   const body = renderPage(route.path);
   if (!body) throw new Error(`prerender: no static content defined for public route ${route.path}`);
   const file = outFile(route.path);
+  const html = buildHtml(route, body, embeddedFor(route));
   fs.mkdirSync(path.dirname(file), { recursive: true });
-  fs.writeFileSync(file, buildHtml(route, body));
-  written.push(path.relative(DIST, file));
+  fs.writeFileSync(file, html);
+  pages.set(route.path, html);
 }
+written.push(`${pages.size} pages`);
+
+// Static blog JSON for in-app navigation (served from the CDN; src/lib/blogStore.ts).
+fs.mkdirSync(path.join(DIST, 'blog-data', 'posts'), { recursive: true });
+fs.writeFileSync(path.join(DIST, 'blog-data', 'index.json'), JSON.stringify(indexData));
+for (const p of posts) fs.writeFileSync(path.join(DIST, 'blog-data', 'posts', `${p.slug}.json`), JSON.stringify(p));
+written.push(`blog-data/ (${posts.length} posts)`);
+
+// No broken internal links: every site link in every generated page must be a
+// generated page, a private app route or a file in dist/.
+const APP_ROUTES = new Set(['/login', '/register', '/dashboard', '/admin', '/tracks', '/curriculum', '/placement']);
+const broken: string[] = [];
+for (const [from, html] of pages) {
+  for (const m of html.matchAll(/href="(\/[^"#?]*)/g)) {
+    const target = m[1].length > 1 ? m[1].replace(/\/$/, '') : m[1];
+    if (pages.has(target) || APP_ROUTES.has(target) || fs.existsSync(path.join(DIST, target))) continue;
+    broken.push(`${from} -> ${target}`);
+  }
+}
+if (broken.length) throw new Error(`prerender: ${broken.length} broken internal link(s):\n  ${[...new Set(broken)].join('\n  ')}`);
 
 // App shell for private routes (/login, /register, /dashboard, /admin/*): noindex, no content.
 fs.writeFileSync(
@@ -190,10 +250,10 @@ fs.writeFileSync(
 written.push('shell.html');
 
 // Sitemap from the same registry. <lastmod> only where the content carries a real date
-// (blog posts, the blog index, legal pages); never the build date.
+// (blog posts, the blog index and categories, legal pages); never the build date.
 const sitemap =
   '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
-  ROUTES.filter((r) => r.public && r.robots.startsWith('index'))
+  allRoutes().filter((r) => r.public && r.robots.startsWith('index'))
     .map(
       (r) =>
         `  <url>\n    <loc>${text(absoluteUrl(r.path))}</loc>\n` +

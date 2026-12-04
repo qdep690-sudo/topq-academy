@@ -6,7 +6,7 @@
  * Integrates directly with Supabase Auth & user registrations table.
  */
 
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
 import { getSupabase } from '../lib/supabase';
 import type { User, Session, SupabaseClient } from '@supabase/supabase-js';
 
@@ -29,6 +29,26 @@ interface AuthContextType {
   logout: () => Promise<void>;
   isAdmin: boolean;
 }
+
+/**
+ * Could this visitor have a Supabase session right now? Only then does the
+ * session check (and the ~55 kB gzipped SDK) load at startup; first-time
+ * visitors never pay for it unless they sign in.
+ */
+const mayHaveSession = (): boolean => {
+  try {
+    if (localStorage.getItem('topq_user_profile')) return true;
+    for (let i = 0; i < localStorage.length; i++) {
+      if (/^sb-.+-auth-token$/.test(localStorage.key(i) ?? '')) return true;
+    }
+  } catch {
+    return true; // storage unreadable: check as before
+  }
+  const { pathname, hash, search } = window.location;
+  // links from Supabase emails (confirmation, password reset) carry the session in the URL
+  if (/access_token=|refresh_token=|type=(recovery|signup|magiclink)/.test(hash) || /[?&](code|token_hash)=/.test(search)) return true;
+  return /^\/(login|register|dashboard|admin)(\/|$)/.test(pathname);
+};
 
 const AuthContext = createContext<AuthContextType>({
   user: null,
@@ -60,9 +80,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   };
 
+  /** Starts the session check + auth listener once (at idle, or on the first sign-in / sign-up / sign-out). */
+  const initRef = useRef<(() => Promise<void>) | null>(null);
+  const ensureInit = () => initRef.current?.() ?? Promise.resolve();
+
   useEffect(() => {
     let cancelled = false;
     let unsubscribe: (() => void) | undefined;
+    let started: Promise<void> | null = null;
 
     // The cached profile renders instantly; the session check waits for an idle
     // moment so the Supabase SDK never competes with the first paint.
@@ -104,15 +129,28 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       });
       unsubscribe = () => subscription.unsubscribe();
     };
+    const start = () => (started ??= init());
+    initRef.current = start;
+
+    if (!mayHaveSession()) {
+      // nobody is signed in on this device: no SDK, no auth request until it is needed
+      setLoading(false);
+      return () => {
+        cancelled = true;
+        initRef.current = null;
+        unsubscribe?.();
+      };
+    }
 
     // Safari has no requestIdleCallback; fall back to a short timeout there.
     const hasIdle = typeof window.requestIdleCallback === 'function';
     const idleId = hasIdle
-      ? window.requestIdleCallback(() => void init(), { timeout: 2000 })
-      : window.setTimeout(() => void init(), 300);
+      ? window.requestIdleCallback(() => void start(), { timeout: 2000 })
+      : window.setTimeout(() => void start(), 300);
 
     return () => {
       cancelled = true;
+      initRef.current = null;
       if (hasIdle) window.cancelIdleCallback(idleId);
       else window.clearTimeout(idleId);
       unsubscribe?.();
@@ -163,6 +201,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const login = async (email: string, password: string): Promise<{ error?: string }> => {
     try {
       const cleanEmail = email.trim().toLowerCase();
+      await ensureInit(); // the auth listener keeps user/session in sync from here on
 
       // 1. Authenticate with Supabase Auth
       const { data, error } = await (await getSupabase()).auth.signInWithPassword({
@@ -190,6 +229,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     phone?: string
   ): Promise<{ error?: string }> => {
     try {
+      await ensureInit();
       const { data, error } = await (await getSupabase()).auth.signUp({
         email: email.trim(),
         password,
@@ -245,6 +285,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const logout = async () => {
     try {
+      await ensureInit();
       await (await getSupabase()).auth.signOut();
     } catch (e) {
       console.warn('Logout error', e);

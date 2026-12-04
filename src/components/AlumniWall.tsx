@@ -15,7 +15,7 @@
 
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { siInfosys, type SimpleIcon } from 'simple-icons';
-import { gsap, prefersReducedMotion } from '../lib/anim';
+import { gsap, prefersReducedMotion, whenNear } from '../lib/anim';
 
 type CompanyLogo =
   /** square mark (simple-icons), shown next to the company name */
@@ -164,7 +164,9 @@ function useMarquee(speed: number, direction: 1 | -1) {
     if (!row || !track || prefersReducedMotion()) return;
 
     let x = 0;
-    let half = track.scrollWidth / 2;
+    // measured by the ResizeObserver below (after layout), not here: a read at mount
+    // forces a synchronous layout of the whole page while the homepage is rendering
+    let half = 0;
     let hovering = false;
     let dragging = false;
     let visible = false;
@@ -182,11 +184,11 @@ function useMarquee(speed: number, direction: 1 | -1) {
     const paint = () => {
       track.style.transform = `translate3d(${x.toFixed(2)}px,0,0)`;
     };
-    // Rows moving left→right start offset so they don't begin at an edge.
-    if (direction === 1) x = -half / 2;
-    paint();
-
     const tick = (now: number) => {
+      if (!visible) {
+        raf = 0; // idle off screen; restarted by the IntersectionObserver
+        return;
+      }
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
       if (visible && !hovering && !dragging && now > resumeAt) {
@@ -196,14 +198,20 @@ function useMarquee(speed: number, direction: 1 | -1) {
       }
       raf = requestAnimationFrame(tick);
     };
-    raf = requestAnimationFrame(tick);
 
     const io = new IntersectionObserver(([e]) => {
       visible = e.isIntersecting;
+      if (visible && !raf) {
+        last = performance.now();
+        raf = requestAnimationFrame(tick);
+      }
     });
     io.observe(row);
     const ro = new ResizeObserver(() => {
+      const first = half === 0;
       half = track.scrollWidth / 2;
+      // Rows moving left→right start offset so they don't begin at an edge.
+      if (first && direction === 1) x = -half / 2;
       wrap();
       paint();
     });
@@ -289,7 +297,7 @@ export const AlumniWall: React.FC = () => {
   useLayoutEffect(() => {
     const root = rootRef.current;
     if (!root || reduced) return;
-    const ctx = gsap.context(() => {
+    return whenNear(root, () => {
       gsap.fromTo(
         '.aw-intro',
         { autoAlpha: 0, y: 18 },
@@ -300,8 +308,7 @@ export const AlumniWall: React.FC = () => {
         { autoAlpha: 0, x: 60 },
         { autoAlpha: 1, x: 0, duration: 1, ease: 'power3.out', delay: 0.15, scrollTrigger: { trigger: '.aw-row', start: 'top 92%', once: true } }
       );
-    }, root);
-    return () => ctx.revert();
+    });
   }, [reduced]);
 
   return (

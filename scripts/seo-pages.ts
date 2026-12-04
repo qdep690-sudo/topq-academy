@@ -18,11 +18,29 @@ import { FAQS } from '../src/data/faqs.ts';
 import { CERTIFICATIONS } from '../src/data/certifications.ts';
 import { HERO_H1_LEAD, HERO_KICKER, HERO_ROLES } from '../src/data/heroRoles.ts';
 import { ACADEMY_SUMMARY, ADDRESS, EMAIL, FACEBOOK_URL, INSTAGRAM_URL, PHONE_DISPLAY, PHONE_E164, WHATSAPP_URL } from '../src/data/contact.ts';
-import { ROUTES, SITE_NAME, TAGLINE, breadcrumbTrail } from '../src/seo/routes.ts';
+import { SITE_NAME, TAGLINE, allRoutes, breadcrumbTrail } from '../src/seo/routes.ts';
 import { COURSES, courseLinkText, coursePath, findCourse, type Course } from '../src/data/courses.ts';
 import { ADVANTAGE_LINKS, PLACEMENT_HERO } from '../src/data/placement.ts';
 import { LEGAL_PAGES, findLegalPage, type LegalPage } from '../src/data/legal.ts';
-import { BLOG_INDEX, blogPath, findBlogPost, formatDate, guidesForCourse, publishedPosts, type BlogPost } from '../src/data/blog.ts';
+import {
+  BLOG_INDEX,
+  blogPath,
+  byNewest,
+  categoryFromPath,
+  categoryName,
+  categoryPath,
+  formatDate,
+  guidesForCourse,
+  readingTime,
+  relatedPosts,
+  slugFromPath,
+  wasUpdated,
+  type BlogCategory,
+  type BlogPost,
+  type BlogSummary,
+} from '../src/data/blog.ts';
+import { liveCategories } from '../src/seo/blogRoutes.ts';
+import { renderMarkdown } from '../src/lib/markdown.ts';
 import { ABOUT, ADMISSIONS, CONTACT, COURSES_HUB, TRAINERS, TRAINERS_PAGE } from '../src/data/sitePages.ts';
 
 const esc = (s: string) =>
@@ -33,7 +51,7 @@ const LEGAL_PATHS = new Set(LEGAL_PAGES.map((l) => l.path));
 const section = (heading: string, body = '') => `<section><h2>${esc(heading)}</h2>${body}</section>`;
 const p = (text: string) => `<p>${esc(text)}</p>`;
 
-const publicRoute = (path: string) => ROUTES.find((r) => r.path === path && r.public);
+const publicRoute = (path: string) => allRoutes().find((r) => r.path === path && r.public);
 const link = (path: string, label?: string) => {
   const r = publicRoute(path);
   return r ? `<a href="${r.path}">${esc(label ?? r.breadcrumb ?? 'Home')}</a>` : '';
@@ -74,7 +92,7 @@ function breadcrumbs(path: string): string {
 }
 
 function footer(): string {
-  const legal = ROUTES.filter((r) => r.public && LEGAL_PATHS.has(r.path))
+  const legal = allRoutes().filter((r) => r.public && LEGAL_PATHS.has(r.path))
     .map((r) => `<a href="${r.path}">${esc(r.breadcrumb ?? r.title)}</a>`)
     .join(' · ');
   return (
@@ -188,7 +206,7 @@ const coursesHubPage = () =>
     })
     .join('') +
   section('Which Course Fits You?', p('All pathways run for 12 weeks, online or at our Mysore campus. Ask a mentor for a free 1-on-1 call to choose.')) +
-  `<p><a href="/blog/ai-engineer-vs-ml-engineer-vs-data-scientist">AI Engineer vs ML Engineer vs Data Scientist</a> · <a href="/blog/data-science-vs-data-engineering">Data Science vs Data Engineering</a></p>` +
+  `<p><a href="/blog/ai-engineer-vs-ml-engineer-vs-data-scientist">AI Engineer vs ML Engineer vs Data Scientist</a> · <a href="/blog/data-science-vs-data-engineering">Data Science vs Data Analytics vs Data Engineering</a></p>` +
   `<p><a href="/genai">Generative AI &amp; Multi-Agent Engineering</a> · <a href="/placementdesk">Placement Desk</a> · <a href="${ABOUT.path}">About TopQ</a></p>`;
 
 // AdmissionsPage / TrainersPage: only rendered once published (routes.ts keeps drafts out)
@@ -257,8 +275,8 @@ function coursePage(c: Course): string {
     section('Career Opportunities', list(c.careers)) +
     section('Frequently Asked Questions', c.faqs.map((f) => `<h3>${esc(f.q)}</h3>${p(f.a)}`).join('')) +
     (() => {
-      const guides = guidesForCourse(c.slug, publishedPosts());
-      return guides.length ? section('Guides for This Pathway', `<ul>${guides.map((g) => `<li><a href="${blogPath(g)}">${esc(g.title)}</a></li>`).join('')}</ul>`) : '';
+      const guides = guidesForCourse(c.slug, blog.summaries);
+      return guides.length ? section('Guides for This Pathway', `<ul>${guides.map((g) => `<li><a href="${blogPath(g.slug)}">${esc(g.title)}</a></li>`).join('')}</ul>`) : '';
     })() +
     leadCapture()
   );
@@ -279,32 +297,67 @@ function legalPage(l: LegalPage): string {
   );
 }
 
-// BlogIndexPage (src/pages/BlogPage.tsx)
+/* ---------------------------------------------------------------- blog */
+
+/** Blog data for this build (set by the prerender script from content/blog). */
+const blog = { posts: [] as BlogPost[], summaries: [] as BlogSummary[], categories: [] as BlogCategory[] };
+export function setBlogData(posts: BlogPost[], summaries: BlogSummary[], categories: BlogCategory[]) {
+  blog.posts = posts;
+  blog.summaries = [...summaries].sort(byNewest);
+  blog.categories = categories;
+}
+
+const postCard = (b: BlogSummary, h: 'h2' | 'h3' = 'h2') =>
+  `<article><${h}><a href="${blogPath(b.slug)}">${esc(b.title)}</a></${h}>` +
+  `<p><time datetime="${b.publishedAt}">${esc(formatDate(b.publishedAt))}</time> · ${esc(categoryName(blog.categories, b.category))} · ${esc(readingTime(b.wordCount))}</p>${p(b.excerpt)}</article>`;
+
+const topicLinks = () =>
+  `<nav aria-label="Blog topics"><ul><li><a href="${BLOG_INDEX.path}">All articles</a></li>` +
+  liveCategories(blog.categories, blog.summaries)
+    .map((c) => `<li><a href="${categoryPath(c.slug)}">${esc(c.name)}</a></li>`)
+    .join('') +
+  '</ul></nav>';
+
+// BlogIndexPage (src/pages/BlogPage.tsx): every published post is linked here
 function blogIndex(): string {
   return (
     hero('TopQ Academy · Blog', `${BLOG_INDEX.titleLine1} ${BLOG_INDEX.titleLine2}`, BLOG_INDEX.intro) +
-    publishedPosts()
-      .map(
-        (b) =>
-          `<article><h2><a href="${blogPath(b)}">${esc(b.title)}</a></h2>` +
-          `<p><time datetime="${b.datePublished}">${esc(formatDate(b.datePublished))}</time> · ${esc(b.category)}</p>${p(b.excerpt)}</article>`
-      )
+    topicLinks() +
+    blog.summaries.map((b) => postCard(b)).join('')
+  );
+}
+
+// BlogCategoryPage
+function blogCategory(c: BlogCategory): string {
+  return (
+    hero('TopQ Academy Blog · Topic', `${c.name} Articles & Guides`, c.description) +
+    topicLinks() +
+    blog.summaries
+      .filter((b) => b.category === c.slug)
+      .map((b) => postCard(b))
       .join('')
   );
 }
 
-// BlogPostPage (src/pages/BlogPage.tsx) - same sections, same order
+// BlogPostPage / BlogArticle (src/pages/BlogPage.tsx) - same sections, same order
 function blogPost(b: BlogPost): string {
   const c = COURSES.find((x) => x.slug === b.relatedCourse && x.published);
+  const cat = blog.categories.find((x) => x.slug === b.category);
+  const related = relatedPosts(b, blog.summaries, 3);
+  const dates =
+    `<time datetime="${b.publishedAt}">${esc(formatDate(b.publishedAt))}</time>` +
+    (wasUpdated(b) ? ` · Updated <time datetime="${b.modifiedAt}">${esc(formatDate(b.modifiedAt))}</time>` : '');
+  const img = b.featuredImage
+    ? `<figure><img src="${esc(b.featuredImage)}" alt="${esc(b.featuredImageAlt ?? '')}" width="1200" height="630" /></figure>`
+    : '';
   return (
-    `<article><header>${p(`${b.category} · ${formatDate(b.datePublished)}`)}<h1>${esc(b.title)}</h1>${p(b.excerpt)}</header>` +
-    b.sections
-      .map((s) =>
-        section(s.heading, (s.paragraphs ?? []).map(p).join('') + (s.items ? `<ul>${s.items.map((i) => `<li>${esc(i)}</li>`).join('')}</ul>` : ''))
-      )
-      .join('') +
-    (c ? `<p><a href="${coursePath(c)}">Explore the ${esc(c.shortName)} pathway</a></p>` : '') +
-    `<p><a href="${BLOG_INDEX.path}">More guides on the TopQ Academy blog</a></p></article>`
+    `<article><header>${cat ? `<p><a href="${categoryPath(cat.slug)}">${esc(cat.name)}</a></p>` : ''}<h1>${esc(b.title)}</h1>${p(b.excerpt)}` +
+    `<p>By ${esc(b.authorName)} · ${dates} · ${esc(readingTime(b.wordCount))}</p></header>${img}` +
+    renderMarkdown(b.content).html +
+    (c ? `<p><a href="${coursePath(c)}">Explore the ${esc(c.shortName)} course</a></p>` : '') +
+    '</article>' +
+    (related.length ? section('Related articles', related.map((r) => postCard(r, 'h3')).join('')) : '') +
+    `<p><a href="${BLOG_INDEX.path}">More articles on the TopQ Academy blog</a></p>`
   );
 }
 
@@ -312,7 +365,10 @@ function blogPost(b: BlogPost): string {
 export function renderPage(path: string): string | null {
   const course = findCourse(path);
   const legal = findLegalPage(path);
-  const post = findBlogPost(path);
+  const catSlug = categoryFromPath(path);
+  const cat = catSlug ? blog.categories.find((c) => c.slug === catSlug) : undefined;
+  const slug = path.startsWith(`${BLOG_INDEX.path}/`) ? slugFromPath(path) : '';
+  const post = slug ? blog.posts.find((x) => x.slug === slug) : undefined;
   const page =
     PAGES[path] ??
     (path === BLOG_INDEX.path
@@ -321,9 +377,11 @@ export function renderPage(path: string): string | null {
         ? () => coursePage(course)
         : legal
           ? () => legalPage(legal)
-          : post
-            ? () => blogPost(post)
-            : undefined);
+          : cat
+            ? () => blogCategory(cat)
+            : post
+              ? () => blogPost(post)
+              : undefined);
   if (!page) return null;
   return `${nav()}<main>${breadcrumbs(path)}${page()}</main>${footer()}`;
 }

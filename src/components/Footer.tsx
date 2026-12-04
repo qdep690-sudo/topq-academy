@@ -10,8 +10,8 @@
 
 import React, { useLayoutEffect, useRef } from 'react';
 import { MapPin, Phone, Mail, Instagram, Facebook } from 'lucide-react';
-import { gsap, prefersReducedMotion } from '../lib/anim';
-import { BrandLogo, BRAND_ORANGE, LOGO_FULL_PNG, LOGO_FULL_SVG, LOGO_FULL_LIGHT_PNG } from './BrandLogo';
+import { gsap, prefersReducedMotion, whenNear } from '../lib/anim';
+import { BrandLogo, BRAND_ORANGE } from './BrandLogo';
 import { useGoHome, useGoToSection } from '../lib/sectionNav';
 import { useRouter } from '../lib/router';
 import { ACADEMY_SUMMARY, ADDRESS, PHONE_DISPLAY, EMAIL, INSTAGRAM_URL, FACEBOOK_URL, WHATSAPP_URL } from '../data/contact';
@@ -145,7 +145,7 @@ const Wordmark: React.FC = () => {
     const box = boxRef.current;
     if (!box || prefersReducedMotion()) return;
 
-    const ctx = gsap.context(() => {
+    return whenNear(box, () => {
       gsap.fromTo(
         box.querySelectorAll('[data-letter]'),
         { yPercent: 135 },
@@ -161,8 +161,7 @@ const Wordmark: React.FC = () => {
           },
         }
       );
-    }, box);
-    return () => ctx.revert();
+    });
   }, []);
 
   return (
@@ -213,14 +212,6 @@ export const Footer: React.FC<FooterProps> = () => {
             >
               <BrandLogo size={38} tone="light" />
             </a>
-            <p className="text-[11px] opacity-65">
-              Download logo:{' '}
-              <a href={LOGO_FULL_PNG} download="topq-academy-logo.png" className="underline underline-offset-2 hover:text-[var(--accent-2)]">PNG</a>
-              {' · '}
-              <a href={LOGO_FULL_SVG} download="topq-academy-logo.svg" className="underline underline-offset-2 hover:text-[var(--accent-2)]">SVG</a>
-              {' · '}
-              <a href={LOGO_FULL_LIGHT_PNG} download="topq-academy-logo-white-text.png" className="underline underline-offset-2 hover:text-[var(--accent-2)]">White text</a>
-            </p>
             <p className="leading-relaxed opacity-65">
               {ACADEMY_SUMMARY}
             </p>

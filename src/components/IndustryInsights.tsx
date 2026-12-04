@@ -106,17 +106,20 @@ const MetricFigure: React.FC<{ figure: string }> = ({ figure }) => {
       el.textContent = counter.v.toFixed(parsed.decimals);
     };
     render();
-    const ctx = gsap.context(() => {
-      gsap.to(counter, {
-        v: parsed.value,
-        duration: 1.6,
-        ease: 'power2.out',
-        onUpdate: render,
-        scrollTrigger: { trigger: el, start: 'top 90%', toggleActions: 'play none none reverse' },
-      });
-    }, el);
+    // An IntersectionObserver, not a ScrollTrigger per figure: no forced layout on
+    // creation or refresh. Counts up on entering, back down when scrolled past upwards.
+    const tween = gsap.to(counter, { v: parsed.value, duration: 1.6, ease: 'power2.out', onUpdate: render, paused: true });
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (e.isIntersecting) tween.play();
+        else if (e.boundingClientRect.top > 0) tween.reverse();
+      },
+      { rootMargin: '0px 0px -10% 0px' }
+    );
+    io.observe(el);
     return () => {
-      ctx.revert();
+      io.disconnect();
+      tween.kill();
       el.textContent = parsed.value.toFixed(parsed.decimals);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -140,8 +143,15 @@ interface IndustryInsightsProps {
 export const IndustryInsights: React.FC<IndustryInsightsProps> = ({ onCta }) => {
   const { currentPath } = useRouter();
   const [insights, setInsights] = useState<Insight[]>(INSIGHTS);
+  const sectionRef = useRef<HTMLElement | null>(null);
 
+  // The reviewed figures in src/data/insights.ts render straight away; the database
+  // is asked for approved rows only once the section is about a screen away, so a
+  // homepage visit doesn't load the Supabase SDK and query it up front.
   useEffect(() => {
+    const el = sectionRef.current;
+    if (!el) return;
+    let cancelled = false;
     async function loadInsights() {
       try {
         // Every row is checked here (approvedInsight): a row is shown only if it is
@@ -154,14 +164,26 @@ export const IndustryInsights: React.FC<IndustryInsightsProps> = ({ onCta }) => 
           .select('*')
           .order('created_at', { ascending: false });
 
-        if (!error && data && data.length > 0) {
+        if (!cancelled && !error && data && data.length > 0) {
           setInsights(mergeInsights(data as InsightRow[]));
         }
       } catch (err) {
         // Fall back gracefully to static items
       }
     }
-    loadInsights();
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (!e.isIntersecting) return;
+        io.disconnect();
+        void loadInsights();
+      },
+      { rootMargin: '100% 0px' }
+    );
+    io.observe(el);
+    return () => {
+      cancelled = true;
+      io.disconnect();
+    };
   }, []);
 
   const featured = FEATURED_ORGS
@@ -169,7 +191,7 @@ export const IndustryInsights: React.FC<IndustryInsightsProps> = ({ onCta }) => 
     .filter((i): i is Insight => Boolean(i));
 
   return (
-    <section id="ai-impact" className="relative bg-[var(--surface)] text-ink">
+    <section ref={sectionRef} id="ai-impact" className="relative bg-[var(--surface)] text-ink">
       <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-10 pt-10 sm:pt-14 pb-16 sm:pb-20">
         {/* ---------- Masthead ---------- */}
         <Reveal

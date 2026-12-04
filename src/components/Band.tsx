@@ -8,7 +8,8 @@
  * where the mountain remains visible.
  */
 
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
+import { pauseWhenOffscreen } from '../lib/offscreen';
 
 interface BandProps {
   children: React.ReactNode;
@@ -20,13 +21,19 @@ interface BandProps {
   id?: string;
 }
 
-export const Band: React.FC<BandProps> = ({ children, className = '', translucent = false, flush = false, id }) => (
-  <div
-    id={id}
-    className={`band-glass ${flush ? '' : 'band--round mx-2 sm:mx-4 lg:mx-6'} ${translucent ? 'band--trans' : ''} relative overflow-clip ${className}`}
-  >
-    {children}
-  </div>
-);
+export const Band: React.FC<BandProps> = ({ children, className = '', translucent = false, flush = false, id }) => {
+  const ref = useRef<HTMLDivElement | null>(null);
+  // decorative animations inside pause while the band is scrolled away (lib/offscreen)
+  useEffect(() => (ref.current ? pauseWhenOffscreen(ref.current) : undefined), []);
+  return (
+    <div
+      ref={ref}
+      id={id}
+      className={`band-glass ${flush ? '' : 'band--round mx-2 sm:mx-4 lg:mx-6'} ${translucent ? 'band--trans' : ''} relative overflow-clip ${className}`}
+    >
+      {children}
+    </div>
+  );
+};
 
 export default Band;

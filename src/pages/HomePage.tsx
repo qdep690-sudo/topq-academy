@@ -7,7 +7,7 @@
  * rounded content bands with mountain "breather" gaps between them.
  */
 
-import React, { Suspense, useEffect, useState } from 'react';
+import React, { Suspense, startTransition, useEffect, useState } from 'react';
 import { HeroSection } from '../components/HeroSection';
 import { lazyPage } from '../lib/lazyPage';
 
@@ -42,7 +42,9 @@ const useSectionsGate = () => {
       /* render anyway: Suspense retries the chunk */
     });
     const events = ['scroll', 'wheel', 'touchstart', 'pointerdown', 'keydown'] as const;
-    const go = () => setShow(true);
+    // a transition: React renders the sections in short slices (no long task
+    // blocking taps), and Suspense keeps the placeholder until the chunk is in
+    const go = () => startTransition(() => setShow(true));
     const t = window.setTimeout(go, SECTIONS_AFTER_MS);
     events.forEach((ev) => window.addEventListener(ev, go, { passive: true, once: true }));
     return () => {

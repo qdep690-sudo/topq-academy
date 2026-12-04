@@ -13,7 +13,7 @@
 
 import React, { useLayoutEffect, useRef } from 'react';
 import { UserCheck, GitBranch, Video, Send, ArrowRight } from 'lucide-react';
-import { Reveal, gsap, prefersReducedMotion } from '../lib/anim';
+import { Reveal, gsap, prefersReducedMotion, whenNear } from '../lib/anim';
 import { ADVANTAGE_LINKS, HIRING_PARTNER_COUNT } from '../data/placement';
 import { Link, useRouter } from '../lib/router';
 
@@ -79,7 +79,7 @@ export const TopQAdvantage: React.FC = () => {
     if (!root || prefersReducedMotion()) return;
     const both = { toggleActions: 'play none none reverse' } as const;
 
-    const ctx = gsap.context(() => {
+    const cancel = whenNear(root, () => {
       // Orange accent slides in under the heading
       gsap.fromTo(
         '.adv-accent',
@@ -130,10 +130,10 @@ export const TopQAdvantage: React.FC = () => {
           scrollTrigger: { trigger: '.adv-grid', start: 'top 85%', ...both },
         }
       );
-    }, root);
+    });
 
     return () => {
-      ctx.revert();
+      cancel();
       root.querySelectorAll<HTMLElement>('[data-count]').forEach((el) => {
         el.textContent = el.dataset.count ?? '';
       });

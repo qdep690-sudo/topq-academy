@@ -16,7 +16,7 @@
  */
 
 import React, { useLayoutEffect, useRef } from 'react';
-import { gsap, prefersReducedMotion } from '../lib/anim';
+import { gsap, prefersReducedMotion, whenNear } from '../lib/anim';
 import { CERTIFICATIONS, type Certification } from '../data/certifications';
 
 /** Widest card (landscape certificate) in pinned mode, used to size the fan. */
@@ -95,7 +95,7 @@ export const Certifications: React.FC = () => {
     /* ---------- smaller screens / reduced motion: deal in per group ---------- */
     mm.add('(max-width: 1023px)', () => {
       if (reduced) return;
-      gsap.fromTo(
+      return whenNear(stage, () => gsap.fromTo(
         gsap.utils.toArray<HTMLElement>('.cert-slot', stage),
         { autoAlpha: 0, y: 50, rotation: (i: number) => (i % 2 ? 4 : -4) },
         {
@@ -107,7 +107,7 @@ export const Certifications: React.FC = () => {
           stagger: 0.12,
           scrollTrigger: { trigger: stage, start: 'top 82%', toggleActions: 'play none none reverse' },
         }
-      );
+      ));
     });
 
     return () => mm.revert();

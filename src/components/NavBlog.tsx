@@ -13,10 +13,29 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { Link, useRouter } from '../lib/router';
-import { BLOG_INDEX, BLOG_POSTS, blogPath } from '../data/blog';
+import { BLOG_INDEX, blogPath, categoryName, type BlogCategory, type BlogSummary } from '../data/blog';
+import { loadBlogIndex, peekBlog } from '../lib/blogStore';
 
-const posts = () => BLOG_POSTS.filter((p) => p.published || import.meta.env.DEV);
-export const blogInNav = () => posts().length > 0;
+/** The blog always has published posts, so the nav entry is always shown. */
+export const blogInNav = () => true;
+
+/**
+ * Latest posts for the previews. The data is fetched only when a preview
+ * opens (hover / focus / drawer), never on page load.
+ */
+function useLatest(active: boolean, n: number): { posts: BlogSummary[]; cats: BlogCategory[] } {
+  const [, force] = useState(0);
+  useEffect(() => {
+    if (!active || peekBlog().summaries) return;
+    let alive = true;
+    void loadBlogIndex().then(() => alive && force((x) => x + 1));
+    return () => {
+      alive = false;
+    };
+  }, [active]);
+  const { summaries, categories } = peekBlog();
+  return { posts: (summaries ?? []).slice(0, n), cats: categories ?? [] };
+}
 
 /** A page whose three lines write themselves, then a pen-tip dot blinks. */
 export const WritingIcon: React.FC<{ className?: string }> = ({ className = '' }) => (
@@ -38,7 +57,7 @@ export const NavBlogDesktop: React.FC = () => {
   const wrap = useRef<HTMLDivElement | null>(null);
   const timer = useRef<number | undefined>(undefined);
   const active = currentPath === BLOG_INDEX.path || currentPath.startsWith(`${BLOG_INDEX.path}/`);
-  const latest = posts().slice(0, 3);
+  const { posts: latest, cats } = useLatest(open, 3);
 
   const show = () => {
     window.clearTimeout(timer.current);
@@ -61,8 +80,6 @@ export const NavBlogDesktop: React.FC = () => {
   }, [open]);
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
-  if (!latest.length) return null;
-
   return (
     <div
       ref={wrap}
@@ -83,8 +100,8 @@ export const NavBlogDesktop: React.FC = () => {
         <span className="nb-label">Blog</span>
       </Link>
 
-      {open && (
-        <div className="nb-panel" role="region" aria-label="Latest guides">
+      {open && latest.length > 0 && (
+        <div className="nb-panel" role="region" aria-label="Latest articles">
           <div className="nb-panel-head">
             <span className="nb-eyebrow">
               Fresh from the blog<span className="nb-caret" aria-hidden="true" />
@@ -93,9 +110,9 @@ export const NavBlogDesktop: React.FC = () => {
           <ul className="nb-list">
             {latest.map((p, i) => (
               <li key={p.slug} style={{ '--i': i } as React.CSSProperties}>
-                <Link href={blogPath(p)} className="nb-item" onClick={() => setOpen(false)}>
+                <Link href={blogPath(p.slug)} className="nb-item" onClick={() => setOpen(false)}>
                   <span className="nb-item-meta">
-                    <span className="nb-chip">{p.category}</span>
+                    <span className="nb-chip">{categoryName(cats, p.category)}</span>
                   </span>
                   <span className="nb-item-title">{p.title}</span>
                   <ArrowUpRight className="nb-item-arrow w-4 h-4" aria-hidden="true" />
@@ -109,7 +126,7 @@ export const NavBlogDesktop: React.FC = () => {
             style={{ '--i': latest.length } as React.CSSProperties}
             onClick={() => setOpen(false)}
           >
-            <span>All career guides</span>
+            <span>All articles</span>
             <ArrowRight className="w-4 h-4" />
           </Link>
         </div>
@@ -119,9 +136,21 @@ export const NavBlogDesktop: React.FC = () => {
 };
 
 /** Featured blog card in the mobile drawer. `onGo` closes the drawer. */
+/** Small screens: the same pill in the header bar, a plain link (no hover preview on touch). */
+export const NavBlogMobile: React.FC = () => {
+  const { currentPath } = useRouter();
+  const active = currentPath === BLOG_INDEX.path || currentPath.startsWith(`${BLOG_INDEX.path}/`);
+  return (
+    <Link href={BLOG_INDEX.path} aria-current={active ? 'page' : undefined} className={`nb-pill nb-pill--sm ${active ? 'is-active' : ''}`}>
+      <WritingIcon className="w-4 h-4" />
+      <span className="nb-label">Blog</span>
+    </Link>
+  );
+};
+
 export const NavBlogDrawer: React.FC<{ onGo: () => void }> = ({ onGo }) => {
-  const latest = posts().slice(0, 2);
-  if (!latest.length) return null;
+  // the drawer is mounted only while open
+  const { posts: latest, cats } = useLatest(true, 2);
   return (
     <div className="nb-card">
       <Link href={BLOG_INDEX.path} onClick={onGo} className="nb-card-head group">
@@ -129,16 +158,16 @@ export const NavBlogDrawer: React.FC<{ onGo: () => void }> = ({ onGo }) => {
           <WritingIcon className="w-5 h-5" />
         </span>
         <span className="flex-1 min-w-0">
-          <span className="block text-sm font-bold text-ink group-hover:text-accent transition-colors">Blog &amp; Career Guides</span>
-          <span className="block text-[10px] text-ink-faint font-medium">Roadmaps, skills &amp; tools, in plain language</span>
+          <span className="block text-sm font-bold text-ink group-hover:text-accent transition-colors">AI Insights &amp; Career Guides</span>
+          <span className="block text-[10px] text-ink-faint font-medium">Generative AI, agents, ML &amp; careers, in plain language</span>
         </span>
         <ArrowRight className="w-4 h-4 text-ink-faint group-hover:text-accent group-hover:translate-x-0.5 transition-all" />
       </Link>
       <ul className="nb-card-list">
         {latest.map((p, i) => (
           <li key={p.slug} style={{ '--i': i + 1 } as React.CSSProperties}>
-            <Link href={blogPath(p)} onClick={onGo} className="nb-card-item">
-              <span className="nb-chip">{p.category}</span>
+            <Link href={blogPath(p.slug)} onClick={onGo} className="nb-card-item">
+              <span className="nb-chip">{categoryName(cats, p.category)}</span>
               <span className="nb-card-title">{p.title}</span>
             </Link>
           </li>

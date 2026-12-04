@@ -3,10 +3,11 @@ import react from '@vitejs/plugin-react';
 import path from 'path';
 import {defineConfig} from 'vite';
 import {clientLogs} from './scripts/clientLogs.ts';
+import {blogDevData} from './scripts/blogDevData.ts';
 
 export default defineConfig(() => {
   return {
-    plugins: [react(), tailwindcss(), clientLogs()],
+    plugins: [react(), tailwindcss(), clientLogs(), blogDevData()],
     resolve: {
       alias: {
         '@': path.resolve('.'),

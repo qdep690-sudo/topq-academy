@@ -131,6 +131,31 @@ export const whenInView = (el: Element, start: string, run: () => void): (() => 
   };
 };
 
+/**
+ * Builds a section's scroll animations (gsap + ScrollTrigger) only once the
+ * section comes within ~1.5 screens of the viewport, inside a gsap.context
+ * scoped to `el`. Every ScrollTrigger forces a full-page layout when it is
+ * created, so creating them all while the homepage mounts blocked slow phones
+ * for seconds; this spreads them out. Not for pinned sections: a late pin
+ * would change the page height under the visitor. Returns the cleanup.
+ */
+export const whenNear = (el: Element, setup: () => void, margin = '150% 0px'): (() => void) => {
+  let ctx: gsap.Context | null = null;
+  const io = new IntersectionObserver(
+    (entries) => {
+      if (!entries.some((e) => e.isIntersecting)) return;
+      io.disconnect();
+      ctx = gsap.context(setup, el);
+    },
+    { rootMargin: margin }
+  );
+  io.observe(el);
+  return () => {
+    io.disconnect();
+    ctx?.revert();
+  };
+};
+
 /* ------------------------------------------------------------------ */
 /* <Reveal>                                                            */
 /* ------------------------------------------------------------------ */

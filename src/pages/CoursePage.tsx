@@ -17,7 +17,8 @@ import { EnrollModal } from '../components/EnrollModal';
 import { Reveal } from '../lib/anim';
 import { Link } from '../lib/router';
 import { COURSES, coursePath, type Course } from '../data/courses';
-import { BLOG_POSTS, blogPath, guidesForCourse } from '../data/blog';
+import { blogPath, guidesForCourse } from '../data/blog';
+import { useBlogIndex } from '../lib/blogStore';
 
 const Gap: React.FC = () => <div aria-hidden="true" className="h-[16svh] sm:h-[22svh]" />;
 
@@ -64,7 +65,8 @@ export const CoursePage: React.FC<CoursePageProps> = ({ course, onOpenGuidance }
   const [isEnrollOpen, setIsEnrollOpen] = useState(false);
   const draft = !course.published;
   const others = COURSES.filter((c) => c.slug !== course.slug && (c.published || draft));
-  const guides = guidesForCourse(course.slug, BLOG_POSTS.filter((p) => p.published || import.meta.env.DEV));
+  const { summaries } = useBlogIndex();
+  const guides = guidesForCourse(course.slug, summaries ?? []);
 
   return (
     <div className="text-left pb-10">
@@ -186,7 +188,7 @@ export const CoursePage: React.FC<CoursePageProps> = ({ course, onOpenGuidance }
               <ul className="mt-5 grid gap-4 md:grid-cols-2">
                 {guides.map((g) => (
                   <li key={g.slug}>
-                    <Link href={blogPath(g)} className="group surface-card rounded-2xl p-5 h-full flex flex-col gap-2 hover:-translate-y-0.5 transition-transform">
+                    <Link href={blogPath(g.slug)} className="group surface-card rounded-2xl p-5 h-full flex flex-col gap-2 hover:-translate-y-0.5 transition-transform">
                       <h3 className="font-display text-lg font-bold text-ink leading-snug group-hover:text-accent transition-colors">{g.title}</h3>
                       <p className="text-sm text-ink-muted leading-relaxed">{g.excerpt}</p>
                       <span className="mt-auto pt-1 inline-flex items-center gap-1.5 text-sm font-semibold text-accent">

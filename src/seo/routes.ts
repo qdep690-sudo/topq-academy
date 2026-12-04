@@ -12,7 +12,7 @@
 
 import { COURSES, coursePath } from '../data/courses.ts';
 import { LEGAL_PAGES, legalLastModified } from '../data/legal.ts';
-import { BLOG_INDEX, BLOG_POSTS, blogPath, publishedPosts } from '../data/blog.ts';
+import { BLOG_INDEX } from '../data/blog.ts';
 import type { OgImage } from '../data/ogImage.ts';
 import { ABOUT, ADMISSIONS, CONTACT, COURSES_HUB, TRAINERS_PAGE } from '../data/sitePages.ts';
 
@@ -50,10 +50,18 @@ export interface RouteSeo {
   breadcrumb?: string;
   /** Set for course landing pages (slug in src/data/courses.ts). */
   course?: string;
-  /** Set for blog posts (slug in src/data/blog.ts). */
+  /** Set for blog posts (the post's slug). */
   post?: string;
   /** Blog index page. */
   blogIndex?: boolean;
+  /** Blog category listing page (the category's slug). */
+  blogCategoryPage?: string;
+  /** Blog posts: the category crumb between Blog and the post. */
+  blogCategory?: Crumb;
+  /** Blog posts: BlogPosting structured data, from the post itself. */
+  blogPosting?: BlogPostingData;
+  /** Blog index / category pages: the posts listed (ItemList / Blog structured data). */
+  blogList?: BlogListItem[];
   /** Unpublished content: routed on the dev server only, a 404 in production. */
   draft?: boolean;
   /** Site pages with their own structured data (src/data/sitePages.ts). */
@@ -68,8 +76,24 @@ export interface RouteSeo {
   ogImage?: OgImage;
 }
 
-/** Latest ISO date of a list (ISO dates sort as strings). */
-const latest = (dates: string[]) => (dates.length ? [...dates].sort().at(-1) : undefined);
+export interface BlogPostingData {
+  headline: string;
+  description: string;
+  image: string;
+  datePublished: string;
+  dateModified: string;
+  section: string;
+  keywords: string[];
+  wordCount: number;
+  author: { name: string; url?: string; jobTitle?: string } | null; // null = the academy
+}
+
+export interface BlogListItem {
+  headline: string;
+  path: string;
+  datePublished: string;
+  dateModified: string;
+}
 
 export const ROUTES: RouteSeo[] = [
   {
@@ -217,33 +241,7 @@ export const ROUTES: RouteSeo[] = [
     breadcrumb: p.shortName,
     lastmod: legalLastModified(p),
   })),
-  // Blog: index is public once any post is published; each post once published.
-  {
-    path: BLOG_INDEX.path,
-    title: BLOG_INDEX.seoTitle,
-    description: BLOG_INDEX.seoDescription,
-    robots: BLOG_POSTS.some((p) => p.published) ? INDEX : NOINDEX,
-    public: BLOG_POSTS.some((p) => p.published),
-    breadcrumb: BLOG_INDEX.shortName,
-    blogIndex: true,
-    primaryKeyword: 'AI and data science career guides',
-    // the index lists the posts, so it changes whenever a published post does
-    lastmod: latest(publishedPosts().map((p) => p.dateModified)),
-  },
-  ...BLOG_POSTS.map((p) => ({
-    path: blogPath(p),
-    title: p.seoTitle,
-    description: p.seoDescription,
-    robots: p.published ? INDEX : NOINDEX,
-    public: p.published,
-    draft: !p.published,
-    breadcrumb: p.shortName,
-    post: p.slug,
-    primaryKeyword: p.primaryKeyword,
-    lastmod: p.dateModified,
-    article: { publishedTime: p.datePublished, modifiedTime: p.dateModified, section: p.category },
-    ogImage: p.ogImage,
-  })),
+  // Blog index, category pages and posts come from the database: see blogRoutes.ts.
 ];
 
 /** Legacy paths that the app still renders; their canonical is the target. */
@@ -261,17 +259,43 @@ export const NOT_FOUND: RouteSeo = {
   public: false,
 };
 
-/** Metadata for a (normalized, lowercase) app path. */
-export function resolveSeo(rawPath: string): RouteSeo {
+/**
+ * Routes built from data at run time (blog index, categories, posts). The
+ * prerender script registers them from the database at build time; the
+ * browser registers them as blog data arrives (src/lib/blogStore.ts).
+ */
+const dynamicRoutes = new Map<string, RouteSeo>();
+
+/** Add or replace data-driven routes. */
+export function registerRoutes(routes: RouteSeo[]) {
+  for (const r of routes) dynamicRoutes.set(r.path, r);
+}
+
+/** Static routes followed by the data-driven ones. */
+export const allRoutes = (): RouteSeo[] => [...ROUTES, ...dynamicRoutes.values()];
+
+const normalize = (rawPath: string) => {
   let path = rawPath.toLowerCase();
   while (path.length > 1 && path.endsWith('/')) path = path.slice(0, -1);
   if (!path) path = '/';
   if (path.startsWith('/admin')) path = '/admin';
-  path = ALIASES[path] ?? path;
-  return ROUTES.find((r) => r.path === path) ?? NOT_FOUND;
+  return ALIASES[path] ?? path;
+};
+
+/** Is this path's metadata known yet? (blog paths wait for their data) */
+export const isKnownRoute = (rawPath: string) => {
+  const path = normalize(rawPath);
+  return ROUTES.some((r) => r.path === path) || dynamicRoutes.has(path);
+};
+
+/** Metadata for a (normalized, lowercase) app path. */
+export function resolveSeo(rawPath: string): RouteSeo {
+  const path = normalize(rawPath);
+  return ROUTES.find((r) => r.path === path) ?? dynamicRoutes.get(path) ?? NOT_FOUND;
 }
 
-export const absoluteUrl = (path: string) => (path === '/' ? `${SITE_URL}/` : `${SITE_URL}${path}`);
+/** Site URL for a path; absolute URLs (e.g. uploaded images) pass through. */
+export const absoluteUrl = (path: string) => (/^https?:\/\//.test(path) ? path : path === '/' ? `${SITE_URL}/` : `${SITE_URL}${path}`);
 
 export interface Crumb {
   name: string;
@@ -279,7 +303,7 @@ export interface Crumb {
 }
 
 /**
- * Breadcrumb trail for a page: Home > (Courses | Blog) > page. One source for the
+ * Breadcrumb trail for a page: Home > (Courses | Blog [> Category]) > page. One source for the
  * visible breadcrumbs (components/Breadcrumbs.tsx), the prerendered HTML and the
  * BreadcrumbList JSON-LD, so the three always agree. Empty for the homepage and
  * for pages without a canonical path (404).
@@ -287,7 +311,8 @@ export interface Crumb {
 export function breadcrumbTrail(route: RouteSeo): Crumb[] {
   if (!route.path || route.path === '/') return [];
   const trail: Crumb[] = [{ name: 'Home', path: '/' }];
-  if (route.post) trail.push({ name: BLOG_INDEX.shortName, path: BLOG_INDEX.path });
+  if (route.post || route.blogCategoryPage) trail.push({ name: BLOG_INDEX.shortName, path: BLOG_INDEX.path });
+  if (route.post && route.blogCategory) trail.push(route.blogCategory);
   if (route.course) trail.push({ name: COURSES_HUB.shortName, path: COURSES_HUB.path });
   trail.push({ name: route.breadcrumb ?? route.title, path: route.path });
   return trail;

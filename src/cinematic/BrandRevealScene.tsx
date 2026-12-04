@@ -495,6 +495,63 @@ function ReadySignal() {
   return null;
 }
 
+/**
+ * Compiles every shader in the background (KHR_parallel_shader_compile) before
+ * the first frame. Rendering straight away made three.js compile them
+ * synchronously, freezing the page for ~1 s just as the visitor could scroll.
+ */
+function Precompile({ onDone }: { onDone: () => void }) {
+  const gl = useThree((s) => s.gl);
+  const scene = useThree((s) => s.scene);
+  const camera = useThree((s) => s.camera);
+  useEffect(() => {
+    let done = false;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      onDone();
+    };
+    gl.compileAsync(scene, camera).then(finish, finish);
+    const t = window.setTimeout(finish, 4000); // never hold the scene back for long
+    return () => window.clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [gl, scene, camera]);
+  return null;
+}
+
+/**
+ * Frame pacing ("demand" frameloop): full rate while the visitor moves the
+ * pointer, scrolls or types (the mark leans, the camera flies), half rate once
+ * they are idle, when only the dust drifts. No frames at all while the hero is
+ * off screen (active=false) or the tab is hidden (rAF stops). The idle scene
+ * used to render at 60 fps forever, about a quarter of a desktop's main thread.
+ */
+const IDLE_AFTER_MS = 1500;
+function FramePacer() {
+  const invalidate = useThree((s) => s.invalidate);
+  useEffect(() => {
+    const events = ['pointermove', 'wheel', 'scroll', 'touchmove', 'keydown'] as const;
+    let lastInput = performance.now();
+    let n = 0;
+    let raf = 0;
+    const poke = () => {
+      lastInput = performance.now();
+    };
+    events.forEach((ev) => window.addEventListener(ev, poke, { passive: true }));
+    const loop = (t: number) => {
+      n++;
+      if (t - lastInput < IDLE_AFTER_MS || n % 2 === 0) invalidate();
+      raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop);
+    return () => {
+      cancelAnimationFrame(raf);
+      events.forEach((ev) => window.removeEventListener(ev, poke));
+    };
+  }, [invalidate]);
+  return null;
+}
+
 /** Keeps brandState.canvas in sync with the canvas size. */
 function SizeSync() {
   const size = useThree((s) => s.size);
@@ -525,6 +582,8 @@ type Quality = 0 | 1 | 2;
 
 export default function BrandRevealScene({ active, low, welcome = false }: BrandRevealSceneProps) {
   const [quality, setQuality] = useState<Quality>(2);
+  // no frames until the shaders are compiled (see Precompile)
+  const [compiled, setCompiled] = useState(false);
   // fetch the welcome typeface alongside the scene start-up, so it is ready by the time the line plays
   useEffect(() => {
     if (welcome) useLoader.preload(FontLoader, WELCOME_FONT);
@@ -534,9 +593,14 @@ export default function BrandRevealScene({ active, low, welcome = false }: Brand
     <Canvas
       className="hero-canvas"
       dpr={[1, maxDpr]}
-      frameloop={active ? 'always' : 'never'}
+      frameloop={active && compiled ? 'demand' : 'never'}
       camera={{ position: [0, 0, REST_Z + 5.5], fov: FOV, near: 0.05, far: 80 }}
       gl={{ antialias: !low, powerPreference: 'high-performance' }}
+      // production: no per-program error check, which waits on the GPU for each shader
+      // (~0.3–1 s of frozen page on first render); shaders are still checked in dev
+      onCreated={({ gl }) => {
+        gl.debug.checkShaderErrors = import.meta.env.DEV;
+      }}
       aria-hidden="true"
     >
       <color attach="background" args={['#070605']} />
@@ -562,11 +626,16 @@ export default function BrandRevealScene({ active, low, welcome = false }: Brand
           <Welcome />
         </Suspense>
       )}
-      <ReadySignal />
+      <Precompile onDone={() => setCompiled(true)} />
+      {compiled && <ReadySignal />}
+      {active && compiled && <FramePacer />}
       <CameraRig />
 
       <PerformanceMonitor
         flipflops={2}
+        // FramePacer renders the idle scene at half rate on purpose (~30 fps):
+        // only a frame rate below that counts as a struggling GPU
+        bounds={() => [24, 50]}
         onDecline={() => setQuality((q) => (q > 0 ? ((q - 1) as Quality) : q))}
         onIncline={() => setQuality((q) => (q < 2 ? ((q + 1) as Quality) : q))}
         onFallback={() => setQuality(0)}

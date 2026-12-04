@@ -544,6 +544,7 @@ export const GenAIArchitecture: React.FC = () => {
   const stRef = useRef<ScrollTrigger | null>(null);
   const travelRef = useRef<gsap.core.Timeline | null>(null);
   const waveRef = useRef<gsap.core.Tween | null>(null);
+  const onScreenRef = useRef(false);
   const prevStepRef = useRef(0);
   const replayingRef = useRef(false);
 
@@ -741,15 +742,27 @@ export const GenAIArchitecture: React.FC = () => {
   useLayoutEffect(() => {
     const svg = svgRef.current;
     if (!svg || reduced) return;
+    let loops: gsap.core.Animation[] = [];
     const ctx = gsap.context(() => {
-      gsap.to('.m-body', { y: -7, duration: 1.9, ease: 'sine.inOut', yoyo: true, repeat: -1 });
-      gsap.to('.m-shadow', { scale: 0.84, transformOrigin: '50% 50%', duration: 1.9, ease: 'sine.inOut', yoyo: true, repeat: -1 });
-      gsap
-        .timeline({ repeat: -1, repeatDelay: 3.4 })
-        .to('.m-eye', { scaleY: 0.12, transformOrigin: '50% 50%', duration: 0.08, ease: 'power1.in' })
-        .to('.m-eye', { scaleY: 1, duration: 0.14, ease: 'power1.out' });
+      loops = [
+        gsap.to('.m-body', { y: -7, duration: 1.9, ease: 'sine.inOut', yoyo: true, repeat: -1 }),
+        gsap.to('.m-shadow', { scale: 0.84, transformOrigin: '50% 50%', duration: 1.9, ease: 'sine.inOut', yoyo: true, repeat: -1 }),
+        gsap
+          .timeline({ repeat: -1, repeatDelay: 3.4 })
+          .to('.m-eye', { scaleY: 0.12, transformOrigin: '50% 50%', duration: 0.08, ease: 'power1.in' })
+          .to('.m-eye', { scaleY: 1, duration: 0.14, ease: 'power1.out' }),
+      ];
     }, svg);
-    return () => ctx.revert();
+    // the endless loops (and the wave) run only while the lab is on screen
+    const io = new IntersectionObserver(([e]) => {
+      onScreenRef.current = e.isIntersecting;
+      [...loops, waveRef.current].forEach((a) => a && (e.isIntersecting ? a.resume() : a.pause()));
+    });
+    io.observe(svg);
+    return () => {
+      io.disconnect();
+      ctx.revert();
+    };
   }, [reduced, L.kind]);
 
   /* ---------- mentor gestures ---------- */
@@ -776,6 +789,7 @@ export const GenAIArchitecture: React.FC = () => {
           yoyo: true,
           repeat: -1,
           delay: dur,
+          paused: !onScreenRef.current,
         });
       }
       return;

@@ -31,7 +31,6 @@ import { Reveal } from '../lib/anim';
 import { Link } from '../lib/router';
 import { COURSES, coursePath, type Course } from '../data/courses';
 import { PATHWAYS } from '../data/pathways';
-import { BLOG_POSTS, blogPath } from '../data/blog';
 import { ADDRESS, EMAIL, INSTAGRAM_URL, PHONE_DISPLAY, PHONE_E164, WHATSAPP_URL } from '../data/contact';
 import {
   ABOUT,
@@ -343,9 +342,9 @@ const HubCard: React.FC<{ course: Course; i: number; onOpenGuidance: OpenGuidanc
   );
 };
 
-const visiblePost = (slug: string) => BLOG_POSTS.find((p) => p.slug === slug && (p.published || import.meta.env.DEV));
-const COMPARE_GUIDE = visiblePost('ai-engineer-vs-ml-engineer-vs-data-scientist');
-const DATA_GUIDE = visiblePost('data-science-vs-data-engineering');
+// Published blog posts (the build checks that every internal link resolves).
+const COMPARE_GUIDE = { path: '/blog/ai-engineer-vs-ml-engineer-vs-data-scientist', shortName: 'AI Engineer vs ML Engineer vs Data Scientist' };
+const DATA_GUIDE = { path: '/blog/data-science-vs-data-engineering', shortName: 'Data Science vs Data Analytics vs Data Engineering' };
 
 export const CoursesHubPage: React.FC<{ onOpenGuidance: OpenGuidance }> = ({ onOpenGuidance }) => {
   const courses = visibleCourses();
@@ -399,13 +398,13 @@ export const CoursesHubPage: React.FC<{ onOpenGuidance: OpenGuidance }> = ({ onO
                   {COMPARE_GUIDE && (
                     <>
                       {' '}Read our guides{' '}
-                      <Link href={blogPath(COMPARE_GUIDE)} className="font-semibold text-accent hover:underline">
+                      <Link href={COMPARE_GUIDE.path} className="font-semibold text-accent hover:underline">
                         {COMPARE_GUIDE.shortName}
                       </Link>
                       {DATA_GUIDE && (
                         <>
                           {' '}and{' '}
-                          <Link href={blogPath(DATA_GUIDE)} className="font-semibold text-accent hover:underline">
+                          <Link href={DATA_GUIDE.path} className="font-semibold text-accent hover:underline">
                             {DATA_GUIDE.shortName}
                           </Link>
                         </>

@@ -29,8 +29,30 @@ export const MountainScrollProgress: React.FC = () => {
 
   const scrollTimeoutRef = useRef<number | null>(null);
   const isHoveredRef = useRef(false);
+  /** Badge x position (px); it moves by transform only, never by left (no layout per scroll frame). */
+  const badgeXRef = useRef(0);
+  const placeBadge = (shown: boolean) => {
+    const b = badgeRef.current;
+    if (b) b.style.transform = `translate3d(${badgeXRef.current}px, ${shown ? 0 : -8}px, 0) translateX(-50%)`;
+  };
 
   useEffect(() => {
+    // Runs on every scroll frame, so it only writes transforms/opacity and changed text:
+    // the badge width and the viewport width are cached (no layout reads while scrolling).
+    let badgeHalf = 0;
+    let vw = window.innerWidth;
+    const ro = new ResizeObserver(([e]) => {
+      badgeHalf = e.contentRect.width / 2 + 12;
+    });
+    if (badgeRef.current) ro.observe(badgeRef.current);
+    const onResize = () => {
+      vw = window.innerWidth;
+    };
+    window.addEventListener('resize', onResize);
+    let lastStep = '';
+    let lastPct = '';
+    let lastName = '';
+
     const updateScrollProgress = ({ progress: rawProgress, step, stepName }: JourneyState) => {
       const pct = Math.min(99.6, rawProgress * 100);
 
@@ -38,25 +60,28 @@ export const MountainScrollProgress: React.FC = () => {
       if (fillRef.current) {
         fillRef.current.style.transform = `scaleX(${rawProgress})`;
       }
+      const x = (pct / 100) * vw;
       if (tipRef.current) {
-        tipRef.current.style.left = `${pct}%`;
+        tipRef.current.style.transform = `translate3d(${x.toFixed(1)}px, 0, 0) translateX(-50%)`;
       }
       if (badgeRef.current) {
-        badgeRef.current.style.left = `${Math.max(8, Math.min(92, pct))}%`;
+        // centred on the climber, but never past either edge of the screen
+        badgeXRef.current = badgeHalf ? Math.max(badgeHalf, Math.min(vw - badgeHalf, x)) : Math.max(0.08 * vw, Math.min(0.92 * vw, x));
         badgeRef.current.style.opacity = '1';
-        badgeRef.current.style.transform = 'translateX(-50%) translateY(0)';
+        placeBadge(true);
       }
 
-      if (stepTextRef.current) {
-        stepTextRef.current.textContent = stepLabel(step);
+      const stepText = stepLabel(step);
+      if (stepTextRef.current && stepText !== lastStep) {
+        stepTextRef.current.textContent = lastStep = stepText;
       }
-
-      if (pctTextRef.current) {
-        pctTextRef.current.textContent = `${Math.round(rawProgress * 100)}%`;
+      const pctText = `${Math.round(rawProgress * 100)}%`;
+      if (pctTextRef.current && pctText !== lastPct) {
+        pctTextRef.current.textContent = lastPct = pctText;
       }
-
-      if (stepNameRef.current) {
-        stepNameRef.current.textContent = stepNameLabel(step, stepName);
+      const nameText = stepNameLabel(step, stepName);
+      if (stepNameRef.current && nameText !== lastName) {
+        stepNameRef.current.textContent = lastName = nameText;
       }
 
       // Hide badge after scrolling stops unless hovered
@@ -66,7 +91,7 @@ export const MountainScrollProgress: React.FC = () => {
       scrollTimeoutRef.current = window.setTimeout(() => {
         if (!isHoveredRef.current && badgeRef.current) {
           badgeRef.current.style.opacity = '0';
-          badgeRef.current.style.transform = 'translateX(-50%) translateY(-8px)';
+          placeBadge(false);
         }
       }, 1400);
     };
@@ -75,6 +100,8 @@ export const MountainScrollProgress: React.FC = () => {
     const unsubscribe = subscribeJourney(updateScrollProgress);
 
     return () => {
+      ro.disconnect();
+      window.removeEventListener('resize', onResize);
       unsubscribe();
       if (scrollTimeoutRef.current) {
         window.clearTimeout(scrollTimeoutRef.current);
@@ -85,19 +112,19 @@ export const MountainScrollProgress: React.FC = () => {
   return (
     <div
       ref={containerRef}
-      className="fixed top-0 left-0 right-0 z-[60] pointer-events-auto select-none"
+      className="fixed top-0 left-0 right-0 z-[60] pointer-events-auto select-none overflow-x-clip"
       onMouseEnter={() => {
         isHoveredRef.current = true;
         if (badgeRef.current) {
           badgeRef.current.style.opacity = '1';
-          badgeRef.current.style.transform = 'translateX(-50%) translateY(0)';
+          placeBadge(true);
         }
       }}
       onMouseLeave={() => {
         isHoveredRef.current = false;
         if (badgeRef.current) {
           badgeRef.current.style.opacity = '0';
-          badgeRef.current.style.transform = 'translateX(-50%) translateY(-8px)';
+          placeBadge(false);
         }
       }}
       role="progressbar"
@@ -128,9 +155,9 @@ export const MountainScrollProgress: React.FC = () => {
       {/* Leading Tip Glow & Mountain Summit Beacon */}
       <div
         ref={tipRef}
-        className="absolute top-0 pointer-events-none will-change-[left]"
+        className="absolute top-0 pointer-events-none will-change-transform"
         style={{
-          left: '0%',
+          left: 0,
           transform: 'translateX(-50%)',
         }}
       >
@@ -142,10 +169,10 @@ export const MountainScrollProgress: React.FC = () => {
       {/* Elegant Hover / Scroll Ascent Milestone Badge */}
       <div
         ref={badgeRef}
-        className="hidden sm:block absolute top-[5.1rem] transition-all duration-200 pointer-events-none opacity-0 -translate-y-2 will-change-[left,opacity,transform]"
+        className="hidden sm:block absolute top-[5.1rem] transition-all duration-200 pointer-events-none opacity-0 -translate-y-2 will-change-[opacity,transform]"
         style={{
-          left: '8%',
-          transform: 'translateX(-50%)',
+          left: 0,
+          transform: 'translate3d(8vw, -8px, 0) translateX(-50%)',
         }}
       >
         <div className="flex items-center gap-2 px-3 py-1 rounded-full surface-raised shadow-lg text-[11px] font-medium text-ink whitespace-nowrap">
