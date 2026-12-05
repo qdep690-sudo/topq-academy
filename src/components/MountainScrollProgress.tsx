@@ -131,7 +131,8 @@ export const MountainScrollProgress: React.FC = () => {
       aria-label="Mountain Ascent Scroll Progress"
     >
       {/* Background Track */}
-      <div className="w-full h-[3px] bg-[var(--line)] backdrop-blur-sm relative overflow-hidden">
+      {/* no backdrop blur: on a 3px line it shows nothing, yet it was re-blurred on every scroll frame */}
+      <div className="w-full h-[3px] bg-[var(--line)] relative overflow-hidden">
         {/* Animated Progress Fill (GPU Accelerated transform scaleX) */}
         <div
           ref={fillRef}

@@ -37,16 +37,38 @@ function useLatest(active: boolean, n: number): { posts: BlogSummary[]; cats: Bl
   return { posts: (summaries ?? []).slice(0, n), cats: categories ?? [] };
 }
 
-/** A page whose three lines write themselves, then a pen-tip dot blinks. */
+/**
+ * A page whose three lines write themselves, then a pen-tip dot blinks.
+ * The page outline is SVG; the lines and the nib are HTML bars that slide
+ * through clipped slots (transform/opacity only), so the endless loop runs on
+ * the compositor. Animating the SVG strokes (stroke-dashoffset) restyled and
+ * repainted the navbar on every frame, on every page.
+ */
 export const WritingIcon: React.FC<{ className?: string }> = ({ className = '' }) => (
-  <svg viewBox="0 0 20 20" fill="none" aria-hidden="true" className={`nb-write ${className}`}>
-    <path d="M5 2.75h7l3.25 3.25v11.25H5z" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" />
-    <path d="M12 2.75V6h3.25" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" />
-    <path className="nb-line nb-line-1" d="M7.5 9.25h5.5" pathLength={1} />
-    <path className="nb-line nb-line-2" d="M7.5 12h5.5" pathLength={1} />
-    <path className="nb-line nb-line-3" d="M7.5 14.75h3.25" pathLength={1} />
-    <circle className="nb-nib" cx="12.4" cy="14.75" r="0.95" />
-  </svg>
+  <span aria-hidden="true" className={`nb-write ${className}`}>
+    <svg viewBox="0 0 20 20" fill="none">
+      <path d="M5 2.75h7l3.25 3.25v11.25H5z" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" />
+      <path d="M12 2.75V6h3.25" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" />
+    </svg>
+    <span className="nb-slot nb-slot-1"><span className="nb-line" /></span>
+    <span className="nb-slot nb-slot-2"><span className="nb-line" /></span>
+    <span className="nb-slot nb-slot-3"><span className="nb-line" /></span>
+    <span className="nb-nib" />
+  </span>
+);
+
+/**
+ * The orbiting gradient border: a conic gradient on a square that rotates
+ * (transform, compositor-only) under an opaque fill that leaves the border
+ * ring showing. Animating the gradient's angle (a custom property) instead
+ * restyled and repainted the pill on every frame.
+ */
+const OrbitBorder: React.FC<{ glow?: boolean }> = ({ glow = false }) => (
+  <>
+    <span className="nb-orbit" aria-hidden="true" />
+    <span className="nb-fill" aria-hidden="true" />
+    {glow && <span className="nb-glow" aria-hidden="true" />}
+  </>
 );
 
 const CLOSE_DELAY = 140;
@@ -96,6 +118,7 @@ export const NavBlogDesktop: React.FC = () => {
         aria-current={active ? 'page' : undefined}
         className={`nb-pill ${active ? 'is-active' : ''} ${open ? 'is-open' : ''}`}
       >
+        <OrbitBorder glow />
         <WritingIcon className="w-[1.05rem] h-[1.05rem]" />
         <span className="nb-label">Blog</span>
       </Link>
@@ -142,6 +165,7 @@ export const NavBlogMobile: React.FC = () => {
   const active = currentPath === BLOG_INDEX.path || currentPath.startsWith(`${BLOG_INDEX.path}/`);
   return (
     <Link href={BLOG_INDEX.path} aria-current={active ? 'page' : undefined} className={`nb-pill nb-pill--sm ${active ? 'is-active' : ''}`}>
+      <OrbitBorder glow />
       <WritingIcon className="w-4 h-4" />
       <span className="nb-label">Blog</span>
     </Link>
@@ -153,6 +177,7 @@ export const NavBlogDrawer: React.FC<{ onGo: () => void }> = ({ onGo }) => {
   const { posts: latest, cats } = useLatest(true, 2);
   return (
     <div className="nb-card">
+      <OrbitBorder />
       <Link href={BLOG_INDEX.path} onClick={onGo} className="nb-card-head group">
         <span className="nb-card-icon">
           <WritingIcon className="w-5 h-5" />

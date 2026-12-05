@@ -112,7 +112,10 @@ const MetricFigure: React.FC<{ figure: string }> = ({ figure }) => {
     const io = new IntersectionObserver(
       ([e]) => {
         if (e.isIntersecting) tween.play();
-        else if (e.boundingClientRect.top > 0) tween.reverse();
+        // only a figure that has counted can count back down: reverse() on an unplayed
+        // tween leaves it "running" backwards at 0, which kept GSAP's ticker (a 60 Hz
+        // frame loop) awake for as long as the page was open
+        else if (e.boundingClientRect.top > 0 && tween.progress() > 0) tween.reverse();
       },
       { rootMargin: '0px 0px -10% 0px' }
     );

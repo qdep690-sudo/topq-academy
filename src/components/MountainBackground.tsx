@@ -14,7 +14,7 @@
  *  - walk cycle, facing, milestones, sky, sun, clouds and parallax are timeline-driven
  * The climb is scrubbed (scrolling up plays it in reverse). On arrival at the
  * summit a short time-based celebration plays: the climber lifts the TopQ flag
- * overhead and keeps waving it while the visitor stays there; scrolling back
+ * overhead, waves it for a few seconds and holds it aloft; scrolling back
  * down the mountain lowers it again.
  * Progress is published to the shared journey store for the top progress bar.
  */
@@ -278,7 +278,7 @@ export const MountainBackground: React.FC<MountainBackgroundProps> = ({ isDark }
   const veilRef = useRef<HTMLDivElement | null>(null);
 
   /* Deterministic scenery ------------------------------------------ */
-  const { trees, rocks, stars } = useMemo(() => {
+  const { treeD, rockD, stars } = useMemo(() => {
     const rnd = mulberry32(20260611);
     const trees: Tree[] = [];
     for (let i = 0; i < 150; i++) {
@@ -308,7 +308,17 @@ export const MountainBackground: React.FC<MountainBackgroundProps> = ({ isDark }
       r: 0.6 + rnd() * 1.3,
       o: 0.35 + rnd() * 0.65,
     }));
-    return { trees, rocks, stars };
+    // The camera moves by changing the world's viewBox, so every element in it is
+    // re-recorded for paint on each scroll frame. ~420 separate tree and rock paths
+    // become three: one path per tree tone and one for the rocks (same shapes).
+    const treeD: [string, string] = ['', ''];
+    for (const { x, y, h: th, tone } of trees) {
+      treeD[tone > 0.5 ? 0 : 1] += `M${x} ${y - th}L${x + th * 0.3} ${y - th * 0.42}L${x + th * 0.17} ${y - th * 0.42}L${x + th * 0.4} ${y}L${x - th * 0.4} ${y}L${x - th * 0.17} ${y - th * 0.42}L${x - th * 0.3} ${y - th * 0.42}Z`;
+    }
+    const rockD = rocks
+      .map((r) => `M${r.x - r.s} ${r.y}L${r.x - r.s * 0.6} ${r.y - r.s * 0.7}L${r.x + r.s * 0.2} ${r.y - r.s * 0.9}L${r.x + r.s} ${r.y - r.s * 0.2}L${r.x + r.s * 0.8} ${r.y}Z`)
+      .join('');
+    return { treeD, rockD, stars };
   }, []);
 
   /* Rebuild the timeline when the viewport changes shape ----------- */
@@ -492,8 +502,11 @@ export const MountainBackground: React.FC<MountainBackgroundProps> = ({ isDark }
               .timeline()
               .to(raiseArmRef.current, { rotation: -14, duration: 0.85, ease: 'back.out(1.5)' })
               .to(flagSwingRef.current, { skewY: -6, duration: 0.4, ease: 'power2.out' }, '<0.3')
-              .to(raiseArmRef.current, { rotation: 10, duration: 0.75, ease: 'sine.inOut', repeat: -1, yoyo: true })
-              .to(flagSwingRef.current, { skewY: 8, duration: 0.55, ease: 'sine.inOut', repeat: -1, yoyo: true }, '<');
+              // ~8 s of waving, then the flag is held aloft (an even number of yoyo legs ends
+              // on the raised pose). A wave that never ended re-rendered the whole mountain
+              // SVG every frame for as long as the visitor stayed at the summit (the footer).
+              .to(raiseArmRef.current, { rotation: 10, duration: 0.75, ease: 'sine.inOut', repeat: 9, yoyo: true })
+              .to(flagSwingRef.current, { skewY: 8, duration: 0.55, ease: 'sine.inOut', repeat: 13, yoyo: true }, '<');
           };
           const stopWave = () => {
             waving = false;
@@ -798,24 +811,9 @@ export const MountainBackground: React.FC<MountainBackgroundProps> = ({ isDark }
         <path d={`M -5000 ${GROUND_TOP} Q 600 1925 6200 ${GROUND_TOP} L 6200 ${GROUND_BOTTOM} L -5000 ${GROUND_BOTTOM} Z`} fill="url(#mb-ground)" />
 
         {/* Rocks and forest */}
-        {rocks.map((r, i) => (
-          <path
-            key={`r${i}`}
-            d={`M ${r.x - r.s} ${r.y} L ${r.x - r.s * 0.6} ${r.y - r.s * 0.7} L ${r.x + r.s * 0.2} ${r.y - r.s * 0.9} L ${r.x + r.s} ${r.y - r.s * 0.2} L ${r.x + r.s * 0.8} ${r.y} Z`}
-            fill="#8592ab"
-            opacity="0.5"
-          />
-        ))}
-        {trees.map((t, i) => {
-          const { x, y, h: th } = t;
-          return (
-            <path
-              key={`t${i}`}
-              d={`M ${x} ${y - th} L ${x + th * 0.3} ${y - th * 0.42} L ${x + th * 0.17} ${y - th * 0.42} L ${x + th * 0.4} ${y} L ${x - th * 0.4} ${y} L ${x - th * 0.17} ${y - th * 0.42} L ${x - th * 0.3} ${y - th * 0.42} Z`}
-              fill={t.tone > 0.5 ? pal.trees[0] : pal.trees[1]}
-            />
-          );
-        })}
+        <path d={rockD} fill="#8592ab" opacity="0.5" />
+        <path d={treeD[0]} fill={pal.trees[0]} />
+        <path d={treeD[1]} fill={pal.trees[1]} />
 
         {/* Base camp */}
         <g transform="translate(500 1968)">

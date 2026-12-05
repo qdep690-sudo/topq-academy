@@ -167,8 +167,9 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onExploreTracks }) => 
   // its first frames are up: the static placeholder mark fades out
   const [sceneReady, setSceneReady] = useState(false);
   const copyAt = skipIntro ? COPY_AT_SKIP : cine ? COPY_AT_3D : COPY_AT;
-  // one role, shared by the headline, the career tags and the pathway
-  const cycle = useRoleCycle(copyAt);
+  // one role, shared by the headline, the career tags and the pathway; it waits while the hero is off screen
+  const heroOnScreen = useRef(true);
+  const cycle = useRoleCycle(copyAt, heroOnScreen);
 
   useEffect(() => {
     if (!cine) return;
@@ -247,11 +248,17 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onExploreTracks }) => 
   // The hero's own decorative loops (stat pings, network nodes) pause once it is scrolled away.
   useEffect(() => (rootRef.current ? pauseWhenOffscreen(rootRef.current) : undefined), []);
 
-  // Render the 3D scene only while the hero is on screen.
+  // Render the 3D scene (and cycle the role) only while the hero is on screen.
   useEffect(() => {
     const root = rootRef.current;
-    if (!root || !cine) return;
-    const io = new IntersectionObserver(([e]) => setActive(e.isIntersecting), { rootMargin: '100px' });
+    if (!root) return;
+    const io = new IntersectionObserver(
+      ([e]) => {
+        heroOnScreen.current = e.isIntersecting;
+        if (cine) setActive(e.isIntersecting);
+      },
+      { rootMargin: '100px' }
+    );
     io.observe(root);
     return () => io.disconnect();
   }, [cine]);
@@ -304,6 +311,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onExploreTracks }) => 
     const frame = frameRef.current;
     if (!frame || !cine) return;
     const onMove = (e: PointerEvent) => {
+      if (e.pointerType !== 'mouse') return; // touch moves are scrolls: no lean, and no layout read per move
       const r = frame.getBoundingClientRect();
       brandState.pointer.x = ((e.clientX - r.left) / r.width) * 2 - 1;
       brandState.pointer.y = -(((e.clientY - r.top) / r.height) * 2 - 1);
@@ -443,8 +451,8 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onExploreTracks }) => 
             </Reveal>
 
             {/* Proof points: three separate cards (ring · network · checklist), arriving one after another */}
-            <Reveal start={HERO_START} delay={copyAt + 0.75} y={14} stagger={0.12} className="hero-stats" data-hero-copy>
-              <HeroStats at={copyAt + 0.9} />
+            <Reveal start={HERO_START} delay={copyAt + 0.25} y={14} stagger={0.06} className="hero-stats" data-hero-copy>
+              <HeroStats at={copyAt + 0.3} />
             </Reveal>
 
           </div>

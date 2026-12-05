@@ -1,13 +1,35 @@
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import path from 'path';
-import {defineConfig} from 'vite';
+import {defineConfig, type Plugin} from 'vite';
+
+/**
+ * ScrollTrigger keeps a requestAnimationFrame loop running for the life of the
+ * page (`_rafBugFix`, a workaround for inconsistent repaints in Firefox). That
+ * empty loop makes Chrome and Safari run a full rendering frame 60 times a
+ * second even when nothing moves: style, animations, layer updates for the
+ * whole page. On a mid-range phone that alone kept the main thread busy at
+ * rest. The loop is kept for Firefox only. Fails the build if a GSAP update
+ * changes the code, so the patch never silently stops applying.
+ */
+const scrollTriggerIdleLoop = (): Plugin => ({
+  name: 'topq:scrolltrigger-idle-loop',
+  enforce: 'pre',
+  transform(code, id) {
+    if (!/[\\/]node_modules[\\/]gsap[\\/]ScrollTrigger\.js$/.test(id)) return null;
+    const call = '        _rafBugFix();\n';
+    if (code.split(call).length !== 2) {
+      this.error('topq:scrolltrigger-idle-loop: ScrollTrigger changed; review the _rafBugFix patch in vite.config.ts');
+    }
+    return code.replace(call, "        /firefox/i.test(navigator.userAgent) && _rafBugFix();\n");
+  },
+});
 import {clientLogs} from './scripts/clientLogs.ts';
 import {blogDevData} from './scripts/blogDevData.ts';
 
 export default defineConfig(() => {
   return {
-    plugins: [react(), tailwindcss(), clientLogs(), blogDevData()],
+    plugins: [scrollTriggerIdleLoop(), react(), tailwindcss(), clientLogs(), blogDevData()],
     resolve: {
       alias: {
         '@': path.resolve('.'),

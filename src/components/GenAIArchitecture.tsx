@@ -35,6 +35,7 @@ import {
   SkipForward,
 } from 'lucide-react';
 import { Reveal, gsap, ScrollTrigger } from '../lib/anim';
+import { pauseWhenOffscreen } from '../lib/offscreen';
 import { scrollToY } from '../lib/smoothScroll';
 
 /* ------------------------------------------------------------------ */
@@ -586,6 +587,10 @@ export const GenAIArchitecture: React.FC = () => {
     return () => mm.revert();
   }, []);
 
+  // The lab's SVG loops (conduit flow, ripples, beams, the mentor's glow) run on the main
+  // thread; they wait while the lab itself is scrolled away, not only its whole band.
+  useEffect(() => (stageRef.current ? pauseWhenOffscreen(stageRef.current) : undefined), []);
+
   // Smaller screens: start the tour when the lab scrolls into view; reset it
   // when the visitor scrolls back up above the lab.
   useEffect(() => {
@@ -594,10 +599,11 @@ export const GenAIArchitecture: React.FC = () => {
     const io = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
-          setPlaying(true);
-        } else if (entry.boundingClientRect.top > 0) {
+          setPlaying(true); // resumes from the current step
+        } else {
+          // off screen the tour waits (it kept stepping, typing and animating unseen)
           setPlaying(false);
-          setStep(0);
+          if (entry.boundingClientRect.top > 0) setStep(0);
         }
       },
       { rootMargin: '0px 0px -30% 0px' }

@@ -29,8 +29,13 @@ export interface RoleCycle {
   release: () => void;
 }
 
-/** Cycles HERO_ROLES every ROLE_HOLD ms, starting `startAfter` s from when it is set (null = not yet). */
-export const useRoleCycle = (startAfter: number | null): RoleCycle => {
+/**
+ * Cycles HERO_ROLES every ROLE_HOLD ms, starting `startAfter` s from when it is set (null = not yet).
+ * `liveRef` (optional): while it holds false (hero scrolled away) the cycle waits. Each change
+ * re-renders the hero and restyles ~20 letters (rotateX, blur, glow), about a third of a
+ * desktop's main thread while it plays, which nobody sees once the hero is off screen.
+ */
+export const useRoleCycle = (startAfter: number | null, liveRef?: React.RefObject<boolean>): RoleCycle => {
   const [{ index, prev }, setState] = useState({ index: 0, prev: -1 });
   const holdUntil = useRef(0);
 
@@ -43,7 +48,7 @@ export const useRoleCycle = (startAfter: number | null): RoleCycle => {
     let interval: number | undefined;
     const kickoff = window.setTimeout(() => {
       interval = window.setInterval(() => {
-        if (Date.now() < holdUntil.current) return;
+        if (Date.now() < holdUntil.current || document.hidden || liveRef?.current === false) return;
         setState(({ index: i }) => ({ index: (i + 1) % HERO_ROLES.length, prev: i }));
       }, ROLE_HOLD);
     }, startAfter * 1000 + ROLE_HOLD);
@@ -77,7 +82,7 @@ export const FactNumber: React.FC<{ to: number; delay: number }> = ({ to, delay 
     el.textContent = '0';
     const tw = gsap.to(c, {
       v: to,
-      duration: 1.6,
+      duration: 0.9,
       delay,
       ease: 'power2.out',
       onUpdate: () => {
@@ -169,14 +174,30 @@ const NET_LINKS: [number, number][] = [[0, 1], [0, 2], [0, 3], [0, 4], [0, 5], [
 
 const PartnersCard: React.FC<{ at: number }> = ({ at }) => (
   <div className="hs-card hs-card--net">
-    <svg viewBox="0 0 124 80" className="hs-net" aria-hidden="true">
-      {NET_LINKS.map(([a, b], i) => (
-        <line key={i} x1={NET[a].x} y1={NET[a].y} x2={NET[b].x} y2={NET[b].y} />
+    {/* Links and hub are static SVG; the pulsing nodes are HTML dots (transform/opacity
+        on the compositor). Animated SVG circles restyled the hero on every frame. */}
+    <div className="hs-net" aria-hidden="true">
+      <svg viewBox="0 0 124 80">
+        {NET_LINKS.map(([a, b], i) => (
+          <line key={i} x1={NET[a].x} y1={NET[a].y} x2={NET[b].x} y2={NET[b].y} />
+        ))}
+        <circle cx={NET[0].x} cy={NET[0].y} r={NET[0].r} className="hs-net-hub" />
+      </svg>
+      {NET.slice(1).map((n, i) => (
+        <span
+          key={i}
+          className="hs-net-node"
+          style={
+            {
+              left: `${(n.x / 124) * 100}%`,
+              top: `${(n.y / 80) * 100}%`,
+              ['--size' as string]: `${((n.r * 2) / 124) * 100}%`,
+              ['--n' as string]: i + 1,
+            } as React.CSSProperties
+          }
+        />
       ))}
-      {NET.map((n, i) => (
-        <circle key={i} cx={n.x} cy={n.y} r={n.r} className={i === 0 ? 'hs-net-hub' : 'hs-net-node'} style={{ ['--n' as string]: i }} />
-      ))}
-    </svg>
+    </div>
     {/* Count shown only once verified (src/data/placement.ts) */}
     <div className="hs-num">
       {HIRING_PARTNER_COUNT ? (

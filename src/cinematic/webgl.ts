@@ -7,6 +7,8 @@
  * site falls back to its CSS/2D presentation.
  */
 
+import { isCoarsePointer, isLowPowerDevice } from '../lib/device';
+
 let cached: boolean | null = null;
 
 /**
@@ -34,5 +36,4 @@ export const canUseWebGL = (): boolean => {
 };
 
 /** Lighter rendering (no post-processing, fewer particles) on small or low-power devices. */
-export const isLowPower = (): boolean =>
-  window.innerWidth < 1024 || (navigator.hardwareConcurrency ?? 8) <= 4 || window.matchMedia('(pointer: coarse)').matches;
+export const isLowPower = (): boolean => window.innerWidth < 1024 || isLowPowerDevice() || isCoarsePointer();

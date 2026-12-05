@@ -401,6 +401,17 @@
   border-bottom: 1px solid var(--line);
 }
 
+/*
+ * Low-power and touch devices (<html class="perf-lite">, lib/device.ts): the
+ * fixed navbar, dock and floating buttons sit over scrolling content, so their
+ * backdrop is re-blurred on every scroll frame, and the cost grows with the
+ * radius. A smaller radius under the same, mostly opaque tint looks nearly the same.
+ */
+.perf-lite :is(.glass-nav, .surface-raised, .glass-panel, .glass-card) {
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
 /* Heading soft backing scrim for guaranteed AA contrast over the 3D scene */
 .heading-scrim {
   background: radial-gradient(ellipse at center, color-mix(in srgb, var(--paper) 82%, transparent) 0%, color-mix(in srgb, var(--paper) 45%, transparent) 80%, transparent 100%);
@@ -1470,6 +1481,12 @@
   51% { transform-origin: 100% 50%; }
   100% { transform: scaleX(0); opacity: 0.6; transform-origin: 100% 50%; }
 }
+/* low-power and touch devices (lib/device.ts): the letters keep their flip (transform and
+   opacity, on the compositor) but not the per-letter blur and glow, which are redrawn on
+   the main thread for every letter of every change */
+.perf-lite .hero-role-ch,
+.perf-lite .hero-role.is-leaving .hero-role-ch { filter: none; transition-property: opacity, transform; }
+.perf-lite .hero-role.is-active .hero-role-ch { animation: none; }
 @media (prefers-reduced-motion: reduce) {
   .hero-role-ch, .hero-role.is-active .hero-role-ch, .hero-role.is-leaving .hero-role-ch {
     transform: none; filter: none; animation: none; transition: opacity 0.4s ease; transition-delay: 0s;
@@ -1585,7 +1602,7 @@
   stroke-dasharray: 1;
   stroke-dashoffset: 0.05;
   filter: drop-shadow(0 0 5px rgba(255, 106, 19, 0.55));
-  animation: hs-ring-fill 1.6s cubic-bezier(0.33, 1, 0.68, 1) var(--d, 0s) both;
+  animation: hs-ring-fill 0.9s cubic-bezier(0.33, 1, 0.68, 1) var(--d, 0s) both;
 }
 @keyframes hs-ring-fill { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0.05; } }
 .hs-ring-num {
@@ -1625,17 +1642,37 @@
   -webkit-mask-image: linear-gradient(to left, #000 55%, transparent);
   mask-image: linear-gradient(to left, #000 55%, transparent);
 }
+.hs-net { aspect-ratio: 124 / 80; }
+.hs-net svg { display: block; width: 100%; height: 100%; }
 .hs-net line { stroke: rgba(255, 122, 31, 0.24); stroke-width: 0.8; }
 .hs-net-hub { fill: #ff7a1f; filter: drop-shadow(0 0 5px rgba(255, 106, 19, 0.8)); }
+/* pulsing partner nodes: HTML dots placed on the SVG's 124×80 grid (margins in % of the width centre them) */
 .hs-net-node {
-  fill: rgba(245, 241, 234, 0.55);
-  transform-box: fill-box;
-  transform-origin: center;
+  position: absolute;
+  width: var(--size);
+  aspect-ratio: 1;
+  margin: calc(var(--size) / -2) 0 0 calc(var(--size) / -2);
+  border-radius: 50%;
+  background: rgba(245, 241, 234, 0.55);
   animation: hs-node 4.8s ease-in-out calc(var(--n) * -0.55s) infinite;
+}
+.hs-net-node::after {
+  /* the warm tint at the peak of each pulse, as an opacity fade (a colour change would repaint) */
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: #ffb547;
+  opacity: 0;
+  animation: hs-node-warm 4.8s ease-in-out calc(var(--n) * -0.55s) infinite;
 }
 @keyframes hs-node {
   0%, 100% { opacity: 0.35; transform: scale(1); }
-  50% { opacity: 1; transform: scale(1.45); fill: #ffb547; }
+  50% { opacity: 1; transform: scale(1.45); }
+}
+@keyframes hs-node-warm {
+  0%, 100% { opacity: 0; }
+  50% { opacity: 1; }
 }
 
 /* career support: animated checklist */
@@ -1708,7 +1745,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hs-net-node, .hs-ring-bar, .hs-checks li, .hs-check path {
+  .hs-net-node, .hs-net-node::after, .hs-ring-bar, .hs-checks li, .hs-check path {
     animation: none !important;
   }
   .hs-check path { stroke-dashoffset: 0; }
@@ -2284,12 +2321,48 @@
    Pill with an orbiting gradient border, a page that writes itself, and a
    latest-guides preview whose rows cascade in.
    -------------------------------------------------------------------------- */
-@property --nb-angle {
-  syntax: '<angle>';
-  initial-value: 0deg;
-  inherits: false;
+/*
+ * The orbiting border (NavBlog OrbitBorder): a conic gradient drawn on a square
+ * larger than the pill's diagonal, rotated about the pill's centre: the same
+ * picture as advancing the gradient's start angle, but a transform, so the
+ * compositor runs it. .nb-fill covers all but the 1.5px border ring.
+ * (Animating a registered --angle property restyled and repainted the navbar
+ * on every frame of every page: ~15% of a desktop's main thread at rest.)
+ */
+@keyframes nb-spin {
+  from { transform: translate(-50%, -50%) rotate(0deg); }
+  to { transform: translate(-50%, -50%) rotate(360deg); }
 }
-@keyframes nb-orbit { to { --nb-angle: 360deg; } }
+.nb-orbit,
+.nb-glow {
+  position: absolute;
+  border-radius: inherit;
+  overflow: hidden;
+  pointer-events: none;
+}
+.nb-orbit { inset: -1.5px; z-index: -3; }
+.nb-fill {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  border-radius: inherit;
+  background: var(--surface);
+  pointer-events: none;
+}
+.nb-orbit::before,
+.nb-glow::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 150%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  animation: nb-spin 5s linear infinite;
+}
+.nb-orbit::before {
+  background: conic-gradient(var(--line-strong) 0deg, var(--brand) 70deg, var(--accent-2) 130deg, var(--line-strong) 200deg, var(--line-strong) 360deg);
+}
 
 .nb-pill {
   position: relative;
@@ -2302,69 +2375,96 @@
   border: 1.5px solid transparent;
   color: var(--ink);
   white-space: nowrap;
-  background:
-    linear-gradient(var(--surface), var(--surface)) padding-box,
-    conic-gradient(from var(--nb-angle), var(--line-strong) 0deg, var(--brand) 70deg, var(--accent-2) 130deg, var(--line-strong) 200deg, var(--line-strong) 360deg) border-box;
-  animation: nb-orbit 5s linear infinite;
   transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
-.nb-pill::after {
-  /* soft glow that follows the bright arc */
-  content: '';
-  position: absolute;
+/* soft glow that follows the bright arc (shown on hover / open) */
+.nb-glow {
   inset: -5px;
-  border-radius: inherit;
-  background: conic-gradient(from var(--nb-angle), transparent 0deg, var(--brand) 90deg, transparent 180deg);
+  z-index: -1;
   filter: blur(9px);
   opacity: 0;
-  z-index: -1;
-  animation: nb-orbit 5s linear infinite;
   transition: opacity 0.3s ease;
+}
+.nb-glow::before {
+  background: conic-gradient(transparent 0deg, var(--brand) 90deg, transparent 180deg);
 }
 .nb-pill:hover,
 .nb-pill.is-open,
 .nb-pill:focus-visible {
   transform: translateY(-1px);
   outline: none;
+}
+.nb-pill:hover :is(.nb-orbit, .nb-glow)::before,
+.nb-pill.is-open :is(.nb-orbit, .nb-glow)::before,
+.nb-pill:focus-visible :is(.nb-orbit, .nb-glow)::before {
   animation-duration: 1.8s;
 }
-.nb-pill:hover::after,
-.nb-pill.is-open::after,
-.nb-pill:focus-visible::after {
+.nb-pill:hover .nb-glow,
+.nb-pill.is-open .nb-glow,
+.nb-pill:focus-visible .nb-glow {
   opacity: 0.4;
-  animation-duration: 1.8s;
 }
-.nb-pill.is-active {
-  background:
-    linear-gradient(var(--accent-soft), var(--accent-soft)) padding-box,
-    linear-gradient(var(--surface), var(--surface)) padding-box,
-    conic-gradient(from var(--nb-angle), var(--brand), var(--accent-2), var(--brand)) border-box;
+.nb-pill.is-active .nb-fill {
+  background: linear-gradient(var(--accent-soft), var(--accent-soft)), var(--surface);
+}
+.nb-pill.is-active .nb-orbit::before {
+  background: conic-gradient(var(--brand), var(--accent-2), var(--brand));
 }
 .nb-pill .nb-write { color: var(--accent); }
 .nb-pill--sm { gap: 0.35rem; padding: 0.35rem 0.7rem 0.35rem 0.6rem; font-size: 0.8125rem; font-weight: 600; }
 
-/* The writing page: lines draw left to right, one after another, then rest */
+/*
+ * The writing page: lines draw left to right, one after another, then rest.
+ * Each line is a bar sliding through a clipped slot (in → drawn → out the far
+ * side), positioned to match the page's 20-unit grid; the nib is a dot.
+ */
+.nb-write {
+  position: relative;
+  display: inline-block;
+  flex-shrink: 0;
+}
+.nb-write svg { display: block; width: 100%; height: 100%; }
+.nb-slot {
+  position: absolute;
+  left: 34%;
+  width: 34.5%;
+  height: 7%;
+  border-radius: 999px;
+  overflow: hidden;
+}
+.nb-slot-1 { top: 42.75%; }
+.nb-slot-2 { top: 56.5%; }
+.nb-slot-3 { top: 70.25%; width: 23.25%; }
 .nb-line {
-  stroke: currentColor;
-  stroke-width: 1.4;
-  stroke-linecap: round;
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  background: currentColor;
+  transform: translateX(-101%);
   animation: nb-write 3.6s cubic-bezier(0.65, 0, 0.35, 1) infinite;
 }
-.nb-line-2 { animation-delay: 0.35s; }
-.nb-line-3 { animation-delay: 0.7s; }
+.nb-slot-2 .nb-line { animation-delay: 0.35s; }
+.nb-slot-3 .nb-line { animation-delay: 0.7s; }
 .nb-nib {
-  fill: var(--brand);
+  position: absolute;
+  left: 57.25%;
+  top: 69%;
+  width: 9.5%;
+  height: 9.5%;
+  border-radius: 50%;
+  background: var(--brand);
+  opacity: 0;
   animation: nb-nib 3.6s ease infinite;
 }
 @keyframes nb-write {
-  0% { stroke-dashoffset: 1; }
-  22%, 78% { stroke-dashoffset: 0; }
-  92%, 100% { stroke-dashoffset: -1; }
+  0% { transform: translateX(-101%); }
+  22%, 78% { transform: translateX(0); }
+  92%, 100% { transform: translateX(101%); }
 }
 @keyframes nb-nib {
-  0%, 30% { opacity: 0; transform: translateX(-3px); }
+  /* -3 units of the 20-unit page: 158% of the 1.9-unit dot */
+  0%, 30% { opacity: 0; transform: translateX(-158%); }
   42%, 70% { opacity: 1; transform: none; }
   55% { opacity: 0.3; }
   85%, 100% { opacity: 0; }
@@ -2539,13 +2639,15 @@
 /* Drawer card */
 .nb-card {
   position: relative;
+  isolation: isolate;
   border-radius: 1.25rem;
   padding: 0.35rem;
   border: 1.5px solid transparent;
-  background:
-    linear-gradient(var(--paper), var(--paper)) padding-box,
-    conic-gradient(from var(--nb-angle), var(--line-strong) 0deg, var(--brand) 80deg, var(--accent-2) 140deg, var(--line-strong) 220deg) border-box;
-  animation: nb-orbit 6s linear infinite;
+}
+.nb-card .nb-fill { background: var(--paper); }
+.nb-card .nb-orbit::before {
+  background: conic-gradient(var(--line-strong) 0deg, var(--brand) 80deg, var(--accent-2) 140deg, var(--line-strong) 220deg);
+  animation-duration: 6s;
 }
 .nb-card-head {
   display: flex;
@@ -2564,7 +2666,7 @@
   color: var(--brand-ink);
   background: linear-gradient(135deg, var(--brand), var(--accent-2));
 }
-.nb-card-icon .nb-nib { fill: var(--brand-ink); }
+.nb-card-icon .nb-nib { background: var(--brand-ink); }
 .nb-card-list { padding: 0 0.35rem 0.35rem; display: grid; gap: 0.3rem; }
 .nb-card-item {
   display: grid;
@@ -2580,15 +2682,14 @@
 .nb-card-title { font-size: 0.8rem; font-weight: 700; line-height: 1.35; color: var(--ink); }
 
 @media (prefers-reduced-motion: reduce) {
-  .nb-pill,
-  .nb-pill::after,
-  .nb-card,
+  .nb-orbit::before,
+  .nb-glow::before,
   .nb-panel,
   .nb-list > li,
   .nb-all,
   .nb-card-list > li,
   .nb-caret { animation: none; }
-  .nb-line { animation: none; stroke-dashoffset: 0; }
+  .nb-line { animation: none; transform: none; }
   .nb-nib { animation: none; opacity: 0; }
 }
 

@@ -169,17 +169,36 @@ export const HeroOrbit: React.FC = () => {
     if (!stage) return;
     const host = stage.parentElement ?? stage;
 
-    const onMove = (e: PointerEvent) => {
-      const r = stage.getBoundingClientRect();
-      pointer.current = { x: e.clientX - r.left, y: e.clientY - r.top, active: true };
+    // Mouse only: on touch screens every finger move while scrolling is a pointermove,
+    // and reading the rect there forced a synchronous layout on each one. The rect
+    // is measured once per hover (and on resize) instead of per move.
+    let rect: DOMRect | null = null;
+    const onEnter = (e: PointerEvent) => {
+      if (e.pointerType === 'mouse') rect = stage.getBoundingClientRect();
     };
-    const onLeave = () => (pointer.current.active = false);
+    const onMove = (e: PointerEvent) => {
+      if (e.pointerType !== 'mouse') return;
+      rect ??= stage.getBoundingClientRect();
+      pointer.current = { x: e.clientX - rect.left, y: e.clientY - rect.top, active: true };
+    };
+    const onLeave = () => {
+      pointer.current.active = false;
+      rect = null;
+    };
+    // the hero can move under a resting cursor (scrolling): re-measure on the next move
+    const forget = () => (rect = null);
+    host.addEventListener('pointerenter', onEnter);
     host.addEventListener('pointermove', onMove);
     host.addEventListener('pointerleave', onLeave);
+    window.addEventListener('scroll', forget, { passive: true });
+    window.addEventListener('resize', forget);
 
     return () => {
+      host.removeEventListener('pointerenter', onEnter);
       host.removeEventListener('pointermove', onMove);
       host.removeEventListener('pointerleave', onLeave);
+      window.removeEventListener('scroll', forget);
+      window.removeEventListener('resize', forget);
     };
   }, []);
 
