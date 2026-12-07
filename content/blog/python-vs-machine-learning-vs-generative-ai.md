@@ -9,7 +9,7 @@ tags: [python, machine learning, generative ai, learning path, beginners]
 primary_keyword: python vs machine learning vs generative AI
 secondary_keywords: [what to learn first ai, learn python or ai first, machine learning or generative ai first, ai learning order]
 related_course: ai-ml-engineering
-image_alt: "TopQ Academy cover titled ‘Python vs Machine Learning vs Generative AI: What Should You Learn First?’, with a rising career path of milestones ending at a flag"
+image_alt: "TOPq Academy cover titled ‘Python vs Machine Learning vs Generative AI: What Should You Learn First?’, with a rising career path of milestones ending at a flag"
 publish_order: 18
 published_at: 2026-12-04
 ---
@@ -141,4 +141,4 @@ Python is the standard for AI and data work. JavaScript/TypeScript is useful for
 
 Python, machine learning and Generative AI are layers, not alternatives. For most learners the best order is Python first, then machine learning fundamentals, then Generative AI, with shortcuts only when your background or goal justifies them. Build a project at each layer, and connect them for a portfolio that shows real understanding.
 
-**Learn the layers in the right order.** TopQ Academy's [AI & Machine Learning Engineering course](/courses/ai-ml-engineering) starts with Python for AI and builds up to deep learning and deployment, and our [Generative AI & AI Agents course](/courses/generative-ai-agents) covers LLMs, RAG and agents. [Talk to us](/contact) to find your starting point.
+**Learn the layers in the right order.** TOPq Academy's [AI & Machine Learning Engineering course](/courses/ai-ml-engineering) starts with Python for AI and builds up to deep learning and deployment, and our [Generative AI & AI Agents course](/courses/generative-ai-agents) covers LLMs, RAG and agents. [Talk to us](/contact) to find your starting point.

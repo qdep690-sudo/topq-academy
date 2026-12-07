@@ -9,7 +9,7 @@ tags: [data science, roadmap, beginners, sql, statistics]
 primary_keyword: data science roadmap
 secondary_keywords: [data science roadmap for beginners, how to become a data scientist, data science skills, data science learning path]
 related_course: data-science-data-engineering
-image_alt: "TopQ Academy cover titled ‘Data Science Roadmap for Beginners: Skills, Tools and Projects’, with a scatter plot with an orange trend line"
+image_alt: "TOPq Academy cover titled ‘Data Science Roadmap for Beginners: Skills, Tools and Projects’, with a scatter plot with an orange trend line"
 publish_order: 29
 published_at: 2026-12-04
 ---
@@ -172,7 +172,7 @@ Python is more widely used in industry and for machine learning. R is strong in 
 
 The data science roadmap moves from Python and SQL, through statistics, data wrangling and visualisation, to machine learning and a chosen specialisation, with a project at every stage. Focus on real data, business context and clear communication, and you will build the skills employers look for.
 
-**Follow a structured data path.** TopQ Academy's 12-week [Data Science & Data Engineering course](/courses/data-science-data-engineering) covers Python for data analysis, SQL, data cleaning, EDA, visualisation and dashboards, ETL pipelines and data warehousing, with projects such as an end-to-end analytics dashboard. [Contact us](/contact) to join online or in Mysuru.
+**Follow a structured data path.** TOPq Academy's 12-week [Data Science & Data Engineering course](/courses/data-science-data-engineering) covers Python for data analysis, SQL, data cleaning, EDA, visualisation and dashboards, ETL pipelines and data warehousing, with projects such as an end-to-end analytics dashboard. [Contact us](/contact) to join online or in Mysuru.
 
 ### References
 

@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  * 
- * TopQ Academy - MountainScrollProgress Component
+ * TOPq Academy - MountainScrollProgress Component
  * Thin progress bar at the very top of the viewport (z-[60]) with a course-step
  * badge ("Step 2 / 6 · Machine Learning"). It mirrors the MountainBackground climber:
  * progress and step come from the shared journey store published by the master timeline,

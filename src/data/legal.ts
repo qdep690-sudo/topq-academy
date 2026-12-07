@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  *
- * TopQ Academy - legal pages (/privacy-policy, /terms)
+ * TOPq Academy - legal pages (/privacy-policy, /terms)
  * Plain data (no JSX/React) so the build-time prerender script can import it.
  *
  * Published 20 Nov 2026. Written from what the website actually
@@ -61,7 +61,7 @@ const PROGRAMS =
 
 const CONTACT_SECTION: LegalSection = {
   heading: 'Contact us',
-  items: [`TopQ Academy, ${ADDRESS}`, `Email: ${EMAIL}`, `Phone / WhatsApp: ${PHONE_DISPLAY}`],
+  items: [`TOPq Academy, ${ADDRESS}`, `Email: ${EMAIL}`, `Phone / WhatsApp: ${PHONE_DISPLAY}`],
 };
 
 export const LEGAL_PAGES: LegalPage[] = [
@@ -73,16 +73,16 @@ export const LEGAL_PAGES: LegalPage[] = [
     titleLine1: 'Privacy',
     titleLine2: 'Policy',
     shortName: 'Privacy Policy',
-    seoTitle: 'Privacy Policy | TopQ Academy',
+    seoTitle: 'Privacy Policy | TOPq Academy',
     seoDescription:
-      'How TopQ Academy collects, uses and protects the personal information you share through our enquiry forms, student accounts and website.',
+      'How TOPq Academy collects, uses and protects the personal information you share through our enquiry forms, student accounts and website.',
     intro:
-      'This Privacy Policy explains what personal information TopQ Academy ("TopQ", "we", "us") collects through topqacademy.com, how we use it, who we share it with and the choices you have.',
+      'This Privacy Policy explains what personal information TOPq Academy ("TOPq Academy", "we", "us") collects through topqacademy.com, how we use it, who we share it with and the choices you have.',
     sections: [
       {
         heading: 'Who we are',
         paragraphs: [
-          `TopQ Academy provides training in ${PROGRAMS}, online and at our campus at ${ADDRESS}.`,
+          `TOPq Academy provides training in ${PROGRAMS}, online and at our campus at ${ADDRESS}.`,
         ],
       },
       {
@@ -123,7 +123,7 @@ export const LEGAL_PAGES: LegalPage[] = [
       {
         heading: 'Who we share it with',
         items: [
-          'Authorised TopQ Academy staff who handle admissions, counselling and student support. Staff may export enquiry records to spreadsheets for follow-up.',
+          'Authorised TOPq Academy staff who handle admissions, counselling and student support. Staff may export enquiry records to spreadsheets for follow-up.',
           'Service providers that run the website for us and process data on our behalf: Supabase (database and student accounts) and Vercel (website hosting).',
           ...(GA ? ['Google, which provides Google Analytics and processes website usage information for us.'] : []),
           "WhatsApp (Meta), when you choose to contact us on WhatsApp. That conversation is also covered by WhatsApp's own privacy policy.",
@@ -186,16 +186,16 @@ export const LEGAL_PAGES: LegalPage[] = [
     titleLine1: 'Terms &',
     titleLine2: 'Conditions',
     shortName: 'Terms & Conditions',
-    seoTitle: 'Terms & Conditions | TopQ Academy',
+    seoTitle: 'Terms & Conditions | TOPq Academy',
     seoDescription:
-      'Terms for using the TopQ Academy website and for enquiries and enrolment in our Generative AI, AI & ML, and Data Science programs.',
+      'Terms for using the TOPq Academy website and for enquiries and enrolment in our Generative AI, AI & ML, and Data Science programs.',
     intro:
-      'These Terms and Conditions apply to your use of topqacademy.com and to enquiries and enrolment in TopQ Academy programs. By using the website or submitting a form, you agree to them.',
+      'These Terms and Conditions apply to your use of topqacademy.com and to enquiries and enrolment in TOPq Academy programs. By using the website or submitting a form, you agree to them.',
     sections: [
       {
-        heading: 'About TopQ Academy',
+        heading: 'About TOPq Academy',
         paragraphs: [
-          `TopQ Academy provides training in ${PROGRAMS}, online and at our campus at ${ADDRESS}.`,
+          `TOPq Academy provides training in ${PROGRAMS}, online and at our campus at ${ADDRESS}.`,
         ],
       },
       {
@@ -228,7 +228,7 @@ export const LEGAL_PAGES: LegalPage[] = [
       {
         heading: 'Certificates',
         paragraphs: [
-          'Students who complete their program, including presenting and defending a capstone project before our industry panel, receive a certificate issued by TopQ Academy.',
+          'Students who complete their program, including presenting and defending a capstone project before our industry panel, receive a certificate issued by TOPq Academy.',
           'Third-party certifications shown on this website, such as cloud provider certifications, are awarded by those providers through their own exams.',
         ],
       },
@@ -249,7 +249,7 @@ export const LEGAL_PAGES: LegalPage[] = [
       {
         heading: 'Intellectual property',
         paragraphs: [
-          'The website content, the TopQ Academy name and logo, and our course materials belong to TopQ Academy or its licensors. Other company names, logos and trademarks shown on this website belong to their respective owners.',
+          'The website content, the TOPq Academy name and logo, and our course materials belong to TOPq Academy or its licensors. Other company names, logos and trademarks shown on this website belong to their respective owners.',
         ],
       },
       {

@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  *
- * TopQ Academy - blog types, configuration and helpers.
+ * TOPq Academy - blog types, configuration and helpers.
  *
  * Posts are Markdown files in content/blog (categories in
  * content/blog/_categories.json), read by scripts/blog-source.ts at build
@@ -101,16 +101,16 @@ export interface BlogCategoryRow {
   sort_order: number | null;
 }
 
-export const ORG_AUTHOR = 'TopQ Academy';
+export const ORG_AUTHOR = 'TOPq Academy';
 
 export const BLOG_INDEX = {
   path: '/blog',
   titleLine1: 'AI Insights &',
   titleLine2: 'Career Guides',
   shortName: 'Blog',
-  seoTitle: 'AI, Generative AI & Data Science Blog | TopQ Academy',
+  seoTitle: 'AI, Generative AI & Data Science Blog | TOPq Academy',
   seoDescription:
-    'Guides from TopQ Academy, Mysuru: Generative AI, agentic AI, machine learning, data science, AI careers and internships, written for students and freshers.',
+    'Guides from TOPq Academy, Mysuru: Generative AI, agentic AI, machine learning, data science, AI careers and internships, written for students and freshers.',
   intro:
     'Practical, no-hype guides on Generative AI, AI agents, machine learning and data careers: how the technology works, which skills matter and how to get started.',
 };
@@ -255,7 +255,7 @@ export const guidesForCourse = (courseSlug: string, all: BlogSummary[], n = 4) =
   all.filter((p) => p.relatedCourse === courseSlug).sort(byNewest).slice(0, n);
 
 /** SEO title / description with fallbacks. */
-export const postSeoTitle = (p: BlogSummary) => p.seoTitle || `${p.title} | TopQ Academy`;
+export const postSeoTitle = (p: BlogSummary) => p.seoTitle || `${p.title} | TOPq Academy`;
 export const postSeoDescription = (p: BlogSummary) => p.seoDescription || p.excerpt;
 
 /** Social preview image for a post (its featured image when it is a site file or https URL). */

@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  *
- * TopQ Academy - HeroOrbit logo rings
+ * TOPq Academy - HeroOrbit logo rings
  * Two tilted elliptical orbits of real tech logos around the headline. Depth is
  * faked from the orbit angle: cards on the far side shrink, blur and fade;
  * near-side cards grow. The whole system leans toward the cursor. Hovering a

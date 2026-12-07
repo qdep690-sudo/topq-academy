@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  *
- * TopQ Academy - device capability tier
+ * TOPq Academy - device capability tier
  * Screen width alone says little about how fast a device is (a 1366px laptop
  * can be slower than a phone), so the tier also looks at CPU cores, memory,
  * Data Saver and the pointer. The 3D scene additionally adapts to its measured

@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  *
- * TopQ Academy - visible breadcrumbs (Home › Courses › Generative AI & AI Agents)
+ * TOPq Academy - visible breadcrumbs (Home › Courses › Generative AI & AI Agents)
  * Built from the same trail as the BreadcrumbList JSON-LD and the prerendered
  * HTML (src/seo/routes.ts breadcrumbTrail), so what visitors see and what
  * search engines read always match. Renders nothing on the homepage and on

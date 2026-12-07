@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  *
- * TopQ Academy - Client-Side SPA Router
+ * TOPq Academy - Client-Side SPA Router
  * Zero-dependency routing on the History API (pushState / popstate).
  *
  * A route change runs in this order, so the visitor never sees the previous

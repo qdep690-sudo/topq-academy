@@ -1,7 +1,7 @@
 ---
 title: "Generative AI Explained: How It Works and Where It Is Used"
 short_title: Generative AI Explained
-seo_title: "Generative AI Explained: How It Works & Uses | TopQ Academy"
+seo_title: "Generative AI Explained: How It Works & Uses | TOPq Academy"
 seo_description: Generative AI explained for beginners: how models create text, images and code, the technology behind it, real uses in business and the skills to learn.
 excerpt: Generative AI creates new text, images, code and audio instead of only classifying data. Here is how it works, where it is used today and how to start building with it.
 category: generative-ai
@@ -9,7 +9,7 @@ tags: [generative ai, llm, diffusion models, beginners]
 primary_keyword: generative AI explained
 secondary_keywords: [how generative ai works, generative ai for beginners, generative ai examples, generative ai uses]
 related_course: generative-ai-agents
-image_alt: "TopQ Academy cover titled ‘Generative AI Explained: How It Works and Where It Is Used’, with a neural network diagram with an orange highlighted path"
+image_alt: "TOPq Academy cover titled ‘Generative AI Explained: How It Works and Where It Is Used’, with a neural network diagram with an orange highlighted path"
 publish_order: 41
 published_at: 2026-12-04
 ---
@@ -132,7 +132,7 @@ No. Engineers from every branch, analysts and domain experts use Generative AI. 
 
 Generative AI models learn the patterns of huge datasets and use them to create new content, one token or one denoising step at a time. The real skill is not using a chatbot; it is building reliable applications around these models with your own data, tools and checks.
 
-**Want to build real Generative AI applications?** TopQ Academy's [Generative AI & AI Agents course](/courses/generative-ai-agents) covers LLM APIs, prompt engineering, RAG, vector databases and AI agents through hands-on projects, online or in Mysuru. [Speak to a counsellor](/contact) to see if it fits your background.
+**Want to build real Generative AI applications?** TOPq Academy's [Generative AI & AI Agents course](/courses/generative-ai-agents) covers LLM APIs, prompt engineering, RAG, vector databases and AI agents through hands-on projects, online or in Mysuru. [Speak to a counsellor](/contact) to see if it fits your background.
 
 ### References
 

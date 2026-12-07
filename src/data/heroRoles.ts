@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  *
- * TopQ Academy - careers the hero headline cycles through ("Become a …")
+ * TOPq Academy - careers the hero headline cycles through ("Become a …")
  * Plain data (no JSX/React) so the build-time prerender script can import it.
  */
 
@@ -24,4 +24,4 @@ export const HERO_ROLES = [
  * then the visible "Become a <role>" headline follows).
  */
 export const HERO_KICKER = ['TOPq Academy', 'AI & Data Science Training, Mysore'] as const;
-export const HERO_H1_LEAD = 'TopQ Academy: AI & Data Science Training in Mysore (Mysuru).';
+export const HERO_H1_LEAD = 'TOPq Academy: AI & Data Science Training in Mysore (Mysuru).';

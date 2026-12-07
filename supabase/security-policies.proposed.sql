@@ -1,5 +1,5 @@
 -- =====================================================================
--- TopQ Academy - PROPOSED row-level security hardening (NOT YET APPLIED)
+-- TOPq Academy - PROPOSED row-level security hardening (NOT YET APPLIED)
 -- =====================================================================
 -- Problem with the current policies in schema.sql:
 --   * leads, guidance_requests, course_enrollments and user_registrations

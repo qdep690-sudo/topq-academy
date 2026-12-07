@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  *
- * TopQ Academy - Not found (in-app)
+ * TOPq Academy - Not found (in-app)
  * Shown when the app is asked for a path it doesn't have (an old or mistyped
  * link followed inside the site). Direct visits to unknown URLs get the
  * static public/404.html with a real 404 status from the server; this view
@@ -28,7 +28,7 @@ export const NotFoundPage: React.FC = () => {
         kickerIcon={Compass}
         titleLine1="This page"
         titleLine2="doesn't exist"
-        description="The link may be old or mistyped. Head back to TopQ Academy to explore our AI, machine learning and data programs."
+        description="The link may be old or mistyped. Head back to TOPq Academy to explore our AI, machine learning and data programs."
       >
         <Link href="/" className="btn btn-accent">
           <span>Go to homepage</span>

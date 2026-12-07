@@ -9,7 +9,7 @@ tags: [interview preparation, ai interview, machine learning, freshers, generati
 primary_keyword: AI interview questions for freshers
 secondary_keywords: [machine learning interview questions, generative ai interview questions, data science interview questions for freshers, ai interview preparation]
 related_course: ai-ml-engineering
-image_alt: "TopQ Academy cover titled ‘Top AI Interview Questions for Freshers (With Answers)’, with a rising career path of milestones ending at a flag"
+image_alt: "TOPq Academy cover titled ‘Top AI Interview Questions for Freshers (With Answers)’, with a rising career path of milestones ending at a flag"
 publish_order: 8
 published_at: 2026-12-04
 ---
@@ -209,4 +209,4 @@ Say so honestly, explain what you do know, and describe how you would approach f
 
 Fresher AI interviews reward clear understanding rather than memorised definitions. Master the fundamentals in Python, statistics and machine learning, add solid Generative AI knowledge, and prepare to explain your projects in depth. Practise aloud until your explanations are simple and confident.
 
-**Practise with mock interviews.** TopQ Academy's [Placement Desk](/placementdesk) runs technical mock interviews and resume reviews, and our [AI & ML Engineering course](/courses/ai-ml-engineering) builds the fundamentals interviewers test. [Contact us](/contact) to learn more.
+**Practise with mock interviews.** TOPq Academy's [Placement Desk](/placementdesk) runs technical mock interviews and resume reviews, and our [AI & ML Engineering course](/courses/ai-ml-engineering) builds the fundamentals interviewers test. [Contact us](/contact) to learn more.

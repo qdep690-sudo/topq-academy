@@ -1,7 +1,7 @@
 ---
 title: "ChatGPT vs Google Gemini vs Claude: Which AI Tool Should You Learn?"
 short_title: ChatGPT vs Gemini vs Claude
-seo_title: "ChatGPT vs Gemini vs Claude: Which to Learn? | TopQ Academy"
+seo_title: "ChatGPT vs Gemini vs Claude: Which to Learn? | TOPq Academy"
 seo_description: ChatGPT vs Google Gemini vs Claude compared for students: strengths, ecosystems, APIs and coding use, plus which skills transfer across all three AI assistants.
 excerpt: The three leading AI assistants overlap more than they differ. Here is how they compare, where each fits, and why the skills you build transfer across all of them.
 category: generative-ai
@@ -9,7 +9,7 @@ tags: [chatgpt, gemini, claude, ai tools, llm]
 primary_keyword: chatgpt vs gemini vs claude
 secondary_keywords: [best ai tool for students, chatgpt vs gemini, claude vs chatgpt, which ai to learn]
 related_course: generative-ai-agents
-image_alt: "TopQ Academy cover titled ‘ChatGPT vs Google Gemini vs Claude: Which AI Tool Should You Learn?’, with a neural network diagram with an orange highlighted path"
+image_alt: "TOPq Academy cover titled ‘ChatGPT vs Google Gemini vs Claude: Which AI Tool Should You Learn?’, with a neural network diagram with an orange highlighted path"
 trending: true
 publish_order: 31
 published_at: 2026-12-04
@@ -121,7 +121,7 @@ Usually not, unless the employer says so. Use AI to prepare and practise, but ma
 
 ChatGPT, Gemini and Claude are all capable assistants with different strengths and ecosystems. The smartest strategy is not to bet on one brand but to master the transferable skills: prompting, understanding LLM behaviour, verifying outputs and building with APIs.
 
-**Want to go from using AI tools to building with them?** TopQ Academy's [Generative AI & AI Agents course](/courses/generative-ai-agents) teaches LLM APIs, prompt engineering, RAG and AI agents through practical projects. [Talk to us](/contact) about the next batch, online or at our Mysuru campus.
+**Want to go from using AI tools to building with them?** TOPq Academy's [Generative AI & AI Agents course](/courses/generative-ai-agents) teaches LLM APIs, prompt engineering, RAG and AI agents through practical projects. [Talk to us](/contact) about the next batch, online or at our Mysuru campus.
 
 ### References
 

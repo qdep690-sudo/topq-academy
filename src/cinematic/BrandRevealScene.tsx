@@ -2,16 +2,16 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  *
- * TopQ Academy - Scene 01: the brand reveal (React Three Fiber)
+ * TOPq Academy - Scene 01: the brand reveal (React Three Fiber)
  *
  *  - Dust: instanced points drifting through fog; they stream past the
  *    camera as the visitor scrolls.
  *  - LightTrail: an orange light streaks through the space and *draws* the
  *    mark: it lands on the q, traces the bowl, runs up the stem and fires out
  *    of the arrow tip as a flare. A point light rides with it.
- *  - Mark: the TopQ mark as real geometry (clearcoat tile, torus bowl, stem,
+ *  - Mark: the TOPq Academy mark as real geometry (clearcoat tile, torus bowl, stem,
  *    extruded arrow), each part driven by the intro timeline.
- *  - Welcome (optional): "WELCOME TO TOPQ ACADEMY" as extruded Poppins letters
+ *  - Welcome (optional): "WELCOME TO TOPq ACADEMY" as extruded Poppins letters
  *    that flip up from their baseline, then recede into depth. The hero shows
  *    its HTML copy immediately (LCP), so the line plays after the mark, in an
  *    area the hero reserves for it (anchors.title; null = no room, not drawn).
@@ -60,7 +60,7 @@ const world = {
 };
 
 /* ------------------------------------------------------------------ */
-/* The TopQ mark (tile = 2 units; SVG units × 0.02)                    */
+/* The TOPq Academy mark (tile = 2 units; SVG units × 0.02)                    */
 /* ------------------------------------------------------------------ */
 
 const S = 0.02;
@@ -244,10 +244,10 @@ function LightTrail() {
 }
 
 /* ------------------------------------------------------------------ */
-/* WELCOME TO TOPQ ACADEMY                                             */
+/* WELCOME TO TOPq ACADEMY                                             */
 /* ------------------------------------------------------------------ */
 
-const WELCOME = 'WELCOME TO TOPQ ACADEMY';
+const WELCOME = 'WELCOME TO TOPq ACADEMY';
 const WELCOME_FONT = '/fonts/poppins-bold.typeface.json';
 
 function Welcome() {
@@ -260,7 +260,7 @@ function Welcome() {
     const data = font.data as unknown as { resolution: number; glyphs: Record<string, { ha: number }> };
     const res = data.resolution || 1000;
     let x = 0;
-    const accentFrom = WELCOME.indexOf('TOPQ');
+    const accentFrom = WELCOME.indexOf('TOPq');
     const letters: { geo: THREE.BufferGeometry | null; x: number; mat: THREE.MeshStandardMaterial }[] = [];
     for (let i = 0; i < WELCOME.length; i++) {
       const ch = WELCOME[i];
@@ -569,7 +569,7 @@ export interface BrandRevealSceneProps {
   active: boolean;
   /** lighter rendering on small / low-power devices */
   low: boolean;
-  /** render the extruded "WELCOME TO TOPQ ACADEMY" line (loads a 25 KB typeface) */
+  /** render the extruded "WELCOME TO TOPq ACADEMY" line (loads a 25 KB typeface) */
   welcome?: boolean;
 }
 

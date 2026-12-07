@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  *
- * TopQ Academy - BrandLogo Component
+ * TOPq Academy - BrandLogo Component
  * Vector recreation of the TOPq mark: black rounded tile with the orange
  * "q" whose stem rises into an arrow, plus the TOPq wordmark.
  */
@@ -30,7 +30,7 @@ export const BrandMark: React.FC<BrandMarkProps> = ({ size = 36, className = '' 
     src={LOGO_SVG}
     width={size}
     height={size}
-    alt="TopQ Academy logo"
+    alt="TOPq Academy logo"
     decoding="async"
     className={`shrink-0 ${className}`}
   />
@@ -69,7 +69,7 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
       src={src}
       width={Math.round(size * FULL_ASPECT)}
       height={size}
-      alt="TopQ Academy"
+      alt="TOPq Academy"
       decoding="async"
       className={extra}
       style={{ height: size, width: 'auto' }}

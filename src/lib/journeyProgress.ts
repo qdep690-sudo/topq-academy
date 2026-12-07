@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  *
- * TopQ Academy - Shared mountain-journey progress
+ * TOPq Academy - Shared mountain-journey progress
  * The MountainBackground master timeline publishes the climber's progress here;
  * UI such as the top progress bar subscribes, so every readout matches the climber.
  */

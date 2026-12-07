@@ -9,7 +9,7 @@ tags: [multi-agent systems, ai agents, agent orchestration, langgraph, crewai]
 primary_keyword: multi-agent AI systems
 secondary_keywords: [multi agent systems explained, supervisor agent pattern, agent orchestration, agent handoffs]
 related_course: generative-ai-agents
-image_alt: "TopQ Academy cover titled ‘Multi-Agent AI Systems: How AI Agents Work Together’, with an orange agent hub linked to surrounding tool nodes"
+image_alt: "TOPq Academy cover titled ‘Multi-Agent AI Systems: How AI Agents Work Together’, with an orange agent hub linked to surrounding tool nodes"
 publish_order: 2
 published_at: 2026-12-04
 ---
@@ -163,7 +163,7 @@ Test each agent separately with its own test cases, then test the full system en
 
 Multi-agent systems divide complex work among specialised agents coordinated by a supervisor, a pipeline or handoffs. Used well, they improve accuracy, modularity and maintainability; used without reason, they add cost and confusion. Master single agents first, then add agents deliberately when a specific problem calls for them.
 
-**Learn multi-agent design through projects.** TopQ Academy's [Generative AI & AI Agents course](/courses/generative-ai-agents) includes a module on multi-agent systems and workflow automation. [Talk to us](/contact) about the next batch, online or in Mysuru.
+**Learn multi-agent design through projects.** TOPq Academy's [Generative AI & AI Agents course](/courses/generative-ai-agents) includes a module on multi-agent systems and workflow automation. [Talk to us](/contact) about the next batch, online or in Mysuru.
 
 ### References
 

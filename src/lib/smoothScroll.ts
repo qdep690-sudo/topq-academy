@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  *
- * TopQ Academy - smooth scrolling (Lenis) wired into GSAP
+ * TOPq Academy - smooth scrolling (Lenis) wired into GSAP
  * One scroll system for the whole site: Lenis eases wheel scrolling, GSAP's
  * ticker drives Lenis, and every Lenis frame updates ScrollTrigger, so pinned
  * and scrubbed timelines stay in sync with the eased position.

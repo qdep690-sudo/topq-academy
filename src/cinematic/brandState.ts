@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  *
- * TopQ Academy - shared state for Scene 01 (the brand reveal)
+ * TOPq Academy - shared state for Scene 01 (the brand reveal)
  * GSAP timelines (intro + scroll) write plain numbers here; the 3D scene reads
  * them every frame in useFrame. Mutating this object never re-renders React.
  */
@@ -25,7 +25,7 @@ export const brandState = {
     stem: 0, // stem rises
     arrow: 0, // arrow fires up out of the stem
     burst: 0, // shock ring when the arrow lands
-    welcome: 0, // "WELCOME TO TOPQ ACADEMY" letters flip up (then hold)
+    welcome: 0, // "WELCOME TO TOPq ACADEMY" letters flip up (then hold)
     welcomeOut: 0, // ...then recede into depth
     settle: 0, // the mark glides from centre stage up to its place above the headline
   },

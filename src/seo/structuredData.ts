@@ -1,5 +1,5 @@
 /**
- * TopQ Academy - JSON-LD structured data (schema.org)
+ * TOPq Academy - JSON-LD structured data (schema.org)
  *
  * Built only from facts the site itself publishes (src/data/contact.ts,
  * src/seo/routes.ts). Deliberately omitted until verified: ratings, reviews,
@@ -31,7 +31,7 @@ function organization(): JsonLd {
     '@type': ['EducationalOrganization', 'LocalBusiness'],
     '@id': ORG_ID,
     name: SITE_NAME,
-    alternateName: 'TOPq Academy',
+    alternateName: ['TopQ Academy', 'TopQ'],
     url: `${SITE_URL}/`,
     logo: `${SITE_URL}/logo-512.png`,
     image: `${SITE_URL}/og-image.png`,
@@ -67,6 +67,7 @@ function website(): JsonLd {
     '@id': WEBSITE_ID,
     url: `${SITE_URL}/`,
     name: SITE_NAME,
+    alternateName: ['TopQ Academy', 'TopQ'],
     inLanguage: 'en-IN',
     publisher: { '@id': ORG_ID },
   };

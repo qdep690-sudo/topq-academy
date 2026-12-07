@@ -2,8 +2,8 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  *
- * TopQ Academy - TestimonialsFAQ Component
- * The full-width TopQ Alumni Wall (see AlumniWall), followed by the
+ * TOPq Academy - TestimonialsFAQ Component
+ * The full-width TOPq Academy Alumni Wall (see AlumniWall), followed by the
  * admissions FAQ as a hairline accordion list.
  */
 

@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  *
- * TopQ Academy - GenAIArchitecture Component (#gen-ai)
+ * TOPq Academy - GenAIArchitecture Component (#gen-ai)
  * "AI Engineering Lab": an animated mentor character (Q) walks visitors
  * through a production multi-agent pipeline built as an isometric lab.
  *
@@ -1127,7 +1127,7 @@ export const GenAIArchitecture: React.FC = () => {
           <div className="space-y-1.5">
             <h3 className="font-display text-2xl sm:text-3xl font-bold text-ink flex items-center gap-2.5">
               <Cpu className="w-6 h-6 text-accent" />
-              Generative AI Engineering Pillars Taught at TopQ
+              Generative AI Engineering Pillars Taught at TOPq Academy
             </h3>
             <p className="text-xs sm:text-sm text-ink-muted">
               Select any learning station in the lab to inspect its production stack, benchmark metrics, and hands-on deliverables.

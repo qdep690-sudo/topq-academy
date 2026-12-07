@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  *
- * TopQ Academy - Main Landing Page
+ * TOPq Academy - Main Landing Page
  * Orchestrates the ascent: hero on its own paper stage, then, then
  * rounded content bands with mountain "breather" gaps between them.
  */

@@ -1,7 +1,7 @@
 ---
 title: How AI Agents Are Used in Business Automation
 short_title: AI Agents in Business Automation
-seo_title: How AI Agents Are Used in Business Automation | TopQ Academy
+seo_title: How AI Agents Are Used in Business Automation | TOPq Academy
 seo_description: "How companies use AI agents for business automation: workflow patterns, agent architecture, guardrails, rollout steps and the skills needed to build them."
 excerpt: AI agents go beyond fixed automation by reading context, choosing tools and handling exceptions. Here is where they fit in business workflows, how they are built and how teams keep them safe.
 category: agentic-ai
@@ -9,7 +9,7 @@ tags: [ai agents, business automation, agentic workflows, human in the loop, ent
 primary_keyword: AI agents for business automation
 secondary_keywords: [agentic workflows, ai agent use cases, enterprise ai agents, ai agents in business]
 related_course: generative-ai-agents
-image_alt: "TopQ Academy cover titled ‘How AI Agents Are Used in Business Automation’, with an orange agent hub linked to surrounding tool nodes"
+image_alt: "TOPq Academy cover titled ‘How AI Agents Are Used in Business Automation’, with an orange agent hub linked to surrounding tool nodes"
 publish_order: 7
 published_at: 2026-12-04
 ---
@@ -163,7 +163,7 @@ Choose one well-defined process, collect examples of real cases and their correc
 
 AI agents bring language understanding and decision-making to business automation, handling the emails, documents and exceptions that rule-based tools cannot. The companies that benefit most start narrow, combine fixed workflow steps with agent reasoning, keep humans in control of risky actions and measure results on real cases.
 
-**Learn to build agents for real workflows.** TopQ Academy's [Generative AI & AI Agents course](/courses/generative-ai-agents) covers tool calling, memory, multi-agent systems and workflow automation, with an AI agent for automated workflows as a project. [Contact us](/contact) to learn more.
+**Learn to build agents for real workflows.** TOPq Academy's [Generative AI & AI Agents course](/courses/generative-ai-agents) covers tool calling, memory, multi-agent systems and workflow automation, with an AI agent for automated workflows as a project. [Contact us](/contact) to learn more.
 
 ### References
 

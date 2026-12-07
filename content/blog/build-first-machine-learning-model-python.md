@@ -9,7 +9,7 @@ tags: [machine learning, python, scikit-learn, tutorial, beginners]
 primary_keyword: build first machine learning model python
 secondary_keywords: [machine learning tutorial python, scikit-learn tutorial, first ml project, train a model in python]
 related_course: ai-ml-engineering
-image_alt: "TopQ Academy cover titled ‘How to Build Your First Machine Learning Model in Python’, with a scatter plot with an orange trend line"
+image_alt: "TOPq Academy cover titled ‘How to Build Your First Machine Learning Model in Python’, with a scatter plot with an orange trend line"
 publish_order: 14
 published_at: 2026-12-04
 ---
@@ -231,7 +231,7 @@ Deeper feature engineering, model deployment, and then deep learning with PyTorc
 
 Your first machine learning model is less about the algorithm and more about the workflow: honest splits, baselines, leakage-free pipelines, meaningful metrics and cross-validation. Master this process on a clean dataset, then apply it to messier real-world data and deploy the results.
 
-**Go from first model to deployed ML systems.** TopQ Academy's 12-week [AI & Machine Learning Engineering course](/courses/ai-ml-engineering) covers data preprocessing, supervised and unsupervised learning, model training and evaluation, deep learning and deployment through projects such as customer churn prediction. [Contact us](/contact) to learn more.
+**Go from first model to deployed ML systems.** TOPq Academy's 12-week [AI & Machine Learning Engineering course](/courses/ai-ml-engineering) covers data preprocessing, supervised and unsupervised learning, model training and evaluation, deep learning and deployment through projects such as customer churn prediction. [Contact us](/contact) to learn more.
 
 ### References
 

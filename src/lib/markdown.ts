@@ -1,5 +1,5 @@
 /**
- * TopQ Academy - Markdown renderer for blog posts.
+ * TOPq Academy - Markdown renderer for blog posts.
  *
  * Shared by the browser (blog pages, admin preview) and the build-time
  * prerender script, so it is plain TypeScript with no dependencies.

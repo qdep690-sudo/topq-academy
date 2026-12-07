@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  *
- * TopQ Academy - About, Contact, Courses hub, Fees & Admissions, Trainers
+ * TOPq Academy - About, Contact, Courses hub, Fees & Admissions, Trainers
  * Plain data (no JSX/React) so the build-time prerender script can import it.
  *
  * CONTENT RULES (same as courses.ts / legal.ts)
@@ -33,22 +33,22 @@ export interface InfoSection {
 export const ABOUT = {
   path: '/about',
   shortName: 'About',
-  seoTitle: 'About TopQ Academy | Our Approach to AI Training',
+  seoTitle: 'About TOPq Academy | Our Approach to AI Training',
   seoDescription:
-    'About TopQ Academy, Mysuru (Mysore): project-based training in Generative AI, AI & ML engineering and data science, online or on campus, with placement support.',
-  kicker: 'About TopQ Academy · Mysuru',
+    'About TOPq Academy, Mysuru (Mysore): project-based training in Generative AI, AI & ML engineering and data science, online or on campus, with placement support.',
+  kicker: 'About TOPq Academy · Mysuru',
   // H1 names the page; the brand tagline sits under it as a supporting line
   titleLine1: 'About',
-  titleLine2: 'TopQ Academy',
+  titleLine2: 'TOPq Academy',
   tagline: 'Learn. Build. Innovate.',
   /** contact.ts ACADEMY_SUMMARY */
   intro: ACADEMY_SUMMARY,
   sections: [
     {
-      heading: 'Why TopQ exists',
+      heading: 'Why TOPq Academy exists',
       paragraphs: [
         // contact.ts ACADEMY_SUMMARY + pathways.ts PATHWAYS_INTRO
-        'TopQ Academy trains people for careers in artificial intelligence and data. Our learning pathways are industry-aligned and practical: they take you from foundational understanding to shipping production architectures.',
+        'TOPq Academy trains people for careers in artificial intelligence and data. Our learning pathways are industry-aligned and practical: they take you from foundational understanding to shipping production architectures.',
         'We focus on three pathways: Generative AI & AI Agents, AI & Machine Learning Engineering, and Data Science & Data Engineering.',
       ],
     },
@@ -82,7 +82,7 @@ export const ABOUT = {
       heading: 'Certificates',
       items: [
         // faqs.ts + Certifications disclaimer + legal.ts (not accredited)
-        'Complete and defend your capstone project to receive the TopQ Professional Certificate, issued by TopQ Academy.',
+        'Complete and defend your capstone project to receive the TOPq Academy Professional Certificate, issued by TOPq Academy.',
         'We also prepare you for industry certifications, which are awarded by the respective providers (for example cloud providers) through their own exams.',
       ],
     },
@@ -96,16 +96,16 @@ export const ABOUT = {
 export const CONTACT = {
   path: '/contact',
   shortName: 'Contact',
-  seoTitle: 'Contact TopQ Academy | Saraswathipuram, Mysore',
+  seoTitle: 'Contact TOPq Academy | Saraswathipuram, Mysore',
   seoDescription:
-    'Contact TopQ Academy in Saraswathipuram, Mysore: call or WhatsApp +91 98455 40209, email us, or request a free 1-on-1 course guidance call.',
+    'Contact TOPq Academy in Saraswathipuram, Mysore: call or WhatsApp +91 98455 40209, email us, or request a free 1-on-1 course guidance call.',
   kicker: 'Contact · Mysore & Online',
   titleLine1: 'Talk to',
-  titleLine2: 'TopQ Academy',
+  titleLine2: 'TOPq Academy',
   intro:
     'Questions about a pathway, online or campus learning, or placement support? Call, WhatsApp or email us, visit the campus, or request a free 1-on-1 guidance call.',
   /** Google Maps search for the published address (no coordinates are invented). */
-  mapsUrl: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`TopQ Academy, ${ADDRESS}`)}`,
+  mapsUrl: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`TOPq Academy, ${ADDRESS}`)}`,
 };
 
 /* ------------------------------------------------------------------ */
@@ -115,9 +115,9 @@ export const CONTACT = {
 export const COURSES_HUB = {
   path: '/courses',
   shortName: 'Courses',
-  seoTitle: 'AI, ML & Data Science Courses in Mysore | TopQ Academy',
+  seoTitle: 'AI, ML & Data Science Courses in Mysore | TOPq Academy',
   seoDescription:
-    'Compare TopQ Academy courses in Mysore and online: Generative AI & AI agents, AI & ML engineering, and data science & data engineering. 12 weeks each.',
+    'Compare TOPq Academy courses in Mysore and online: Generative AI & AI agents, AI & ML engineering, and data science & data engineering. 12 weeks each.',
   kicker: 'Learning Pathways · Online & Mysore Campus',
   titleLine1: 'AI & Data Science',
   titleLine2: 'Courses',
@@ -151,13 +151,13 @@ export const ADMISSIONS = {
   shortName: 'Fees & Admissions',
   /** Publish only once every required field below is filled in (see admissionsProblems). */
   published: false,
-  seoTitle: 'Fees & Admissions | TopQ Academy, Mysore',
+  seoTitle: 'Fees & Admissions | TOPq Academy, Mysore',
   seoDescription:
-    'Fees, batch schedules, eligibility and how to join TopQ Academy courses in Generative AI, AI & ML engineering and data science, online or in Mysore.',
+    'Fees, batch schedules, eligibility and how to join TOPq Academy courses in Generative AI, AI & ML engineering and data science, online or in Mysore.',
   kicker: 'Fees & Admissions',
   titleLine1: 'Fees &',
   titleLine2: 'Admissions',
-  intro: 'How to join a TopQ Academy pathway: fees, payment options, batches and the admission steps.',
+  intro: 'How to join a TOPq Academy pathway: fees, payment options, batches and the admission steps.',
   /** Confirmed: 12 weeks for all three pathways (courses.ts). */
   duration: '12 weeks (3 months)',
   /** Confirmed: online or campus (courses.ts). */
@@ -213,13 +213,13 @@ export const TRAINERS_PAGE = {
   shortName: 'Trainers',
   /** Publish only once real, approved trainer profiles are added below. */
   published: false,
-  seoTitle: 'Trainers & Mentors | TopQ Academy, Mysore',
+  seoTitle: 'Trainers & Mentors | TOPq Academy, Mysore',
   seoDescription:
-    'Meet the TopQ Academy trainers and mentors who teach Generative AI, AI & ML engineering and data science in Mysore and online.',
+    'Meet the TOPq Academy trainers and mentors who teach Generative AI, AI & ML engineering and data science in Mysore and online.',
   kicker: 'Trainers & Mentors',
   titleLine1: 'Learn From',
   titleLine2: 'Practising Engineers',
-  intro: 'The people who teach, review your code and mentor you through your TopQ Academy pathway.',
+  intro: 'The people who teach, review your code and mentor you through your TOPq Academy pathway.',
 };
 
 /** Needed from the academy: approved profiles. Leave empty until then. */

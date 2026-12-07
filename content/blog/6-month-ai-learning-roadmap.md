@@ -9,7 +9,7 @@ tags: [ai roadmap, learning plan, job ready, machine learning, generative ai]
 primary_keyword: 6-month AI learning roadmap
 secondary_keywords: [ai learning plan, become job ready in ai, ai study plan, learn ai in 6 months]
 related_course: ai-ml-engineering
-image_alt: "TopQ Academy cover titled ‘How to Become Job-Ready in AI: A 6-Month Learning Roadmap’, with a grid of checklist tiles with orange ticks"
+image_alt: "TOPq Academy cover titled ‘How to Become Job-Ready in AI: A 6-Month Learning Roadmap’, with a grid of checklist tiles with orange ticks"
 publish_order: 10
 published_at: 2026-12-04
 ---
@@ -177,4 +177,4 @@ Projects matter more. Recognised certificates, such as cloud certifications, can
 
 Six months is enough to become job-ready in AI if you follow a clear sequence: Python, data skills, machine learning, deep learning and deployment, Generative AI, then a capstone, portfolio and interview preparation. Finish a project every month, check yourself honestly at each checkpoint and keep a steady weekly rhythm.
 
-**Want to follow this path with mentors?** TopQ Academy's 12-week [AI & Machine Learning Engineering course](/courses/ai-ml-engineering) covers Python for AI, statistics, machine learning, deep learning and deployment, and the [Generative AI & AI Agents course](/courses/generative-ai-agents) covers LLMs, RAG and agents. Both are project-based, in Mysuru and live online. [Talk to a counsellor](/contact).
+**Want to follow this path with mentors?** TOPq Academy's 12-week [AI & Machine Learning Engineering course](/courses/ai-ml-engineering) covers Python for AI, statistics, machine learning, deep learning and deployment, and the [Generative AI & AI Agents course](/courses/generative-ai-agents) covers LLMs, RAG and agents. Both are project-based, in Mysuru and live online. [Talk to a counsellor](/contact).

@@ -1,5 +1,5 @@
 -- ==============================================================================
--- TopQ Academy - Supabase Database Schema (Idempotent & Safe to Run Multiple Times)
+-- TOPq Academy - Supabase Database Schema (Idempotent & Safe to Run Multiple Times)
 -- Run this in your Supabase Dashboard: SQL Editor -> New Query -> Run
 -- ==============================================================================
 

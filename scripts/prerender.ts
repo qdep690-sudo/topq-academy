@@ -1,5 +1,5 @@
 /**
- * TopQ Academy - build-time prerender (runs after `vite build`).
+ * TOPq Academy - build-time prerender (runs after `vite build`).
  *
  * For every public route in src/seo/routes.ts it writes a static HTML file
  * with that route's <title>, description, robots, canonical, Open Graph and
@@ -245,7 +245,7 @@ if (broken.length) throw new Error(`prerender: ${broken.length} broken internal 
 // App shell for private routes (/login, /register, /dashboard, /admin/*): noindex, no content.
 fs.writeFileSync(
   path.join(DIST, 'shell.html'),
-  buildHtml({ path: '', title: 'TopQ Academy', description: ROUTES[0].description, robots: NOINDEX, public: false }, null)
+  buildHtml({ path: '', title: 'TOPq Academy', description: ROUTES[0].description, robots: NOINDEX, public: false }, null)
 );
 written.push('shell.html');
 

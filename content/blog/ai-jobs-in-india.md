@@ -1,7 +1,7 @@
 ---
 title: "Top AI Jobs in India for 2026: Roles, Skills and How to Get Hired"
 short_title: Top AI Jobs in India 2026
-seo_title: "Top AI Jobs in India for 2026: Roles and Skills | TopQ Academy"
+seo_title: "Top AI Jobs in India for 2026: Roles and Skills | TOPq Academy"
 seo_description: "The main AI jobs in India for 2026, from AI and ML engineer to data scientist and AI agent developer: what each role does, key skills and how to start."
 excerpt: AI hiring in India spans many roles, not just "AI engineer". Here is what the main AI jobs involve, the skills each needs, who hires for them and how a fresher can work towards one.
 category: ai-careers
@@ -9,7 +9,7 @@ tags: [ai jobs, careers in india, ai engineer, data scientist, freshers]
 primary_keyword: AI jobs in India
 secondary_keywords: [ai jobs for freshers in india, ai careers india 2026, artificial intelligence jobs, ai roles and skills]
 related_course: ai-ml-engineering
-image_alt: "TopQ Academy cover titled ‘Top AI Jobs in India for 2026: Roles, Skills and How to Get Hired’, with a rising career path of milestones ending at a flag"
+image_alt: "TOPq Academy cover titled ‘Top AI Jobs in India for 2026: Roles, Skills and How to Get Hired’, with a rising career path of milestones ending at a flag"
 trending: true
 publish_order: 48
 published_at: 2026-12-04
@@ -159,7 +159,7 @@ For people who enjoy problem-solving and continuous learning, it is a strong opt
 
 AI jobs in India range from data analysis and data engineering to machine learning, Generative AI and agent development. Each role has a distinct focus, but all reward strong fundamentals, practical projects and the ability to communicate. Pick a target role, build the skills and portfolio for it, and gain real-world experience.
 
-**Prepare for an AI career with structured training.** TopQ Academy offers 12-week pathways in [AI & Machine Learning Engineering](/courses/ai-ml-engineering), [Generative AI & AI Agents](/courses/generative-ai-agents) and [Data Science & Data Engineering](/courses/data-science-data-engineering), with hands-on projects. [Talk to a counsellor](/contact) to choose the right one.
+**Prepare for an AI career with structured training.** TOPq Academy offers 12-week pathways in [AI & Machine Learning Engineering](/courses/ai-ml-engineering), [Generative AI & AI Agents](/courses/generative-ai-agents) and [Data Science & Data Engineering](/courses/data-science-data-engineering), with hands-on projects. [Talk to a counsellor](/contact) to choose the right one.
 
 ### References
 

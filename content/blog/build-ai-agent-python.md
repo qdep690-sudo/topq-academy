@@ -9,7 +9,7 @@ tags: [ai agents, python, tool calling, openai api, tutorial]
 primary_keyword: build AI agent python
 secondary_keywords: [ai agent tutorial, python ai agent, function calling python, agentic ai tutorial]
 related_course: generative-ai-agents
-image_alt: "TopQ Academy cover titled ‘How to Build Your First AI Agent Using Python’, with an orange agent hub linked to surrounding tool nodes"
+image_alt: "TOPq Academy cover titled ‘How to Build Your First AI Agent Using Python’, with an orange agent hub linked to surrounding tool nodes"
 trending: true
 publish_order: 37
 published_at: 2026-12-04
@@ -253,7 +253,7 @@ No. The model runs on the provider's servers. Your code only sends requests and 
 
 An AI agent is a loop: the model decides, your code acts, the model observes, and so on until the job is done. Building one by hand, with safe tools and clear limits, teaches you more about agentic AI than any framework demo, and gives you a strong, explainable project for your portfolio.
 
-**Want guided practice building agents for real workflows?** TopQ Academy's [Generative AI & AI Agents course](/courses/generative-ai-agents) covers tool calling, memory, multi-agent systems and deployment, including an AI agent workflow project. [Contact us](/contact) to join online or at our Mysuru campus.
+**Want guided practice building agents for real workflows?** TOPq Academy's [Generative AI & AI Agents course](/courses/generative-ai-agents) covers tool calling, memory, multi-agent systems and deployment, including an AI agent workflow project. [Contact us](/contact) to join online or at our Mysuru campus.
 
 ### References
 

@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  *
- * TopQ Academy - blog data in the browser.
+ * TOPq Academy - blog data in the browser.
  *
  * Where the data comes from, fastest first:
  *   1. data embedded in the prerendered page (<script id="blog-data">), so a
@@ -71,7 +71,7 @@ function setIndex(data: BlogIndexData) {
 }
 
 const authorOf = (p: BlogPost) =>
-  p.authorName && p.authorName !== 'TopQ Academy'
+  p.authorName && p.authorName !== 'TOPq Academy'
     ? { name: p.authorName, ...(p.authorUrl ? { url: p.authorUrl } : {}), ...(p.authorRole ? { jobTitle: p.authorRole } : {}) }
     : null;
 

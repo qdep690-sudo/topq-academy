@@ -1,7 +1,7 @@
 ---
 title: How to Become a Generative AI Engineer: A Practical Roadmap
 short_title: Generative AI Engineer Roadmap
-seo_title: How to Become a Generative AI Engineer: Roadmap | TopQ Academy
+seo_title: How to Become a Generative AI Engineer: Roadmap | TOPq Academy
 seo_description: A step-by-step roadmap to becoming a Generative AI engineer: Python, LLM APIs, prompt engineering, RAG, vector databases, AI agents and deployment.
 excerpt: Generative AI engineering is less about training giant models and more about building reliable applications on top of them. Here is the order in which to learn the skills.
 category: ai-careers
@@ -9,7 +9,7 @@ tags: [generative ai, ai engineer, career roadmap, llm, rag]
 primary_keyword: how to become a generative AI engineer
 secondary_keywords: [generative ai engineer roadmap, generative ai engineer skills, llm engineer]
 related_course: generative-ai-agents
-image_alt: "TopQ Academy cover titled ‘How to Become a Generative AI Engineer: A Practical Roadmap’, with a rising career path of milestones ending at a flag"
+image_alt: "TOPq Academy cover titled ‘How to Become a Generative AI Engineer: A Practical Roadmap’, with a rising career path of milestones ending at a flag"
 publish_order: 1
 published_at: 2026-11-21
 updated_at: 2026-11-28
@@ -96,6 +96,6 @@ How long the roadmap takes depends on where you start and how many hours you can
 - Write short notes on what broke and how you fixed it. They become your README, your interview stories and your revision material.
 - Review your earlier code every few weeks. Seeing how much you would now do differently is the clearest sign of progress.
 
-## Learning with TopQ Academy
+## Learning with TOPq Academy
 
-The TopQ Academy Generative AI & AI Agents pathway follows this roadmap over 12 weeks, from LLM fundamentals and prompt engineering to RAG, vector databases, AI agents, multi-agent workflows and deployment, with the three projects above built along the way. Batches run online and at our Mysore campus.
+The TOPq Academy Generative AI & AI Agents pathway follows this roadmap over 12 weeks, from LLM fundamentals and prompt engineering to RAG, vector databases, AI agents, multi-agent workflows and deployment, with the three projects above built along the way. Batches run online and at our Mysore campus.

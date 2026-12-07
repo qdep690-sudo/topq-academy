@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  *
- * TopQ Academy - lazily loaded views that can be preloaded
+ * TOPq Academy - lazily loaded views that can be preloaded
  */
 
 import { lazy } from 'react';

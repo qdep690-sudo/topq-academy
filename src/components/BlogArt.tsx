@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  *
- * TopQ Academy - blog artwork
+ * TOPq Academy - blog artwork
  * Each guide gets its own cover: a small "regression plot" (scatter points,
  * a fitted curve, its confidence band and the residuals), generated from the
  * post's slug, so every post looks different but the blog reads as one set.

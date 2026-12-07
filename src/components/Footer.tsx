@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  *
- * TopQ Academy - Footer Component
+ * TOPq Academy - Footer Component
  * Inverted editorial footer: brand + tappable contact details (maps, dialer,
  * mail), link columns for what is on the site today, legal links, and a
  * giant TOPqAcademy wordmark whose letters rise into place, scrubbed to scroll.
@@ -36,7 +36,7 @@ const CONTACTS = [
   {
     icon: MapPin,
     label: ADDRESS,
-    href: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`TopQ Academy, ${ADDRESS}`)}`,
+    href: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`TOPq Academy, ${ADDRESS}`)}`,
     external: true,
   },
   { icon: Phone, label: PHONE_DISPLAY, href: `tel:${PHONE_DISPLAY.replace(/\s+/g, '')}`, external: false },
@@ -71,7 +71,7 @@ const LINK_COLUMNS: { title: string; links: { label: string; href: string }[] }[
   {
     title: 'Academy',
     links: [
-      { label: 'About TopQ Academy', href: '/about' },
+      { label: 'About TOPq Academy', href: '/about' },
       ...(TRAINERS_PAGE.published ? [{ label: 'Trainers & Mentors', href: TRAINERS_PAGE.path }] : []),
       { label: 'Placement Desk', href: '/placementdesk' },
       { label: 'Contact Us', href: '/contact' },
@@ -81,7 +81,7 @@ const LINK_COLUMNS: { title: string; links: { label: string; href: string }[] }[
     title: 'Resources',
     links: [
       { label: 'Gen AI Systems & Agent Pipelines', href: '#gen-ai' },
-      { label: 'The TopQ Advantage', href: '#placement' },
+      { label: 'The TOPq Academy Advantage', href: '#placement' },
       { label: 'Certifications', href: '#certifications' },
       { label: 'AI Job Market Research', href: '/aiimpact' }, // dedicated page (crawlable link)
       { label: 'Blog & Career Guides', href: '/blog' },
@@ -203,7 +203,7 @@ export const Footer: React.FC<FooterProps> = () => {
           <div className="space-y-4 md:col-span-4 lg:col-span-1">
             <a
               href="/"
-              aria-label="TopQ Academy home"
+              aria-label="TOPq Academy home"
               onClick={(e) => {
                 e.preventDefault();
                 goHome();
@@ -229,14 +229,14 @@ export const Footer: React.FC<FooterProps> = () => {
                 </li>
               ))}
             </ul>
-            <ul className="flex items-center gap-2.5 pt-1" aria-label="TopQ Academy on social media">
+            <ul className="flex items-center gap-2.5 pt-1" aria-label="TOPq Academy on social media">
               {SOCIALS.map(({ label, href, icon: Icon }) => (
                 <li key={label}>
                   <a
                     href={href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    aria-label={`TopQ Academy on ${label}`}
+                    aria-label={`TOPq Academy on ${label}`}
                     title={label}
                     className="grid place-items-center w-9 h-9 rounded-full border border-white/15 opacity-80 hover:opacity-100 hover:text-[var(--accent-2)] hover:border-[var(--accent-2)] transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-2)]"
                   >

@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  *
- * TopQ Academy - hero companions
+ * TOPq Academy - hero companions
  *  - useRoleCycle: the role shared by the headline, the career tags and the pathway
  *  - HeroCareerTags: "Where do you see yourself?" (hover a tag → the headline follows)
  *  - HeroStats: three proof-point cards (ring, network, checklist)

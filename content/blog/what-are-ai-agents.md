@@ -1,7 +1,7 @@
 ---
 title: What Are AI Agents? A Beginner’s Guide to Tool Calling, Memory and Multi-Agent Systems
 short_title: What Are AI Agents?
-seo_title: What Are AI Agents? A Beginner’s Guide | TopQ Academy
+seo_title: What Are AI Agents? A Beginner’s Guide | TOPq Academy
 seo_description: AI agents explained simply: how LLMs use tool calling, memory and planning to complete tasks, when to use multi-agent systems, and how to start building one.
 excerpt: A chatbot answers. An agent acts. Here is how AI agents work, what they are good at and where they still go wrong.
 category: agentic-ai
@@ -9,7 +9,7 @@ tags: [ai agents, tool calling, agent memory, multi-agent systems]
 primary_keyword: what are AI agents
 secondary_keywords: [ai agents explained, tool calling, agent memory, multi-agent systems]
 related_course: generative-ai-agents
-image_alt: "TopQ Academy cover titled ‘What Are AI Agents? A Beginner’s Guide to Tool Calling, Memory and Multi-Agent Systems’, with an orange agent hub linked to surrounding tool nodes"
+image_alt: "TOPq Academy cover titled ‘What Are AI Agents? A Beginner’s Guide to Tool Calling, Memory and Multi-Agent Systems’, with an orange agent hub linked to surrounding tool nodes"
 publish_order: 2
 published_at: 2026-11-21
 updated_at: 2026-11-28
@@ -101,4 +101,4 @@ A small first project teaches most of the core ideas:
 
 ## Learn to build agents
 
-AI agents, tool calling and memory, followed by multi-agent systems and workflow automation, are core modules of the TopQ Academy Generative AI & AI Agents pathway. You build an agent that automates a real workflow as one of the course projects, online or at our Mysore campus.
+AI agents, tool calling and memory, followed by multi-agent systems and workflow automation, are core modules of the TOPq Academy Generative AI & AI Agents pathway. You build an agent that automates a real workflow as one of the course projects, online or at our Mysore campus.

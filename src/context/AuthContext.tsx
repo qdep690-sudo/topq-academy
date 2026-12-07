@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  * 
- * TopQ Academy - Authentication Context
+ * TOPq Academy - Authentication Context
  * Integrates directly with Supabase Auth & user registrations table.
  */
 

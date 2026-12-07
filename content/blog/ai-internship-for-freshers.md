@@ -1,7 +1,7 @@
 ---
 title: How to Get an AI Internship as a Fresher
 short_title: AI Internship for Freshers
-seo_title: How to Get an AI Internship as a Fresher | TopQ Academy
+seo_title: How to Get an AI Internship as a Fresher | TOPq Academy
 seo_description: "How freshers in India can get an AI internship: skills to build first, projects that get shortlisted, where to find openings and how to avoid scams."
 excerpt: AI internships are competitive, but freshers who prepare the right way get them. Here is what to build, where to look, how to apply and how to spot internship scams.
 category: ai-careers
@@ -9,7 +9,7 @@ tags: [ai internship, freshers, students, career guide, job search]
 primary_keyword: AI internship for freshers
 secondary_keywords: [how to get ai internship, machine learning internship, data science internship for students, ai internship india]
 related_course: generative-ai-agents
-image_alt: "TopQ Academy cover titled ‘How to Get an AI Internship as a Fresher’, with a rising career path of milestones ending at a flag"
+image_alt: "TOPq Academy cover titled ‘How to Get an AI Internship as a Fresher’, with a rising career path of milestones ending at a flag"
 publish_order: 28
 published_at: 2026-12-04
 ---
@@ -160,4 +160,4 @@ Focus on Python, one strong project in your target area and interview practice. 
 
 Getting an AI internship as a fresher comes down to preparation: core Python, SQL and ML skills, two or three relevant and well-presented projects, a targeted CV, consistent applications through several channels, and solid interview practice, while staying alert to scams.
 
-**Prepare with structured training and project mentoring.** TopQ Academy's 12-week courses, including [Generative AI & AI Agents](/courses/generative-ai-agents), are built around hands-on projects. Our [Placement Desk](/placementdesk) offers mock interviews and resume and GitHub reviews. [Contact us](/contact) to learn more.
+**Prepare with structured training and project mentoring.** TOPq Academy's 12-week courses, including [Generative AI & AI Agents](/courses/generative-ai-agents), are built around hands-on projects. Our [Placement Desk](/placementdesk) offers mock interviews and resume and GitHub reviews. [Contact us](/contact) to learn more.

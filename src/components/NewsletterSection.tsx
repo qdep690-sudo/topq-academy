@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  *
- * TopQ Academy - NewsletterSection Component
+ * TOPq Academy - NewsletterSection Component
  * Newsletter signup in the "feature card" format: outlined eyebrow pill,
  * heavy headline, description, stacked topic pills on the right, a divider,
  * a label/status row, and an inset panel holding the form.
@@ -114,14 +114,14 @@ export const NewsletterSection: React.FC = () => {
               <div className="space-y-5 max-w-3xl">
                 <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-[rgba(255,106,19,0.35)] bg-[rgba(255,106,19,0.07)] text-[11px] sm:text-xs font-bold uppercase tracking-[0.08em] text-accent">
                   <Mail className="w-3.5 h-3.5" />
-                  TopQ AI Engineering Newsletter
+                  TOPq Academy AI Engineering Newsletter
                 </div>
                 <h2 id="newsletter-title" className="font-display text-4xl sm:text-5xl text-ink leading-[1.06]">
                   Gen AI Engineering Notes, Straight to Your Inbox
                 </h2>
                 <p className="text-base sm:text-lg text-ink-muted font-medium leading-relaxed">
                   New curriculum modules, cohort and batch announcements, placement-desk
-                  updates, and the AI hiring research we track — written by TopQ mentors
+                  updates, and the AI hiring research we track — written by TOPq Academy mentors
                   in Mysore. No spam.
                 </p>
               </div>
@@ -157,7 +157,7 @@ export const NewsletterSection: React.FC = () => {
             <div className="flex items-center justify-between gap-3 mb-3 px-1">
               <span className="flex items-center gap-2 text-sm font-semibold text-ink">
                 <Mail className="w-4 h-4 text-accent" />
-                Subscribe to the TopQ Newsletter (tap the topics above to choose)
+                Subscribe to the TOPq Academy Newsletter (tap the topics above to choose)
               </span>
               <span className="hidden sm:inline font-mono text-xs text-ink-faint" aria-live="polite">
                 {statusText}
@@ -177,7 +177,7 @@ export const NewsletterSection: React.FC = () => {
                     <p className="text-sm text-ink-muted">
                       {status === 'exists'
                         ? <>Updates are already going to <strong className="text-ink">{email.trim().toLowerCase()}</strong>.</>
-                        : <>We’ll send TopQ updates to <strong className="text-ink">{email.trim().toLowerCase()}</strong>.</>}
+                        : <>We’ll send TOPq Academy updates to <strong className="text-ink">{email.trim().toLowerCase()}</strong>.</>}
                     </p>
                   </div>
                   <button
@@ -243,7 +243,7 @@ export const NewsletterSection: React.FC = () => {
                   )}
 
                   <p className="text-[11px] text-ink-faint">
-                    We only use your email to send TopQ Academy updates on the topics you choose.
+                    We only use your email to send TOPq Academy updates on the topics you choose.
                   </p>
                 </form>
               )}

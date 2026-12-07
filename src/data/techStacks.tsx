@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  *
- * TopQ Academy - technologies taught across the programs.
+ * TOPq Academy - technologies taught across the programs.
  * Used by the hero's logo orbit (HeroOrbit).
  * Cloud descriptions come from the original certificate panel; framework
  * descriptions come from the course tracks / Gen AI pillar content.

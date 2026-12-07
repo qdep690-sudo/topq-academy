@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  *
- * TopQ Academy - Dedicated Gen AI Tracks Page (/genai & /tracks)
+ * TOPq Academy - Dedicated Gen AI Tracks Page (/genai & /tracks)
  */
 
 import React, { useState } from 'react';

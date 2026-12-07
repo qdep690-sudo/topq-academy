@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  *
- * TopQ Academy - blog: index (/blog), category pages (/blog/category/<slug>)
+ * TOPq Academy - blog: index (/blog), category pages (/blog/category/<slug>)
  * and posts (/blog/<slug>).
  *
  * Content comes from the Markdown files in content/blog, via the JSON the
@@ -265,7 +265,7 @@ const EnquiryCta: React.FC<{ onOpenGuidance: OpenGuidance; track?: string; title
     <div className="blog-cta-glow" aria-hidden="true" />
     <div className="relative grid gap-6 md:grid-cols-[1fr_auto] md:items-center">
       <div>
-        <div className="eyebrow">TopQ Academy · Learn. Build. Innovate.</div>
+        <div className="eyebrow">TOPq Academy · Learn. Build. Innovate.</div>
         <p className="mt-2 font-display text-2xl sm:text-3xl font-bold text-ink leading-tight">{title}</p>
         <p className="mt-2 text-ink-muted leading-relaxed max-w-2xl">{text}</p>
       </div>
@@ -317,7 +317,7 @@ export const BlogIndexPage: React.FC<{ onOpenGuidance: OpenGuidance }> = ({ onOp
   return (
     <div className="text-left pb-10">
       <PageHero
-        kicker="TopQ Academy · Blog"
+        kicker="TOPq Academy · Blog"
         kickerIcon={BookOpen}
         titleLine1={BLOG_INDEX.titleLine1}
         titleLine2={BLOG_INDEX.titleLine2}
@@ -404,7 +404,7 @@ export const BlogCategoryPage: React.FC<{ slug: string; onOpenGuidance: OpenGuid
   return (
     <div className="text-left pb-10">
       <PageHero
-        kicker="TopQ Academy Blog · Topic"
+        kicker="TOPq Academy Blog · Topic"
         kickerIcon={BookOpen}
         titleLine1={cat?.name ?? ' '}
         titleLine2="Articles & Guides"
@@ -687,7 +687,7 @@ export const BlogArticle: React.FC<{
 
             {course && (
               <aside aria-label="Related course" className="blog-pathway">
-                <div className="eyebrow">Learn this with TopQ Academy</div>
+                <div className="eyebrow">Learn this with TOPq Academy</div>
                 <p className="mt-2 font-display text-2xl font-bold text-ink">{course.shortName}</p>
                 <p className="mt-1 text-sm text-ink-muted leading-relaxed font-sans">
                   {course.duration ? `${course.duration} · ` : ''}

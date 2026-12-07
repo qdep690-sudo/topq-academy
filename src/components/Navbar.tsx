@@ -2,13 +2,13 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  *
- * TopQ Academy - Navbar Component
+ * TOPq Academy - Navbar Component
  * Editorial floating navigation:
  * - Brand wordmark, homepage section links, theme switch, signed-in session, Get Guidance
  * - Elevates to a raised surface once the page is scrolled
  * - Blog: an animated pill with a latest-guides preview (NavBlog.tsx)
  * - Courses: a menu of the course pages on the Courses link (NavCourses.tsx)
- * - Section links with their own page (Courses, AI Insights, Why TopQ) carry that page's
+ * - Section links with their own page (Courses, AI Insights, Why TOPq Academy) carry that page's
  *   URL as href, so crawlers reach /courses, /aiimpact and /placementdesk from every page
  * - Small screens: a drawer with a featured blog card, the five homepage section links
  *   (course pages nested under Courses) and links to Placement Desk, About and Contact
@@ -63,14 +63,14 @@ const HOME_LINKS: Extract<NavItem, { kind: 'section' }>[] = [
   { kind: 'section', id: 'ai-impact', page: '/aiimpact', label: 'AI Insights', icon: Sparkles, tag: 'The AI job market, in research & the news' },
   // "Courses": scrolls to the pathways section; also opens the course-pages menu (NavCourses.tsx)
   { kind: 'section', id: 'tracks', page: '/courses', label: 'Courses', icon: Route, tag: 'Choose what you want to build' },
-  { kind: 'section', id: 'placement', page: '/placementdesk', label: 'Why TopQ', icon: Award, tag: 'Mentorship, portfolio & referrals' },
+  { kind: 'section', id: 'placement', page: '/placementdesk', label: 'Why TOPq Academy', icon: Award, tag: 'Mentorship, portfolio & referrals' },
   { kind: 'section', id: 'alumni', label: 'Alumni', icon: Users, tag: 'Meet the minds building the future' },
 ];
 
 /** Site pages listed in the menu drawer (the bar keeps About & Contact in the footer). */
 const PAGE_LINKS: Extract<NavItem, { kind: 'page' }>[] = [
   { kind: 'page', path: '/placementdesk', label: 'Placement Desk', icon: Briefcase, tag: 'Mock interviews, resume reviews & referrals' },
-  { kind: 'page', path: '/about', label: 'About TopQ Academy', icon: Info, tag: 'Who we are and how we teach' },
+  { kind: 'page', path: '/about', label: 'About TOPq Academy', icon: Info, tag: 'Who we are and how we teach' },
   { kind: 'page', path: '/contact', label: 'Contact & Campus', icon: MapPin, tag: 'Call, WhatsApp or visit us in Mysore' },
 ];
 
@@ -176,7 +176,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           {/* Brand Wordmark: always home (top of the homepage) */}
           <a
             href="/"
-            aria-label="TopQ Academy home"
+            aria-label="TOPq Academy home"
             onClick={(e) => {
               e.preventDefault();
               setIsMobileMenuOpen(false);
@@ -325,7 +325,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 <div className="space-y-1.5">
                   <a
                     href="/"
-                    aria-label="TopQ Academy home"
+                    aria-label="TOPq Academy home"
                     onClick={(e) => {
                       e.preventDefault();
                       setIsMobileMenuOpen(false);
@@ -385,7 +385,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
               {/* Site pages */}
               <nav aria-label="More pages" className="space-y-1.5">
-                <p className="eyebrow mb-3">More from TopQ</p>
+                <p className="eyebrow mb-3">More from TOPq Academy</p>
                 {PAGE_LINKS.map((item) => {
                   const Icon = item.icon;
                   const current = currentPath === item.path;

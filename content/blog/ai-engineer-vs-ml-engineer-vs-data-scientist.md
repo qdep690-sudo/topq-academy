@@ -1,7 +1,7 @@
 ---
 title: AI Engineer vs ML Engineer vs Data Scientist: Which Career Is Right for You?
 short_title: AI vs ML Engineer vs Data Scientist
-seo_title: AI Engineer vs ML Engineer vs Data Scientist | TopQ Academy
+seo_title: AI Engineer vs ML Engineer vs Data Scientist | TOPq Academy
 seo_description: Compare AI engineer, machine learning engineer and data scientist roles: what each does day to day, the skills and tools they use, and how to choose your path.
 excerpt: The three job titles overlap, but the day-to-day work is quite different. A plain-language comparison to help you pick a direction.
 category: ai-careers
@@ -9,7 +9,7 @@ tags: [ai engineer, ml engineer, data scientist, ai careers]
 primary_keyword: AI engineer vs ML engineer vs data scientist
 secondary_keywords: [ai engineer vs ml engineer, ml engineer vs data scientist, ai career options]
 related_course: ai-ml-engineering
-image_alt: "TopQ Academy cover titled ‘AI Engineer vs ML Engineer vs Data Scientist: Which Career Is Right for You?’, with a rising career path of milestones ending at a flag"
+image_alt: "TOPq Academy cover titled ‘AI Engineer vs ML Engineer vs Data Scientist: Which Career Is Right for You?’, with a rising career path of milestones ending at a flag"
 publish_order: 3
 published_at: 2026-11-21
 updated_at: 2026-11-28
@@ -82,6 +82,6 @@ Take one company question: "Why are customers cancelling their subscriptions, an
 
 Because titles vary, read the responsibilities, not the title. Words such as "insights", "experiments", "stakeholders" and "dashboards" point to data science. "Pipelines", "deployment", "monitoring" and "MLOps" point to ML engineering. "LLMs", "RAG", "agents", "prompting" and "integrations" point to AI engineering. A posting that asks for all of it usually means a small team that needs a generalist, which can be a great place to learn.
 
-## Pathways at TopQ Academy
+## Pathways at TOPq Academy
 
-TopQ Academy runs a 12-week pathway for each direction: AI & Machine Learning Engineering, Data Science & Data Engineering, and Generative AI & AI Agents. If you are unsure which suits your background, our counsellors can talk it through with you before you enrol.
+TOPq Academy runs a 12-week pathway for each direction: AI & Machine Learning Engineering, Data Science & Data Engineering, and Generative AI & AI Agents. If you are unsure which suits your background, our counsellors can talk it through with you before you enrol.

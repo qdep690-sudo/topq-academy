@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  *
- * TopQ Academy - GuidanceModal Component
+ * TOPq Academy - GuidanceModal Component
  * 1:1 guidance & syllabus request dialog (Supabase guidance_requests),
  * restyled to the Ascent design system.
  */
@@ -126,7 +126,7 @@ export const GuidanceModal: React.FC<GuidanceModalProps> = ({
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-1.5 pb-1">
               <div className="eyebrow">
-                <BookOpen className="w-3.5 h-3.5 text-accent" /> TopQ Career Counseling
+                <BookOpen className="w-3.5 h-3.5 text-accent" /> TOPq Academy Career Counseling
               </div>
               <h3 id="modal-title" className="font-display text-2xl font-bold text-ink">
                 Get 1:1 Guidance

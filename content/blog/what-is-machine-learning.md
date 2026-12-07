@@ -9,7 +9,7 @@ tags: [machine learning, beginners, supervised learning, algorithms, ai basics]
 primary_keyword: what is machine learning
 secondary_keywords: [machine learning explained, types of machine learning, machine learning examples, machine learning for beginners]
 related_course: ai-ml-engineering
-image_alt: "TopQ Academy cover titled ‘What Is Machine Learning? Types, Examples and Applications’, with a scatter plot with an orange trend line"
+image_alt: "TOPq Academy cover titled ‘What Is Machine Learning? Types, Examples and Applications’, with a scatter plot with an orange trend line"
 publish_order: 44
 published_at: 2026-12-04
 ---
@@ -154,7 +154,7 @@ With Python basics, many learners can understand core ML concepts and build a fi
 
 Machine learning lets computers learn from examples instead of hand-coded rules. Through supervised, unsupervised, reinforcement and self-supervised learning, it powers applications from spam filters to medical imaging and language models. Its value depends on good data, careful evaluation and responsible use. Learn Python, master the workflow and build real projects to begin.
 
-**Learn machine learning from fundamentals to deployment.** TopQ Academy's 12-week [AI & Machine Learning Engineering course](/courses/ai-ml-engineering) covers Python, statistics, supervised and unsupervised learning, model evaluation, deep learning and deployment through projects. [Contact us](/contact) to join online or in Mysuru.
+**Learn machine learning from fundamentals to deployment.** TOPq Academy's 12-week [AI & Machine Learning Engineering course](/courses/ai-ml-engineering) covers Python, statistics, supervised and unsupervised learning, model evaluation, deep learning and deployment through projects. [Contact us](/contact) to join online or in Mysuru.
 
 ### References
 

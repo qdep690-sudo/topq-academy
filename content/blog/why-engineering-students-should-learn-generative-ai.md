@@ -9,7 +9,7 @@ tags: [engineering students, generative ai, college projects, placements, studen
 primary_keyword: why engineering students should learn generative AI
 secondary_keywords: [generative ai for students, generative ai for engineers, genai skills for placements, generative ai college projects]
 related_course: generative-ai-agents
-image_alt: "TopQ Academy cover titled ‘Why Engineering Students Should Learn Generative AI’, with a grid of checklist tiles with orange ticks"
+image_alt: "TOPq Academy cover titled ‘Why Engineering Students Should Learn Generative AI’, with a grid of checklist tiles with orange ticks"
 publish_order: 20
 published_at: 2026-12-04
 ---
@@ -128,4 +128,4 @@ A chatbot or RAG assistant that answers questions from documents you know well, 
 
 Generative AI is becoming part of engineering work across industries. Learning it during college makes you a more effective learner, enables distinctive projects in any branch and strengthens your internship and placement prospects. Start with Python and LLM basics, move to RAG and agents, combine them with your engineering domain and always use AI responsibly.
 
-**Learn to build with Generative AI.** TopQ Academy's 12-week [Generative AI & AI Agents course](/courses/generative-ai-agents) takes you from LLM foundations and prompt engineering to RAG, vector databases, AI agents and deployment, with hands-on projects. Batches run in Mysuru and live online. [Contact us](/contact) to learn more.
+**Learn to build with Generative AI.** TOPq Academy's 12-week [Generative AI & AI Agents course](/courses/generative-ai-agents) takes you from LLM foundations and prompt engineering to RAG, vector databases, AI agents and deployment, with hands-on projects. Batches run in Mysuru and live online. [Contact us](/contact) to learn more.

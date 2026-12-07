@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  *
- * TopQ Academy - Courses entry in the navigation
+ * TOPq Academy - Courses entry in the navigation
  *  - <NavCoursesDesktop />: the "Courses" link in the bar. Clicking it still
  *    scrolls to the homepage pathways section; hover or focus opens a panel
  *    that links to each published course page. The panel reuses the blog

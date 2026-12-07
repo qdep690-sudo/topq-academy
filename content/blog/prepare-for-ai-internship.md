@@ -9,7 +9,7 @@ tags: [ai internship, interview preparation, students, study plan, freshers]
 primary_keyword: how to prepare for an AI internship
 secondary_keywords: [ai internship preparation, machine learning internship preparation, internship study plan, data science internship preparation]
 related_course: ai-ml-engineering
-image_alt: "TopQ Academy cover titled ‘How to Prepare for an AI Internship: A 6-Week Plan’, with a grid of checklist tiles with orange ticks"
+image_alt: "TOPq Academy cover titled ‘How to Prepare for an AI Internship: A 6-Week Plan’, with a grid of checklist tiles with orange ticks"
 publish_order: 15
 published_at: 2026-12-04
 ---
@@ -162,4 +162,4 @@ Be reliable, communicate clearly, ask good questions, document your work and del
 
 Preparing for an AI internship is about focus: revise Python, data and ML fundamentals, deepen the skills your target role needs, polish one strong project and practise interviews under realistic conditions. Once you start, communicate often, ask questions and document your work. Six disciplined weeks can make a real difference.
 
-**Prepare with mentors and mock interviews.** TopQ Academy's 12-week [AI & Machine Learning Engineering course](/courses/ai-ml-engineering) builds the fundamentals internship interviews test, and our [Placement Desk](/placementdesk) offers technical mock interviews and resume and GitHub reviews. [Contact us](/contact) to learn more.
+**Prepare with mentors and mock interviews.** TOPq Academy's 12-week [AI & Machine Learning Engineering course](/courses/ai-ml-engineering) builds the fundamentals internship interviews test, and our [Placement Desk](/placementdesk) offers technical mock interviews and resume and GitHub reviews. [Contact us](/contact) to learn more.

@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  * 
- * TopQ Academy - Dedicated Standalone Admin Portal
+ * TOPq Academy - Dedicated Standalone Admin Portal
  * Accessible at /admin and /admin/
  * Completely separate from the public marketing pages.
  */
@@ -130,7 +130,7 @@ export const AdminPage: React.FC = () => {
     if (res.error) {
       setAuthError(res.error);
     } else {
-      // Check if user is a TopQ Administrator: read the role straight from the database,
+      // Check if user is a TOPq Academy Administrator: read the role straight from the database,
       // since the profile state isn't updated yet inside this handler.
       const { data: { user: authedUser } } = await (await getSupabase()).auth.getUser();
       const { data: reg } = await (await getSupabase())
@@ -141,7 +141,7 @@ export const AdminPage: React.FC = () => {
       const isAdm = isTopQAdmin(reg?.role);
       if (!isAdm) {
         await logout();
-        setAuthError('Access Denied: Student & user accounts are not permitted. Only authorized TopQ Admins may access the Admin Portal.');
+        setAuthError('Access Denied: Student & user accounts are not permitted. Only authorized TOPq Academy Admins may access the Admin Portal.');
         return;
       }
       fetchAllData();
@@ -181,13 +181,13 @@ export const AdminPage: React.FC = () => {
           <div className="text-center space-y-2">
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-orange-500/10 text-orange-400 border border-orange-500/20">
               <Shield className="w-3.5 h-3.5 text-orange-400" />
-              <span>Restricted to TopQ Administrators</span>
+              <span>Restricted to TOPq Academy Administrators</span>
             </div>
             <h1 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
-              TopQ Admin Portal
+              TOPq Academy Admin Portal
             </h1>
             <p className="text-xs text-zinc-400">
-              Enter your TopQ Administrator credentials to access cohorts, enrollments, and data exports.
+              Enter your TOPq Academy Administrator credentials to access cohorts, enrollments, and data exports.
             </p>
           </div>
 
@@ -283,7 +283,7 @@ export const AdminPage: React.FC = () => {
     );
   }
 
-  // 2. If authenticated as a STUDENT / regular user (NOT a TopQ Admin), strictly DENY access
+  // 2. If authenticated as a STUDENT / regular user (NOT a TOPq Academy Admin), strictly DENY access
   const currentUserEmail = user?.email || profile?.email;
   const isAuthorizedAdmin = isTopQAdmin(profile?.role);
 
@@ -302,13 +302,13 @@ export const AdminPage: React.FC = () => {
           <div className="space-y-2">
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-rose-500/10 text-rose-400 border border-rose-500/20">
               <Shield className="w-3.5 h-3.5" />
-              <span>Restricted to TopQ Administrators</span>
+              <span>Restricted to TOPq Academy Administrators</span>
             </div>
             <h1 className="text-2xl font-black text-white tracking-tight">
               Access Restricted
             </h1>
             <p className="text-xs text-zinc-400 leading-relaxed">
-              You are currently signed in as <span className="font-mono text-zinc-200 font-bold">{currentUserEmail}</span> (Student Account). The TopQ Admin Console is strictly reserved for authorized administrators only.
+              You are currently signed in as <span className="font-mono text-zinc-200 font-bold">{currentUserEmail}</span> (Student Account). The TOPq Academy Admin Console is strictly reserved for authorized administrators only.
             </p>
           </div>
 
@@ -354,7 +354,7 @@ export const AdminPage: React.FC = () => {
               <BrandMark size={32} />
               <div>
                 <h2 className="text-sm font-black tracking-tight uppercase text-white flex items-center gap-1.5">
-                  <span>TopQ Admin</span>
+                  <span>TOPq Academy Admin</span>
                   <span className="text-[10px] font-bold px-1.5 py-0.2 rounded bg-orange-500/20 text-orange-400 border border-orange-500/30">
                     Console
                   </span>

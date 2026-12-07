@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  *
- * TopQ Academy - Dedicated Placement Desk Page (/placementdesk)
+ * TOPq Academy - Dedicated Placement Desk Page (/placementdesk)
  */
 
 import React, { useState } from 'react';
@@ -41,7 +41,7 @@ export const PlacementDeskPage: React.FC = () => {
 
       <div aria-hidden="true" className="h-[16svh] sm:h-[22svh]" />
 
-      {/* The TopQ Advantage */}
+      {/* The TOPq Academy Advantage */}
       <Band>
         <TopQAdvantage />
       </Band>

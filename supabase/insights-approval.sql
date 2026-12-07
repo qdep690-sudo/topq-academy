@@ -1,5 +1,5 @@
 -- =====================================================================
--- TopQ Academy - research figures: approval safeguard for public.insights
+-- TOPq Academy - research figures: approval safeguard for public.insights
 -- PROPOSED - NOT YET APPLIED. Run it in the Supabase SQL editor.
 -- =====================================================================
 -- Why: the homepage and /aiimpact show rows from public.insights in place of

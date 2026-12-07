@@ -1,5 +1,5 @@
 /**
- * TopQ Academy - SEO route registry
+ * TOPq Academy - SEO route registry
  *
  * Single source of truth for per-route metadata. Used at runtime by
  * `applySeo` (client-side navigation) and at build time by the prerender
@@ -17,7 +17,7 @@ import type { OgImage } from '../data/ogImage.ts';
 import { ABOUT, ADMISSIONS, CONTACT, COURSES_HUB, TRAINERS_PAGE } from '../data/sitePages.ts';
 
 export const SITE_URL = 'https://topqacademy.com';
-export const SITE_NAME = 'TopQ Academy';
+export const SITE_NAME = 'TOPq Academy';
 export const TAGLINE = 'Learn. Build. Innovate.';
 
 export const INDEX = 'index, follow, max-image-preview:large';
@@ -99,16 +99,16 @@ export const ROUTES: RouteSeo[] = [
   {
     path: '/',
     // Brand + institute. "Courses in Mysore" belongs to /courses (no two pages on one query).
-    title: 'TopQ Academy | AI & Data Science Training Institute, Mysuru',
+    title: 'TOPq Academy | AI & Data Science Training Institute, Mysuru',
     description:
-      'TopQ Academy is an AI and data science training institute in Mysuru (Mysore), teaching Generative AI, AI & ML engineering and data science online and on campus.',
+      'TOPq Academy is an AI and data science training institute in Mysuru (Mysore), teaching Generative AI, AI & ML engineering and data science online and on campus.',
     robots: INDEX,
     public: true,
     primaryKeyword: 'AI training institute in Mysuru',
   },
   {
     path: '/genai',
-    title: 'Generative AI & Multi-Agent Engineering | TopQ Academy',
+    title: 'Generative AI & Multi-Agent Engineering | TOPq Academy',
     description:
       'Production Generative AI training: LangGraph agents, Model Context Protocol, fine-tuning small models, vLLM serving and LLM security. Online or in Mysore.',
     robots: INDEX,
@@ -119,7 +119,7 @@ export const ROUTES: RouteSeo[] = [
   },
   {
     path: '/aiimpact',
-    title: 'How AI Is Reshaping Tech Jobs | TopQ Academy',
+    title: 'How AI Is Reshaping Tech Jobs | TOPq Academy',
     description:
       'Sourced research from the World Economic Forum, McKinsey and Indian job-market reports on how AI is changing tech jobs and the skills employers want.',
     robots: INDEX,
@@ -129,9 +129,9 @@ export const ROUTES: RouteSeo[] = [
   },
   {
     path: '/placementdesk',
-    title: 'Placement Assistance for AI & Data Careers | TopQ Academy',
+    title: 'Placement Assistance for AI & Data Careers | TOPq Academy',
     description:
-      'Placement assistance at TopQ Academy, Mysore: technical mock interviews, resume and GitHub reviews, and interview rounds with hiring partners.',
+      'Placement assistance at TOPq Academy, Mysore: technical mock interviews, resume and GitHub reviews, and interview rounds with hiring partners.',
     robots: INDEX,
     public: true,
     breadcrumb: 'Placement Desk',
@@ -145,7 +145,7 @@ export const ROUTES: RouteSeo[] = [
     public: true,
     breadcrumb: ABOUT.shortName,
     page: 'about',
-    primaryKeyword: 'about TopQ Academy',
+    primaryKeyword: 'about TOPq Academy',
   },
   {
     path: CONTACT.path,
@@ -155,7 +155,7 @@ export const ROUTES: RouteSeo[] = [
     public: true,
     breadcrumb: CONTACT.shortName,
     page: 'contact',
-    primaryKeyword: 'TopQ Academy Mysore contact',
+    primaryKeyword: 'TOPq Academy Mysore contact',
   },
   // Courses hub: public once any course page is published.
   {
@@ -177,7 +177,7 @@ export const ROUTES: RouteSeo[] = [
     public: ADMISSIONS.published,
     draft: !ADMISSIONS.published,
     breadcrumb: ADMISSIONS.shortName,
-    primaryKeyword: 'TopQ Academy fees',
+    primaryKeyword: 'TOPq Academy fees',
   },
   {
     path: TRAINERS_PAGE.path,
@@ -191,29 +191,29 @@ export const ROUTES: RouteSeo[] = [
   },
   {
     path: '/login',
-    title: 'Log In | TopQ Academy',
-    description: 'Sign in to your TopQ Academy account to access course syllabus, labs and cohort updates.',
+    title: 'Log In | TOPq Academy',
+    description: 'Sign in to your TOPq Academy account to access course syllabus, labs and cohort updates.',
     robots: NOINDEX,
     public: false,
   },
   {
     path: '/register',
-    title: 'Create Account | TopQ Academy',
-    description: 'Create a TopQ Academy student account to access curricula and lab projects.',
+    title: 'Create Account | TOPq Academy',
+    description: 'Create a TOPq Academy student account to access curricula and lab projects.',
     robots: NOINDEX,
     public: false,
   },
   {
     path: '/dashboard',
-    title: 'Student Dashboard | TopQ Academy',
-    description: 'Your TopQ Academy student dashboard.',
+    title: 'Student Dashboard | TOPq Academy',
+    description: 'Your TOPq Academy student dashboard.',
     robots: NOINDEX,
     public: false,
   },
   {
     path: '/admin',
-    title: 'Admin Console | TopQ Academy',
-    description: 'TopQ Academy admin console.',
+    title: 'Admin Console | TOPq Academy',
+    description: 'TOPq Academy admin console.',
     robots: NOINDEX,
     public: false,
   },
@@ -253,7 +253,7 @@ export const ALIASES: Record<string, string> = {
 
 export const NOT_FOUND: RouteSeo = {
   path: '',
-  title: 'Page Not Found | TopQ Academy',
+  title: 'Page Not Found | TOPq Academy',
   description: ROUTES[0].description,
   robots: 'noindex, follow',
   public: false,

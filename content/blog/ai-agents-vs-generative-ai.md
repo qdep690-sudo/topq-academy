@@ -1,7 +1,7 @@
 ---
 title: "AI Agents vs Generative AI: What's the Difference?"
 short_title: AI Agents vs Generative AI
-seo_title: "AI Agents vs Generative AI: Key Differences | TopQ Academy"
+seo_title: "AI Agents vs Generative AI: Key Differences | TOPq Academy"
 seo_description: AI agents vs Generative AI explained: how they differ in goals, actions, memory and risk, with side-by-side examples and guidance on when to use each one.
 excerpt: Generative AI creates content when asked; AI agents use that ability to take actions toward a goal. Here is a clear side-by-side comparison with examples.
 category: agentic-ai
@@ -9,7 +9,7 @@ tags: [ai agents, generative ai, agentic ai, llm]
 primary_keyword: AI agents vs generative AI
 secondary_keywords: [difference between ai agent and generative ai, ai agent vs chatbot, ai agent vs llm]
 related_course: generative-ai-agents
-image_alt: "TopQ Academy cover titled ‘AI Agents vs Generative AI: What's the Difference?’, with an orange agent hub linked to surrounding tool nodes"
+image_alt: "TOPq Academy cover titled ‘AI Agents vs Generative AI: What's the Difference?’, with an orange agent hub linked to surrounding tool nodes"
 publish_order: 32
 published_at: 2026-12-04
 ---
@@ -143,4 +143,4 @@ Generative AI fundamentals first: LLMs, prompting, APIs and RAG. Agents build di
 
 Generative AI creates; AI agents act. An agent wraps a generative model in tools, memory and a decision loop so it can work toward goals across several steps. Understanding the difference helps you choose the right design, explain the risks and build systems that are as simple as possible but no simpler.
 
-**Learn both, in the right order.** TopQ Academy's [Generative AI & AI Agents course](/courses/generative-ai-agents) moves from LLMs and prompt engineering to RAG, tool calling, memory and multi-agent workflows. [Contact us](/contact) to find your batch.
+**Learn both, in the right order.** TOPq Academy's [Generative AI & AI Agents course](/courses/generative-ai-agents) moves from LLMs and prompt engineering to RAG, tool calling, memory and multi-agent workflows. [Contact us](/contact) to find your batch.

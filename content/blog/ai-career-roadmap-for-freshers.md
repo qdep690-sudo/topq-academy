@@ -9,7 +9,7 @@ tags: [freshers, ai career, roadmap, students, career planning]
 primary_keyword: AI career roadmap for freshers
 secondary_keywords: [ai roadmap for students, how to start career in ai, ai career path for beginners, ai learning plan]
 related_course: ai-ml-engineering
-image_alt: "TopQ Academy cover titled ‘AI Career Roadmap for Freshers: From Beginner to Job-Ready’, with a rising career path of milestones ending at a flag"
+image_alt: "TOPq Academy cover titled ‘AI Career Roadmap for Freshers: From Beginner to Job-Ready’, with a rising career path of milestones ending at a flag"
 publish_order: 38
 published_at: 2026-12-04
 ---
@@ -173,4 +173,4 @@ Build real projects for real users, contribute to open source and take part in h
 
 An AI career is built in layers: foundations, data and machine learning, a chosen specialisation, real-world experience and job readiness. Follow the phases in order, use the checkpoints honestly, build projects people can see and use, and apply early.
 
-**Want a guided version of this roadmap?** TopQ Academy offers 12-week pathways in [AI & ML Engineering](/courses/ai-ml-engineering), [Generative AI & AI Agents](/courses/generative-ai-agents) and [Data Science & Data Engineering](/courses/data-science-data-engineering), online and in Mysuru. [Talk to a counsellor](/contact) to find your starting point.
+**Want a guided version of this roadmap?** TOPq Academy offers 12-week pathways in [AI & ML Engineering](/courses/ai-ml-engineering), [Generative AI & AI Agents](/courses/generative-ai-agents) and [Data Science & Data Engineering](/courses/data-science-data-engineering), online and in Mysuru. [Talk to a counsellor](/contact) to find your starting point.

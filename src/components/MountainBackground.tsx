@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  *
- * TopQ Academy - MountainBackground Component
+ * TOPq Academy - MountainBackground Component
  * The site-wide, fixed mountain environment that sits behind all page content.
  *
  * One master GSAP timeline is scrubbed by a single document-level ScrollTrigger
@@ -13,7 +13,7 @@
  *    wide establishing shot → follows the climber → panorama at the summit
  *  - walk cycle, facing, milestones, sky, sun, clouds and parallax are timeline-driven
  * The climb is scrubbed (scrolling up plays it in reverse). On arrival at the
- * summit a short time-based celebration plays: the climber lifts the TopQ flag
+ * summit a short time-based celebration plays: the climber lifts the TOPq Academy flag
  * overhead, waves it for a few seconds and holds it aloft; scrolling back
  * down the mountain lowers it again.
  * Progress is published to the shared journey store for the top progress bar.
@@ -899,7 +899,7 @@ export const MountainBackground: React.FC<MountainBackgroundProps> = ({ isDark }
                       <line x1="5" y1="-67" x2="5" y2="-112" stroke="#f1f3f7" strokeWidth="1.6" strokeLinecap="round" />
                       <path d="M 5 -112 Q 50 -120 95 -108 L 95 -88 Q 50 -96 5 -92 Z" fill="#FF6A13" />
                       <text x="10" y="-99" fontSize="11" fontWeight="800" fill="#111" fontFamily="Poppins, sans-serif">
-                        TopQ Academy
+                        TOPq Academy
                       </text>
                     </g>
                   </g>

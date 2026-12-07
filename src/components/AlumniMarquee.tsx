@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  *
- * TopQ Academy - AlumniMarquee Component
+ * TOPq Academy - AlumniMarquee Component
  * Enterprise tech ecosystem rendered as an infinite editorial ticker,
  * with the required non-endorsement disclaimer preserved.
  */
@@ -102,7 +102,7 @@ export const AlumniMarquee: React.FC = () => {
             </h2>
           </div>
           <p className="text-sm text-ink-muted font-medium max-w-sm leading-relaxed sm:text-right">
-            {/* Where TopQ graduates and mentors have architected production
+            {/* Where TOPq Academy graduates and mentors have architected production
             Generative AI, RAG pipelines, and multi-agent solutions. */}
           </p>
         </Reveal>
@@ -110,7 +110,7 @@ export const AlumniMarquee: React.FC = () => {
 
       {/* Infinite ticker */}
       <Reveal y={16}>
-        <div className="marquee mask-fade-x border-y hairline py-3 sm:py-4 select-none" aria-label="Enterprise companies where TopQ alumni and mentors have worked">
+        <div className="marquee mask-fade-x border-y hairline py-3 sm:py-4 select-none" aria-label="Enterprise companies where TOPq Academy alumni and mentors have worked">
           <div className="marquee-track items-center" style={{ ['--marquee-duration' as string]: '44s' }}>
             <TickerRow />
             <TickerRow hidden />
@@ -121,7 +121,7 @@ export const AlumniMarquee: React.FC = () => {
       {/* Required disclaimer footnote */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <p className="text-[11px] text-ink-faint italic pt-4 max-w-3xl">
-          {/* * Company names reflect enterprise organizations where TopQ alumni,
+          {/* * Company names reflect enterprise organizations where TOPq Academy alumni,
           mentors, or advisors have engineered production systems or alumni have
           secured roles. Not an endorsement or official corporate sponsorship. */}
         </p>

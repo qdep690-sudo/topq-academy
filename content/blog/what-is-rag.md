@@ -9,7 +9,7 @@ tags: [rag, retrieval augmented generation, vector database, embeddings, llm]
 primary_keyword: what is RAG
 secondary_keywords: [retrieval augmented generation explained, rag pipeline, rag vs fine tuning, vector database rag]
 related_course: generative-ai-agents
-image_alt: "TopQ Academy cover titled ‘What Is RAG (Retrieval-Augmented Generation)?’, with an orange agent hub linked to surrounding tool nodes"
+image_alt: "TOPq Academy cover titled ‘What Is RAG (Retrieval-Augmented Generation)?’, with an orange agent hub linked to surrounding tool nodes"
 trending: true
 publish_order: 42
 published_at: 2026-12-04
@@ -157,7 +157,7 @@ Very often. Retrieval becomes a tool the agent can call when it needs knowledge,
 
 RAG connects language models to the knowledge they lack: your documents, your policies, your latest data. Retrieve the right passages, give them to the model with clear instructions, and measure the results. Mastering chunking, retrieval, prompting and evaluation is what turns a RAG demo into a system people trust.
 
-**Build production-style RAG systems with guidance.** TopQ Academy's [Generative AI & AI Agents course](/courses/generative-ai-agents) includes dedicated modules on RAG and vector databases, with a RAG-based knowledge assistant project. [Contact us](/contact) to learn more.
+**Build production-style RAG systems with guidance.** TOPq Academy's [Generative AI & AI Agents course](/courses/generative-ai-agents) includes dedicated modules on RAG and vector databases, with a RAG-based knowledge assistant project. [Contact us](/contact) to learn more.
 
 ### References
 

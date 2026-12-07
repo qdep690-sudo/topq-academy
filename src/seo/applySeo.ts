@@ -1,5 +1,5 @@
 /**
- * TopQ Academy - client-side head manager
+ * TOPq Academy - client-side head manager
  *
  * Updates the tags already in index.html (or in the prerendered HTML) in
  * place on every route change, so the document never holds duplicate

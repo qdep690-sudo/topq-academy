@@ -9,7 +9,7 @@ tags: [artificial intelligence, machine learning, deep learning, ai basics, begi
 primary_keyword: AI vs machine learning vs deep learning
 secondary_keywords: [difference between ai ml and dl, deep learning explained, ai ml dl comparison, machine learning vs deep learning]
 related_course: ai-ml-engineering
-image_alt: "TopQ Academy cover titled ‘AI vs Machine Learning vs Deep Learning Explained’, with a scatter plot with an orange trend line"
+image_alt: "TOPq Academy cover titled ‘AI vs Machine Learning vs Deep Learning Explained’, with a scatter plot with an orange trend line"
 publish_order: 39
 published_at: 2026-12-04
 ---
@@ -161,7 +161,7 @@ Yes. Concepts such as training, validation, loss functions, overfitting and eval
 
 AI is the broad goal, machine learning is the data-driven approach that powers most modern AI, and deep learning is the neural-network-based subset that handles images, speech and language, including the Generative AI models in the news. Understanding the nesting helps you choose the right technique for a problem and the right order in which to learn.
 
-**Build skills across ML and deep learning.** TopQ Academy's 12-week [AI & Machine Learning Engineering course](/courses/ai-ml-engineering) covers Python, statistics, supervised and unsupervised learning, deep learning and neural networks, and model deployment. [Talk to us](/contact) about joining online or in Mysuru.
+**Build skills across ML and deep learning.** TOPq Academy's 12-week [AI & Machine Learning Engineering course](/courses/ai-ml-engineering) covers Python, statistics, supervised and unsupervised learning, deep learning and neural networks, and model deployment. [Talk to us](/contact) about joining online or in Mysuru.
 
 ### References
 

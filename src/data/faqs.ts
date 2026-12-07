@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  *
- * TopQ Academy - admissions FAQ shown in TestimonialsFAQ
+ * TOPq Academy - admissions FAQ shown in TestimonialsFAQ
  * Plain data (no JSX/React) so the build-time prerender script can import it.
  */
 
@@ -23,7 +23,7 @@ export const FAQS = [
   },
   {
     q: 'Will I receive a certificate upon completion?',
-    a: 'Yes. Upon successfully defending your Capstone Project before our industry panel, you receive the TopQ Professional Certificate in Generative & Agentic AI, issued by TopQ Academy.',
+    a: 'Yes. Upon successfully defending your Capstone Project before our industry panel, you receive the TOPq Academy Professional Certificate in Generative & Agentic AI, issued by TOPq Academy.',
   },
   {
     q: 'Are no-cost EMI and installment options supported?',

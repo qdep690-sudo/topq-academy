@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  *
- * TopQ Academy - learning pathways shown in CourseTracks
+ * TOPq Academy - learning pathways shown in CourseTracks
  * Plain data (no JSX/React) so the build-time prerender script can import it.
  */
 

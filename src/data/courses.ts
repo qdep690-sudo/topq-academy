@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  *
- * TopQ Academy - course landing pages (/courses/<slug>)
+ * TOPq Academy - course landing pages (/courses/<slug>)
  * Plain data (no JSX/React) so the build-time prerender script can import it.
  *
  * CONTENT RULES
@@ -82,7 +82,7 @@ export const COURSES: Course[] = [
     titleLine2: 'Course in Mysuru',
     shortName: 'Generative AI & Agents',
     published: true,
-    seoTitle: 'Generative AI & AI Agents Course in Mysuru | TopQ Academy',
+    seoTitle: 'Generative AI & AI Agents Course in Mysuru | TOPq Academy',
     seoDescription:
       'Generative AI course in Mysuru (Mysore) and online: LLM APIs, prompt engineering, RAG, vector databases and AI agents, with hands-on GenAI projects.',
     targets: ['Generative AI course in Mysuru', 'AI agents course'],
@@ -130,7 +130,7 @@ export const COURSES: Course[] = [
     titleLine2: 'Engineering Course in Mysore',
     shortName: 'AI & ML Engineering',
     published: true,
-    seoTitle: 'AI & Machine Learning Course in Mysore | TopQ Academy',
+    seoTitle: 'AI & Machine Learning Course in Mysore | TOPq Academy',
     seoDescription:
       'AI and machine learning course in Mysore and online: Python, statistics, supervised and deep learning, model training, evaluation and deployment.',
     targets: ['AI and machine learning course in Mysore', 'machine learning training'],
@@ -174,7 +174,7 @@ export const COURSES: Course[] = [
     titleLine2: 'Training in Mysore',
     shortName: 'Data Science & Data Engineering',
     published: true,
-    seoTitle: 'Data Science & Data Engineering in Mysore | TopQ Academy',
+    seoTitle: 'Data Science & Data Engineering in Mysore | TOPq Academy',
     seoDescription:
       'Data science training in Mysore and online, plus data engineering: Python, SQL, ETL pipelines, data warehousing, analytics and dashboards, with real projects.',
     targets: ['Data Science training in Mysore', 'Data Engineering courses'],

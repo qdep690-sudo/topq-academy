@@ -9,7 +9,7 @@ tags: [generative ai course, beginners, mysore, llm, rag]
 primary_keyword: generative AI course for beginners
 secondary_keywords: [learn generative ai beginners, generative ai training mysore, what to learn in generative ai course, generative ai syllabus]
 related_course: generative-ai-agents
-image_alt: "TopQ Academy cover titled ‘Choosing a Generative AI Course as a Beginner in Mysore: What to Look For’, with a grid of checklist tiles with orange ticks"
+image_alt: "TOPq Academy cover titled ‘Choosing a Generative AI Course as a Beginner in Mysore: What to Look For’, with a grid of checklist tiles with orange ticks"
 publish_order: 45
 published_at: 2026-12-04
 ---
@@ -147,4 +147,4 @@ The skills and projects can make you a stronger candidate for Generative AI and 
 
 A good beginner Generative AI course for builders takes you from LLM fundamentals and prompting through APIs, RAG and vector databases to AI agents and deployment, with real projects at every step. Check that the curriculum is current, the teaching is hands-on, trainers have practical experience and claims are honest.
 
-**See our Generative AI pathway.** TopQ Academy's 12-week [Generative AI & AI Agents course](/courses/generative-ai-agents) covers exactly this progression, from LLM foundations, prompt engineering and LLM APIs to RAG, vector databases, AI agents, multi-agent workflows and deployment, with projects including a document question-answering system and a RAG-based knowledge assistant. Classes run at our Saraswathipuram, Mysuru campus and live online. [Talk to us](/contact) about your background.
+**See our Generative AI pathway.** TOPq Academy's 12-week [Generative AI & AI Agents course](/courses/generative-ai-agents) covers exactly this progression, from LLM foundations, prompt engineering and LLM APIs to RAG, vector databases, AI agents, multi-agent workflows and deployment, with projects including a document question-answering system and a RAG-based knowledge assistant. Classes run at our Saraswathipuram, Mysuru campus and live online. [Talk to us](/contact) about your background.

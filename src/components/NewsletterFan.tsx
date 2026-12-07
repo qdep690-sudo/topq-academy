@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  *
- * TopQ Academy - NewsletterFan Component
+ * TOPq Academy - NewsletterFan Component
  * "Rise in AI-related jobs" as a spread of miniature research newsletters.
  *
  * - Each item renders as a snippet of the outlet's own article page: site

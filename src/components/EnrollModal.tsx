@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  *
- * TopQ Academy - Course Enrollment Modal
+ * TOPq Academy - Course Enrollment Modal
  * Saves enrollments directly to Supabase course_enrollments table.
  * Restyled to the Ascent design system; logic unchanged.
  */
@@ -145,7 +145,7 @@ export const EnrollModal: React.FC<EnrollModalProps> = ({
                 <span>Cohort Admission</span>
               </div>
               <h3 className="font-display text-2xl font-bold text-ink">
-                Enroll in TopQ Academy
+                Enroll in TOPq Academy
               </h3>
               <p className="text-xs text-ink-faint">
                 Secure your seat in our production-level engineering tracks.

@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  *
- * TopQ Academy - About (/about), Contact (/contact), Courses hub (/courses),
+ * TOPq Academy - About (/about), Contact (/contact), Courses hub (/courses),
  * Fees & Admissions (/admissions, draft) and Trainers (/trainers, draft).
  * Content lives in src/data/sitePages.ts (verified facts only). Drafts are
  * routed on the dev server only, where missing content is flagged.
@@ -142,7 +142,7 @@ export const AboutPage: React.FC<{ onOpenGuidance: OpenGuidance }> = ({ onOpenGu
     <Band>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
         {ABOUT.sections.map((s, i) => (
-          <Block key={s.heading} id={`about-${i + 1}`} eyebrow={ABOUT_EYEBROWS[i] ?? 'TopQ Academy'} title={s.heading}>
+          <Block key={s.heading} id={`about-${i + 1}`} eyebrow={ABOUT_EYEBROWS[i] ?? 'TOPq Academy'} title={s.heading}>
             <Prose section={s} />
           </Block>
         ))}
@@ -165,7 +165,7 @@ export const AboutPage: React.FC<{ onOpenGuidance: OpenGuidance }> = ({ onOpenGu
 
         <NextSteps
           onOpenGuidance={onOpenGuidance}
-          title="See Where TopQ Can Take You"
+          title="See Where TOPq Academy Can Take You"
           links={[
             { href: COURSES_HUB.path, label: 'All courses' },
             { href: '/placementdesk', label: 'Placement Desk' },
@@ -420,11 +420,11 @@ export const CoursesHubPage: React.FC<{ onOpenGuidance: OpenGuidance }> = ({ onO
           <div className="mt-10">
             <NextSteps
               onOpenGuidance={onOpenGuidance}
-              title="More From TopQ Academy"
+              title="More From TOPq Academy"
               links={[
                 { href: '/genai', label: 'Generative AI & Multi-Agent Engineering' },
                 { href: '/placementdesk', label: 'Placement Desk' },
-                { href: ABOUT.path, label: 'About TopQ' },
+                { href: ABOUT.path, label: 'About TOPq Academy' },
               ]}
             />
           </div>

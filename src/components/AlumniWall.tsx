@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  *
- * TopQ Academy - AlumniWall Component (#alumni)
+ * TOPq Academy - AlumniWall Component (#alumni)
  * "Meet the Minds Building the Future": a simple, single row of compact
  * alumni cards (initials, name, company logo) drifting slowly; pauses on
  * hover, can be dragged / swiped, idles off screen. Reduced motion: a grid.
@@ -316,7 +316,7 @@ export const AlumniWall: React.FC = () => {
       {/* Heading */}
       <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-10 text-center">
         <div className="aw-intro font-mono text-[10.5px] font-bold uppercase tracking-[0.24em] text-accent">
-          TopQ Alumni Network
+          TOPq Academy Alumni Network
         </div>
         <h2 id="aw-title" className="aw-intro mt-3 font-display text-3xl sm:text-4xl font-black leading-[1.05] tracking-[-0.035em] text-ink">
           Meet the Minds Building the <span className="text-aurora">Future.</span>
@@ -334,7 +334,7 @@ export const AlumniWall: React.FC = () => {
         </div>
       ) : (
         <div className="aw-wall mt-6 sm:mt-8">
-          <MarqueeRow label="TopQ alumni" speed={100} direction={-1}>
+          <MarqueeRow label="TOPq Academy alumni" speed={100} direction={-1}>
             {(hidden) =>
               ALUMNI.map((p, i) => (
                 <div role={hidden ? undefined : 'listitem'} key={p.name}>

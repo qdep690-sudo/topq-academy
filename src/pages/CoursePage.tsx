@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  *
- * TopQ Academy - Course landing page (/courses/<slug>)
+ * TOPq Academy - Course landing page (/courses/<slug>)
  * Content lives in src/data/courses.ts. Draft courses (published: false) are
  * only reachable on the dev server, where empty sections show what is still
  * needed; in production they are not routed at all.
@@ -203,7 +203,7 @@ export const CoursePage: React.FC<CoursePageProps> = ({ course, onOpenGuidance }
 
           {/* Internal links */}
           <nav aria-labelledby="explore-title" className="pt-10 border-t hairline">
-            <h2 id="explore-title" className="font-display text-2xl font-bold text-ink">Explore More at TopQ Academy</h2>
+            <h2 id="explore-title" className="font-display text-2xl font-bold text-ink">Explore More at TOPq Academy</h2>
             <ul className="mt-4 flex flex-wrap gap-3">
               <li>
                 <Link href="/genai" className="btn btn-ghost surface-raised !border-0">

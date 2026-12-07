@@ -1,7 +1,7 @@
 ---
 title: How to Build an AI Portfolio as a Fresher
 short_title: Build an AI Portfolio
-seo_title: How to Build an AI Portfolio as a Fresher | TopQ Academy
+seo_title: How to Build an AI Portfolio as a Fresher | TOPq Academy
 seo_description: "How to build an AI portfolio that gets interviews: choosing projects, writing READMEs recruiters read, GitHub and demo tips, and mistakes to avoid."
 excerpt: A strong AI portfolio shows employers what you can do. Here is how to choose projects, present them on GitHub, write READMEs that recruiters read and avoid the mistakes that sink most portfolios.
 category: ai-careers
@@ -9,7 +9,7 @@ tags: [ai portfolio, github, projects, freshers, career guide]
 primary_keyword: AI portfolio for freshers
 secondary_keywords: [machine learning portfolio, ai projects for resume, github portfolio for data science, data science portfolio]
 related_course: generative-ai-agents
-image_alt: "TopQ Academy cover titled ‘How to Build an AI Portfolio as a Fresher’, with a rising career path of milestones ending at a flag"
+image_alt: "TOPq Academy cover titled ‘How to Build an AI Portfolio as a Fresher’, with a rising career path of milestones ending at a flag"
 publish_order: 13
 published_at: 2026-12-04
 ---
@@ -166,4 +166,4 @@ A strong portfolio project often takes two to six weeks of part-time work, inclu
 
 An AI portfolio is your proof of skill as a fresher. Choose three or four projects aligned to your target role, solve real problems with real data, evaluate honestly, deploy your work, write clear READMEs and practise explaining every decision. That combination turns a GitHub link into an interview invitation.
 
-**Build portfolio-ready projects with mentor feedback.** TopQ Academy's courses, including [Generative AI & AI Agents](/courses/generative-ai-agents), are built around hands-on projects such as RAG assistants and AI agents. Our [Placement Desk](/placementdesk) offers resume and GitHub reviews. [Contact us](/contact) to learn more.
+**Build portfolio-ready projects with mentor feedback.** TOPq Academy's courses, including [Generative AI & AI Agents](/courses/generative-ai-agents), are built around hands-on projects such as RAG assistants and AI agents. Our [Placement Desk](/placementdesk) offers resume and GitHub reviews. [Contact us](/contact) to learn more.

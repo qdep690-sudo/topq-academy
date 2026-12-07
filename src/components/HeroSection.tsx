@@ -2,8 +2,8 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  *
- * TopQ Academy - HeroSection Component (Scene 01: the brand reveal)
- *  - Content first: the headline, buttons, stats and the TopQ mark appear at
+ * TOPq Academy - HeroSection Component (Scene 01: the brand reveal)
+ *  - Content first: the headline, buttons, stats and the TOPq Academy mark appear at
  *    once with a soft fade; no intro build-up (no light trail, rings or WELCOME).
  *  - With WebGL the mark is a React Three Fiber scene (cinematic/BrandRevealScene),
  *    started once the page has loaded and the visitor pauses; a static mark
@@ -80,7 +80,7 @@ const RoleRotator: React.FC<{ index: number; prev: number }> = ({ index, prev })
   </span>
 );
 
-/** The TopQ mark (CSS version): shown as it is, fading in with the copy. */
+/** The TOPq Academy mark (CSS version): shown as it is, fading in with the copy. */
 const HeroEmblem: React.FC = () => (
   <div className="hero-emblem" aria-hidden="true">
     <svg viewBox="0 0 100 100" className="he-mark">

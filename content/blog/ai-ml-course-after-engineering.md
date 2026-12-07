@@ -9,7 +9,7 @@ tags: [engineering graduates, machine learning, ai course, career switch, freshe
 primary_keyword: AI and machine learning course after engineering
 secondary_keywords: [ai after btech, machine learning after engineering, career options after engineering, ai for engineering graduates]
 related_course: ai-ml-engineering
-image_alt: "TopQ Academy cover titled ‘Why You Should Learn AI and Machine Learning After Engineering’, with a grid of checklist tiles with orange ticks"
+image_alt: "TOPq Academy cover titled ‘Why You Should Learn AI and Machine Learning After Engineering’, with a grid of checklist tiles with orange ticks"
 publish_order: 40
 published_at: 2026-12-04
 ---
@@ -144,4 +144,4 @@ No. A normal laptop is fine for most learning, and free cloud notebooks such as 
 
 Engineering graduates are well placed to learn AI and machine learning. You already have the mathematical and problem-solving foundation, and your branch gives you domain knowledge that makes AI projects distinctive. Learn the core sequence, build projects connected to your field and choose the learning route (self-study, structured course or master's) that fits your goals.
 
-**Build AI and ML skills after engineering.** TopQ Academy's 12-week [AI & Machine Learning Engineering course](/courses/ai-ml-engineering) covers Python for AI, maths and statistics, machine learning, deep learning and deployment through hands-on projects, in Mysuru and live online. [Speak to a counsellor](/contact) about your background.
+**Build AI and ML skills after engineering.** TOPq Academy's 12-week [AI & Machine Learning Engineering course](/courses/ai-ml-engineering) covers Python for AI, maths and statistics, machine learning, deep learning and deployment through hands-on projects, in Mysuru and live online. [Speak to a counsellor](/contact) about your background.

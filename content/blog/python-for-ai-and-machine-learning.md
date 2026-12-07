@@ -1,7 +1,7 @@
 ---
 title: Python for AI and Machine Learning Beginners
 short_title: Python for AI and ML
-seo_title: Python for AI and Machine Learning Beginners | TopQ Academy
+seo_title: Python for AI and Machine Learning Beginners | TOPq Academy
 seo_description: "Python for AI and machine learning beginners: the core Python to learn, key libraries from NumPy to PyTorch, setup, practice ideas and a study plan."
 excerpt: Python is the language of AI. This beginner's guide covers the Python concepts that matter for machine learning, the libraries to learn in order, a practical setup and a study plan.
 category: data-science
@@ -9,7 +9,7 @@ tags: [python, machine learning, beginners, numpy, pandas]
 primary_keyword: python for AI and machine learning
 secondary_keywords: [python for machine learning beginners, python libraries for ai, learn python for data science, python for ai]
 related_course: ai-ml-engineering
-image_alt: "TopQ Academy cover titled ‘Python for AI and Machine Learning Beginners’, with a scatter plot with an orange trend line"
+image_alt: "TOPq Academy cover titled ‘Python for AI and Machine Learning Beginners’, with a scatter plot with an orange trend line"
 publish_order: 34
 published_at: 2026-12-04
 ---
@@ -179,7 +179,7 @@ Yes. Python is one of the most beginner-friendly languages, and many people from
 
 Python is the foundation of AI and machine learning work. Learn core Python properly, then NumPy, Pandas, visualisation and Scikit-learn in that order, before moving to deep learning and Generative AI libraries. Build small projects at every stage and develop good coding habits from the start.
 
-**Learn Python for AI with structured guidance.** TopQ Academy's 12-week [AI & Machine Learning Engineering course](/courses/ai-ml-engineering) starts with Python programming for AI and uses NumPy, Pandas, Scikit-learn and TensorFlow or PyTorch through hands-on projects. [Contact us](/contact) to learn more.
+**Learn Python for AI with structured guidance.** TOPq Academy's 12-week [AI & Machine Learning Engineering course](/courses/ai-ml-engineering) starts with Python programming for AI and uses NumPy, Pandas, Scikit-learn and TensorFlow or PyTorch through hands-on projects. [Contact us](/contact) to learn more.
 
 ### References
 

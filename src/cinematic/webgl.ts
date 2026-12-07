@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  *
- * TopQ Academy - WebGL capability check
+ * TOPq Academy - WebGL capability check
  * The cinematic 3D scenes only mount when WebGL is available; otherwise the
  * site falls back to its CSS/2D presentation.
  */

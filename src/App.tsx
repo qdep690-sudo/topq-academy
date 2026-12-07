@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  * 
- * TopQ Academy - Main Application Entry
+ * TOPq Academy - Main Application Entry
  * Features full client-side routing (/admin, /dashboard, /genai, /tracks, /curriculum, /aiimpact, /placementdesk, /login, /register),
  * high-performance 3D Mountain ascent engine, Supabase authentication, and Excel export.
  */

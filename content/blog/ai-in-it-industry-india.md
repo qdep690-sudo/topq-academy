@@ -1,7 +1,7 @@
 ---
 title: How AI Is Transforming the IT Industry in India
 short_title: AI in the Indian IT Industry
-seo_title: How AI Is Transforming the IT Industry in India | TopQ Academy
+seo_title: How AI Is Transforming the IT Industry in India | TOPq Academy
 seo_description: How AI is changing India's IT industry: services, software delivery, global capability centres and new roles, and what students should learn to stay relevant.
 excerpt: AI is changing what Indian IT companies sell, how software gets built and which skills freshers need. Here is what is shifting and how to prepare.
 category: generative-ai
@@ -9,7 +9,7 @@ tags: [ai in india, it industry, careers, generative ai]
 primary_keyword: AI in IT industry India
 secondary_keywords: [impact of ai on indian it jobs, ai and it services, future of it jobs india, ai skills for it professionals]
 related_course: generative-ai-agents
-image_alt: "TopQ Academy cover titled ‘How AI Is Transforming the IT Industry in India’, with a neural network diagram with an orange highlighted path"
+image_alt: "TOPq Academy cover titled ‘How AI Is Transforming the IT Industry in India’, with a neural network diagram with an orange highlighted path"
 publish_order: 16
 published_at: 2026-12-04
 ---
@@ -106,7 +106,7 @@ No. Working professionals who add AI skills to their domain and engineering expe
 
 AI is reshaping Indian IT from three directions at once: what clients buy, how software is built and which skills are hired. For students and freshers, that is a real opportunity. Those who combine solid programming with data, machine learning and Generative AI skills, and who can prove it through projects, are well placed for the next decade of the industry.
 
-**Want to build AI skills that IT employers recognise?** TopQ Academy's [Generative AI & AI Agents course](/courses/generative-ai-agents) and [AI & ML Engineering course](/courses/ai-ml-engineering) are project-driven and available online or at our Mysuru campus. Visit our [Placement Desk](/placementdesk) to see how we support your job search, or [contact us](/contact) for guidance.
+**Want to build AI skills that IT employers recognise?** TOPq Academy's [Generative AI & AI Agents course](/courses/generative-ai-agents) and [AI & ML Engineering course](/courses/ai-ml-engineering) are project-driven and available online or at our Mysuru campus. Visit our [Placement Desk](/placementdesk) to see how we support your job search, or [contact us](/contact) for guidance.
 
 ### References
 

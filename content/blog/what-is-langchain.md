@@ -1,7 +1,7 @@
 ---
 title: What Is LangChain and How Does It Work?
 short_title: What Is LangChain?
-seo_title: What Is LangChain and How Does It Work? | TopQ Academy
+seo_title: What Is LangChain and How Does It Work? | TOPq Academy
 seo_description: What LangChain is and how it works: models, prompts, retrievers, tools and agents, with Python examples of a chain, a RAG pipeline and a create_agent agent.
 excerpt: LangChain is an open-source framework for building applications on top of language models. Here is how its building blocks fit together, with short Python examples.
 category: agentic-ai
@@ -9,7 +9,7 @@ tags: [langchain, python, llm, rag, ai agents]
 primary_keyword: what is langchain
 secondary_keywords: [langchain tutorial, langchain python, langchain create_agent, langchain rag]
 related_course: generative-ai-agents
-image_alt: "TopQ Academy cover titled ‘What Is LangChain and How Does It Work?’, with an orange agent hub linked to surrounding tool nodes"
+image_alt: "TOPq Academy cover titled ‘What Is LangChain and How Does It Work?’, with an orange agent hub linked to surrounding tool nodes"
 publish_order: 22
 published_at: 2026-12-04
 ---
@@ -88,7 +88,7 @@ from langchain.tools import tool
 
 @tool
 def get_course_duration(course: str) -> str:
-    """Return the duration of a TopQ Academy course."""
+    """Return the duration of a TOPq Academy course."""
     return "12 weeks (3 months)"
 
 agent = create_agent(
@@ -174,7 +174,7 @@ Many teams run LangChain and LangGraph in production. The 1.0 releases focused o
 
 LangChain gives you standard building blocks (models, prompts, loaders, vector stores, retrievers, tools and agents) so you can build LLM applications without reinventing the plumbing. Learn the raw concepts first, then use LangChain to build faster, and move to LangGraph when your workflows need precise control.
 
-**Learn LangChain on real projects.** TopQ Academy's [Generative AI & AI Agents course](/courses/generative-ai-agents) uses Python and LangChain to build RAG assistants and AI agents. [Get in touch](/contact) to join a batch online or in Mysuru.
+**Learn LangChain on real projects.** TOPq Academy's [Generative AI & AI Agents course](/courses/generative-ai-agents) uses Python and LangChain to build RAG assistants and AI agents. [Get in touch](/contact) to join a batch online or in Mysuru.
 
 ### References
 

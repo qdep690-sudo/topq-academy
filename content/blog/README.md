@@ -1,4 +1,4 @@
-# TopQ Academy blog content
+# TOPq Academy blog content
 
 This folder **is** the blog. Each `<slug>.md` file is one article, published at `/blog/<slug>`. There is no database: the build reads these files, prerenders every published article and writes the sitemap. To add, edit or remove an article, change the files here and redeploy.
 

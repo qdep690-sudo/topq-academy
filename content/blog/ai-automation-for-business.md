@@ -1,7 +1,7 @@
 ---
 title: "AI Automation: How Businesses Are Using AI to Save Time"
 short_title: AI Automation for Business
-seo_title: "AI Automation for Business: Real Uses & Examples | TopQ Academy"
+seo_title: "AI Automation for Business: Real Uses & Examples | TOPq Academy"
 seo_description: How businesses use AI automation to save time, from document processing and support to sales and reporting, how it differs from RPA, and how to start a project.
 excerpt: AI automation handles the messy, unstructured work that rule-based automation could not. Here is where businesses are using it, how it works and how to start.
 category: generative-ai
@@ -9,7 +9,7 @@ tags: [ai automation, business, rpa, generative ai, workflow]
 primary_keyword: AI automation for business
 secondary_keywords: [ai automation examples, ai vs rpa, business process automation with ai, ai workflow automation]
 related_course: generative-ai-agents
-image_alt: "TopQ Academy cover titled ‘AI Automation: How Businesses Are Using AI to Save Time’, with a neural network diagram with an orange highlighted path"
+image_alt: "TOPq Academy cover titled ‘AI Automation: How Businesses Are Using AI to Save Time’, with a neural network diagram with an orange highlighted path"
 publish_order: 11
 published_at: 2026-12-04
 ---
@@ -133,4 +133,4 @@ Take a pile of sample documents, such as receipts, resumes or emails, and build 
 
 AI automation takes on the unstructured, judgement-heavy work that older automation could not touch: reading documents, understanding requests and drafting responses. Done well, it combines AI with validation, human review and solid engineering. That combination is exactly the skill set businesses are looking for.
 
-**Learn to build AI automation and agents hands-on.** TopQ Academy's [Generative AI & AI Agents course](/courses/generative-ai-agents) includes a project building an AI agent for automated workflows. [Talk to us](/contact) about the next batch, online or at our Mysuru campus.
+**Learn to build AI automation and agents hands-on.** TOPq Academy's [Generative AI & AI Agents course](/courses/generative-ai-agents) includes a project building an AI agent for automated workflows. [Talk to us](/contact) about the next batch, online or at our Mysuru campus.

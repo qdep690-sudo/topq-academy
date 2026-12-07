@@ -2,8 +2,8 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  *
- * TopQ Academy - IndustryInsights Component (#ai-impact)
- * "TopQ Intelligence": the AI job-market research section, laid out as an
+ * TOPq Academy - IndustryInsights Component (#ai-impact)
+ * "TOPq Academy Intelligence": the AI job-market research section, laid out as an
  * editorial research publication.
  * - Masthead + oversized editorial introduction
  * - Research statistics as report-style metric blocks with count-up figures
@@ -202,7 +202,7 @@ export const IndustryInsights: React.FC<IndustryInsightsProps> = ({ onCta }) => 
           className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1 border-b-2 border-[var(--ink)] pb-3 font-mono text-[10.5px] uppercase tracking-[0.22em]"
         >
           <span className="font-bold text-ink">
-            TopQ <span className="text-accent">Intelligence</span>
+            TOPq Academy <span className="text-accent">Intelligence</span>
           </span>
           <span className="text-ink-muted">AI Job Market &amp; Industry Research</span>
         </Reveal>

@@ -2,10 +2,10 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  *
- * TopQ Academy - certification showcase.
+ * TOPq Academy - certification showcase.
  * Sample certificate artwork (one per provider) shown in the Certifications
  * section. These certifications are awarded by the providers themselves;
- * TopQ Academy offers preparation pathways only.
+ * TOPq Academy offers preparation pathways only.
  *
  * Images live in /public/assets/certificates (WebP, trimmed, max 1000px).
  */

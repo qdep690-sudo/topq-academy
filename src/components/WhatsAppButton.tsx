@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  *
- * TopQ Academy - WhatsAppButton Component
+ * TOPq Academy - WhatsAppButton Component
  * Polished floating action cluster:
  * - Official WhatsApp glyph on a brand-green (#25D366) circular FAB
  * - Opens WhatsApp directly (no hover card)
@@ -39,7 +39,7 @@ export const WhatsAppButton: React.FC = () => {
   };
 
   const whatsappUrl = `${WHATSAPP_URL}?text=${encodeURIComponent(
-    'Hi TopQ Academy, I would like to enquire about the Gen AI & Multi-Agent engineering cohorts in Mysore & Online.'
+    'Hi TOPq Academy, I would like to enquire about the Gen AI & Multi-Agent engineering cohorts in Mysore & Online.'
   )}`;
 
   return (
@@ -74,7 +74,7 @@ export const WhatsAppButton: React.FC = () => {
           href={whatsappUrl}
           target="_blank"
           rel="noopener noreferrer"
-          aria-label={`Chat on WhatsApp with TopQ Academy (${PHONE_DISPLAY})`}
+          aria-label={`Chat on WhatsApp with TOPq Academy (${PHONE_DISPLAY})`}
           // title={`Chat on WhatsApp (${PHONE_DISPLAY})`}
           className="relative flex items-center justify-center w-14 h-14 rounded-full text-white shadow-[0_8px_28px_-6px_rgba(37,211,102,0.55)] transition-transform duration-300 hover:scale-[1.07] active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#25D366] focus-visible:ring-offset-2 cursor-pointer"
           style={{ background: 'linear-gradient(145deg, #2BE06E 0%, #25D366 45%, #1DAE54 100%)' }}

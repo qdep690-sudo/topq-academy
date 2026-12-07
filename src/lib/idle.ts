@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  *
- * TopQ Academy - deferred work
+ * TOPq Academy - deferred work
  * Runs non-essential work (the 3D hero scene, smooth scrolling, route
  * prefetching) only after the page has loaded and the main thread is idle,
  * so it never competes with the first paint of the page's text.

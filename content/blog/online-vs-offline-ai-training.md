@@ -9,7 +9,7 @@ tags: [online learning, classroom training, ai course, hybrid learning, students
 primary_keyword: online vs offline AI training
 secondary_keywords: [online ai course vs classroom, live online ai training, offline ai classes, hybrid ai course]
 related_course: generative-ai-agents
-image_alt: "TopQ Academy cover titled ‘Online vs Offline AI Training: Which Is Better?’, with a grid of checklist tiles with orange ticks"
+image_alt: "TOPq Academy cover titled ‘Online vs Offline AI Training: Which Is Better?’, with a grid of checklist tiles with orange ticks"
 publish_order: 25
 published_at: 2026-12-04
 ---
@@ -165,4 +165,4 @@ It can be for highly self-driven learners who build strong projects independentl
 
 Classroom training offers structure, immediate help and peer learning; live online training offers flexibility with real-time interaction; recorded courses offer maximum flexibility but little support; hybrid formats combine strengths. Choose based on your discipline, location, schedule and experience, and prioritise hands-on coding and feedback whichever format you pick.
 
-**Choose the format that suits you.** TopQ Academy's 12-week pathways, including [Generative AI & AI Agents](/courses/generative-ai-agents), run as classroom batches at our Saraswathipuram, Mysuru campus and as live interactive online batches. [Contact us](/contact) to discuss which suits your schedule.
+**Choose the format that suits you.** TOPq Academy's 12-week pathways, including [Generative AI & AI Agents](/courses/generative-ai-agents), run as classroom batches at our Saraswathipuram, Mysuru campus and as live interactive online batches. [Contact us](/contact) to discuss which suits your schedule.

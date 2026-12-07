@@ -1,7 +1,7 @@
 ---
 title: "LangGraph Explained: Building Advanced AI Agent Workflows"
 short_title: LangGraph Explained
-seo_title: "LangGraph Explained: Build AI Agent Workflows | TopQ Academy"
+seo_title: "LangGraph Explained: Build AI Agent Workflows | TOPq Academy"
 seo_description: "LangGraph explained with a Python example: state, nodes, edges, conditional routing, checkpoints and human-in-the-loop for reliable AI agent workflows."
 excerpt: LangGraph lets you build AI agents as graphs of steps with shared state, so you control exactly how they branch, retry, pause for approval and resume. Here is how it works.
 category: agentic-ai
@@ -9,7 +9,7 @@ tags: [langgraph, ai agents, python, workflows, langchain]
 primary_keyword: langgraph tutorial
 secondary_keywords: [langgraph explained, langgraph python, langgraph state graph, human in the loop ai agent]
 related_course: generative-ai-agents
-image_alt: "TopQ Academy cover titled ‘LangGraph Explained: Building Advanced AI Agent Workflows’, with an orange agent hub linked to surrounding tool nodes"
+image_alt: "TOPq Academy cover titled ‘LangGraph Explained: Building Advanced AI Agent Workflows’, with an orange agent hub linked to surrounding tool nodes"
 publish_order: 17
 published_at: 2026-12-04
 ---
@@ -199,7 +199,7 @@ If you understand functions, dictionaries and the basic agent loop, the core con
 
 LangGraph turns AI agents from opaque loops into explicit, inspectable workflows. With shared state, nodes, conditional edges, checkpointers and interrupts, you can build agents that branch sensibly, remember context, pause for human approval and resume safely, which is what real business processes require.
 
-**Build stateful agent workflows with mentors.** TopQ Academy's [Generative AI & AI Agents course](/courses/generative-ai-agents) covers AI agents, multi-agent systems and workflow automation in Python. [Speak to us](/contact) about joining online or at our Mysuru campus.
+**Build stateful agent workflows with mentors.** TOPq Academy's [Generative AI & AI Agents course](/courses/generative-ai-agents) covers AI agents, multi-agent systems and workflow automation in Python. [Speak to us](/contact) about joining online or at our Mysuru campus.
 
 ### References
 

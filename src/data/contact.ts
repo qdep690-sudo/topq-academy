@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  *
- * TopQ Academy - contact details (footer, prerendered HTML, structured data)
+ * TOPq Academy - contact details (footer, prerendered HTML, structured data)
  * Plain data (no JSX/React) so the build-time prerender script can import it.
  */
 
@@ -26,7 +26,7 @@ export const EMAIL = 'topqacademy@gmail.com';
 
 /** Social profiles (footer icons + Organization sameAs). Leave '' to hide. */
 export const INSTAGRAM_URL = 'https://www.instagram.com/topq_academy/';
-/** TODO: TopQ's Facebook page URL; the footer shows the Facebook icon once this is set. */
+/** TODO: TOPq Academy's Facebook page URL; the footer shows the Facebook icon once this is set. */
 export const FACEBOOK_URL = '';
 
 /** One-line description of the academy (footer, prerendered HTML). */

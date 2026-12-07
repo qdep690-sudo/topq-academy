@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  *
- * TopQ Academy - CourseTracks Component
+ * TOPq Academy - CourseTracks Component
  * "Three routes to the summit": the learning pathways as route cards, each
  * with a mountain profile whose trail draws in as the route arrives.
  * - Desktop (lg+): the routes pin and travel sideways with scroll (reverses

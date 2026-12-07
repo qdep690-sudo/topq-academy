@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  *
- * TopQ Academy - CurriculumSection Component
+ * TOPq Academy - CurriculumSection Component
  * 16-week syllabus as a sticky-rail timeline: a pinned summary column on
  * desktop and expandable module entries along a vertical ascent line.
  */

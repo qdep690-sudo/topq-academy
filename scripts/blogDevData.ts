@@ -1,5 +1,5 @@
 /**
- * TopQ Academy - blog data on the dev server.
+ * TOPq Academy - blog data on the dev server.
  *
  * The production build writes /blog-data/index.json and
  * /blog-data/posts/<slug>.json (scripts/prerender.ts). On `npm run dev`

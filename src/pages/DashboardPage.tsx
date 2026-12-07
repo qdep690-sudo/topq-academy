@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  * 
- * TopQ Academy - Student Dashboard Page (/dashboard)
+ * TOPq Academy - Student Dashboard Page (/dashboard)
  * Shows enrolled courses, learning progression, syllabus downloads, and cohort info.
  */
 

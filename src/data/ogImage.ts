@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  *
- * TopQ Academy - social preview (Open Graph / Twitter) image type.
+ * TOPq Academy - social preview (Open Graph / Twitter) image type.
  * Plain data (no JSX/React) so the build-time prerender script can import it.
  *
  * To give a course or blog post its own preview, add a real 1200x630 image

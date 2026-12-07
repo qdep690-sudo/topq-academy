@@ -2,8 +2,8 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  *
- * TopQ Academy - CoreFeatures Component
- * "Why TopQ" rendered as an asymmetric bento grid with oversized
+ * TOPq Academy - CoreFeatures Component
+ * "Why TOPq Academy" rendered as an asymmetric bento grid with oversized
  * index numerals and gold stat chips. The 100% Placement Assistance card
  * is highlighted as an inverted, glowing panel.
  */
@@ -62,7 +62,7 @@ export const CoreFeatures: React.FC = () => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section header */}
         <Reveal className="max-w-2xl space-y-4 mb-12 sm:mb-16 text-left">
-          <div className="eyebrow">Why TopQ Academy</div>
+          <div className="eyebrow">Why TOPq Academy</div>
           <h2 className="font-display text-4xl sm:text-5xl font-bold text-ink tracking-tight leading-[1.05]">
             Core Program Features
           </h2>

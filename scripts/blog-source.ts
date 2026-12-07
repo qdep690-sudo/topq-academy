@@ -1,5 +1,5 @@
 /**
- * TopQ Academy - blog data for the build and the dev server.
+ * TOPq Academy - blog data for the build and the dev server.
  *
  * The articles are Markdown files in content/blog (no database). The build
  * prerenders every published post; add, edit or remove a file and redeploy.
@@ -105,7 +105,7 @@ export function localToRow(p: LocalPost): BlogPostRow {
     secondary_keywords: list(p.meta.secondary_keywords),
     featured_image: str(p.meta.image) ?? `/blog/covers/${slug}.jpg`,
     featured_image_alt: str(p.meta.image_alt),
-    author_name: str(p.meta.author) ?? 'TopQ Academy',
+    author_name: str(p.meta.author) ?? 'TOPq Academy',
     related_course: str(p.meta.related_course),
     is_featured: p.meta.featured === true,
     is_trending: p.meta.trending === true,

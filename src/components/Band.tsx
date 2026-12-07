@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  *
- * TopQ Academy - Band Component
+ * TOPq Academy - Band Component
  * Full-width rounded "canvas band" that floats above the 3D mountain
  * scene. Pages group sections inside bands, leaving gaps between them
  * where the mountain remains visible.

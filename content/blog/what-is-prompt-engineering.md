@@ -1,7 +1,7 @@
 ---
 title: "What Is Prompt Engineering? Skills, Examples and Career Opportunities"
 short_title: What Is Prompt Engineering?
-seo_title: "What Is Prompt Engineering? Skills & Examples | TopQ Academy"
+seo_title: "What Is Prompt Engineering? Skills & Examples | TOPq Academy"
 seo_description: "Prompt engineering explained with examples: zero-shot, few-shot, structured output and chain-of-thought prompts, key skills and related careers."
 excerpt: Prompt engineering is the craft of instructing language models so they produce reliable, useful output. Here are the core techniques, with examples you can try today.
 category: generative-ai
@@ -9,7 +9,7 @@ tags: [prompt engineering, llm, generative ai, chatgpt]
 primary_keyword: what is prompt engineering
 secondary_keywords: [prompt engineering examples, prompt engineering techniques, few-shot prompting, prompt engineering career]
 related_course: generative-ai-agents
-image_alt: "TopQ Academy cover titled ‘What Is Prompt Engineering? Skills, Examples and Career Opportunities’, with a neural network diagram with an orange highlighted path"
+image_alt: "TOPq Academy cover titled ‘What Is Prompt Engineering? Skills, Examples and Career Opportunities’, with a neural network diagram with an orange highlighted path"
 trending: true
 publish_order: 36
 published_at: 2026-12-04
@@ -157,7 +157,7 @@ Pick a real task, such as summarising your lecture notes or extracting data from
 
 Prompt engineering is the discipline of telling a language model exactly what you need, with the right context, examples and format, then testing until the results are reliable. On its own it is a useful skill; combined with programming, RAG and agents, it is a core part of building Generative AI applications.
 
-**Want to learn prompt engineering as part of real AI development?** TopQ Academy's [Generative AI & AI Agents course](/courses/generative-ai-agents) includes prompt engineering and LLM APIs alongside RAG, vector databases and agents. [Ask our counsellors](/contact) about batches online or in Mysuru.
+**Want to learn prompt engineering as part of real AI development?** TOPq Academy's [Generative AI & AI Agents course](/courses/generative-ai-agents) includes prompt engineering and LLM APIs alongside RAG, vector databases and agents. [Ask our counsellors](/contact) about batches online or in Mysuru.
 
 ### References
 

@@ -1,7 +1,7 @@
 ---
 title: "Data Science vs Data Analytics vs Data Engineering: Which Should You Choose?"
 short_title: Data Science vs Analytics vs Engineering
-seo_title: "Data Science vs Data Analytics vs Data Engineering | TopQ Academy"
+seo_title: "Data Science vs Data Analytics vs Data Engineering | TOPq Academy"
 seo_description: "Data science vs data analytics vs data engineering: what each role does, skills and tools, how they work together and how to choose your path."
 excerpt: Data analysts explain what happened, data scientists predict what will happen, and data engineers make the data available. Here is how the three roles differ and how to choose between them.
 category: data-science
@@ -9,7 +9,7 @@ tags: [data science, data analytics, data engineering, careers, comparison]
 primary_keyword: data science vs data analytics vs data engineering
 secondary_keywords: [data science vs data engineering, data analyst vs data scientist, data engineer vs data analyst, data career paths]
 related_course: data-science-data-engineering
-image_alt: "TopQ Academy cover titled ‘Data Science vs Data Analytics vs Data Engineering: Which Should You Choose?’, with a scatter plot with an orange trend line"
+image_alt: "TOPq Academy cover titled ‘Data Science vs Data Analytics vs Data Engineering: Which Should You Choose?’, with a scatter plot with an orange trend line"
 publish_order: 4
 published_at: 2026-11-21
 updated_at: 2026-12-04
@@ -169,4 +169,4 @@ Yes. AI systems depend on well-organised, reliable data, so the need for people 
 
 Data analysts explain what happened, data scientists predict and recommend, and data engineers make reliable data available to both. They share a foundation of Python, SQL and data thinking, but differ in focus, tools and daily work. Choose based on the kind of problems you enjoy, build a project in that direction, and remember that moving between the roles later is common.
 
-**Learn data science and data engineering together.** TopQ Academy's 12-week [Data Science & Data Engineering course](/courses/data-science-data-engineering) covers Python for data analysis, SQL, data cleaning, exploratory analysis, visualisation and dashboards, ETL pipelines and data warehousing, with projects such as an end-to-end analytics dashboard and an ETL pipeline. [Talk to a counsellor](/contact) to see which path suits you.
+**Learn data science and data engineering together.** TOPq Academy's 12-week [Data Science & Data Engineering course](/courses/data-science-data-engineering) covers Python for data analysis, SQL, data cleaning, exploratory analysis, visualisation and dashboards, ETL pipelines and data warehousing, with projects such as an end-to-end analytics dashboard and an ETL pipeline. [Talk to a counsellor](/contact) to see which path suits you.

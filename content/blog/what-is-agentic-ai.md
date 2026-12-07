@@ -1,7 +1,7 @@
 ---
 title: "What Is Agentic AI? A Beginner's Guide to Autonomous AI Systems"
 short_title: What Is Agentic AI?
-seo_title: "What Is Agentic AI? Beginner's Guide to Autonomous AI | TopQ"
+seo_title: "What Is Agentic AI? Beginner's Guide to Autonomous AI | TOPq Academy"
 seo_description: Agentic AI explained for beginners: how autonomous AI systems plan, use tools and act toward goals, levels of autonomy, real examples, risks and how to start.
 excerpt: Agentic AI describes systems that pursue a goal with some independence, planning steps, using tools and checking results. Here is what that means and how it works.
 category: agentic-ai
@@ -9,7 +9,7 @@ tags: [agentic ai, ai agents, autonomous ai, llm, langgraph]
 primary_keyword: what is agentic AI
 secondary_keywords: [agentic ai explained, autonomous ai systems, agentic ai examples, agentic ai tutorial]
 related_course: generative-ai-agents
-image_alt: "TopQ Academy cover titled ‘What Is Agentic AI? A Beginner's Guide to Autonomous AI Systems’, with an orange agent hub linked to surrounding tool nodes"
+image_alt: "TOPq Academy cover titled ‘What Is Agentic AI? A Beginner's Guide to Autonomous AI Systems’, with an orange agent hub linked to surrounding tool nodes"
 featured: true
 publish_order: 47
 published_at: 2026-12-04
@@ -134,7 +134,7 @@ You can build working agents with Python, LLM APIs and a framework. Understandin
 
 Agentic AI moves AI from answering to acting: planning steps, calling tools, checking results and adapting toward a goal. The technology is real and useful, but the best systems are carefully bounded, observable and evaluated, with humans approving what matters.
 
-**Learn to build AI agents step by step.** TopQ Academy's [Generative AI & AI Agents course](/courses/generative-ai-agents) covers tool calling, memory, multi-agent systems and workflow automation, with a hands-on agent project. [Talk to our team](/contact) about batches online or in Mysuru.
+**Learn to build AI agents step by step.** TOPq Academy's [Generative AI & AI Agents course](/courses/generative-ai-agents) covers tool calling, memory, multi-agent systems and workflow automation, with a hands-on agent project. [Talk to our team](/contact) about batches online or in Mysuru.
 
 ### References
 

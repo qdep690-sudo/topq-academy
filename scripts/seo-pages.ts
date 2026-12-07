@@ -1,5 +1,5 @@
 /**
- * TopQ Academy - static HTML content for prerendered public pages.
+ * TOPq Academy - static HTML content for prerendered public pages.
  *
  * This mirrors the text the React pages render (headings, intro copy,
  * pathways, FAQs, contact details) so crawlers that don't run JavaScript
@@ -74,7 +74,7 @@ function nav(): string {
     li(link('/placementdesk')),
     li(link('/aiimpact', 'AI Job Market Research')),
     li(link(BLOG_INDEX.path, 'Blog & Career Guides')),
-    li(link(ABOUT.path, 'About TopQ Academy')),
+    li(link(ABOUT.path, 'About TOPq Academy')),
     li(link(CONTACT.path, 'Contact Us')),
   ].join('');
   return `<nav aria-label="Main"><ul>${items}</ul></nav>`;
@@ -141,7 +141,7 @@ const ecosystem = () => section('Enterprise Ecosystem We Prepare You For');
 // TopQAdvantage: heading plus the links under it (the page being viewed is left out)
 const advantage = (current: string) =>
   section(
-    'The TopQ Advantage',
+    'The TOPq Academy Advantage',
     `<p>${ADVANTAGE_LINKS.filter((l) => l.href !== current)
       .map((l) => link(l.href, l.label))
       .filter(Boolean)
@@ -207,7 +207,7 @@ const coursesHubPage = () =>
     .join('') +
   section('Which Course Fits You?', p('All pathways run for 12 weeks, online or at our Mysore campus. Ask a mentor for a free 1-on-1 call to choose.')) +
   `<p><a href="/blog/ai-engineer-vs-ml-engineer-vs-data-scientist">AI Engineer vs ML Engineer vs Data Scientist</a> · <a href="/blog/data-science-vs-data-engineering">Data Science vs Data Analytics vs Data Engineering</a></p>` +
-  `<p><a href="/genai">Generative AI &amp; Multi-Agent Engineering</a> · <a href="/placementdesk">Placement Desk</a> · <a href="${ABOUT.path}">About TopQ</a></p>`;
+  `<p><a href="/genai">Generative AI &amp; Multi-Agent Engineering</a> · <a href="/placementdesk">Placement Desk</a> · <a href="${ABOUT.path}">About TOPq Academy</a></p>`;
 
 // AdmissionsPage / TrainersPage: only rendered once published (routes.ts keeps drafts out)
 const admissionsPage = () =>
@@ -285,7 +285,7 @@ function coursePage(c: Course): string {
 // LegalPage (src/pages/LegalPage.tsx) - same sections, same order
 function legalPage(l: LegalPage): string {
   return (
-    hero(l.lastUpdated ? `Last updated · ${l.lastUpdated}` : 'TopQ Academy · Legal', `${l.titleLine1} ${l.titleLine2}`, l.intro) +
+    hero(l.lastUpdated ? `Last updated · ${l.lastUpdated}` : 'TOPq Academy · Legal', `${l.titleLine1} ${l.titleLine2}`, l.intro) +
     l.sections
       .map((s) =>
         section(
@@ -321,7 +321,7 @@ const topicLinks = () =>
 // BlogIndexPage (src/pages/BlogPage.tsx): every published post is linked here
 function blogIndex(): string {
   return (
-    hero('TopQ Academy · Blog', `${BLOG_INDEX.titleLine1} ${BLOG_INDEX.titleLine2}`, BLOG_INDEX.intro) +
+    hero('TOPq Academy · Blog', `${BLOG_INDEX.titleLine1} ${BLOG_INDEX.titleLine2}`, BLOG_INDEX.intro) +
     topicLinks() +
     blog.summaries.map((b) => postCard(b)).join('')
   );
@@ -330,7 +330,7 @@ function blogIndex(): string {
 // BlogCategoryPage
 function blogCategory(c: BlogCategory): string {
   return (
-    hero('TopQ Academy Blog · Topic', `${c.name} Articles & Guides`, c.description) +
+    hero('TOPq Academy Blog · Topic', `${c.name} Articles & Guides`, c.description) +
     topicLinks() +
     blog.summaries
       .filter((b) => b.category === c.slug)
@@ -357,7 +357,7 @@ function blogPost(b: BlogPost): string {
     (c ? `<p><a href="${coursePath(c)}">Explore the ${esc(c.shortName)} course</a></p>` : '') +
     '</article>' +
     (related.length ? section('Related articles', related.map((r) => postCard(r, 'h3')).join('')) : '') +
-    `<p><a href="${BLOG_INDEX.path}">More articles on the TopQ Academy blog</a></p>`
+    `<p><a href="${BLOG_INDEX.path}">More articles on the TOPq Academy blog</a></p>`
   );
 }
 

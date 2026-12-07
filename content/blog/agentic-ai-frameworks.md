@@ -1,7 +1,7 @@
 ---
 title: Top Agentic AI Frameworks Developers Should Know in 2026
 short_title: Agentic AI Frameworks 2026
-seo_title: Top Agentic AI Frameworks to Know in 2026 | TopQ Academy
+seo_title: Top Agentic AI Frameworks to Know in 2026 | TOPq Academy
 seo_description: "The agentic AI frameworks to know in 2026, including LangGraph, OpenAI Agents SDK, Microsoft Agent Framework, Google ADK and CrewAI, and how to choose one."
 excerpt: There are now many frameworks for building AI agents. Here is what the major ones are good at, how they differ, and how to choose one for your project.
 category: agentic-ai
@@ -9,7 +9,7 @@ tags: [agentic ai, ai agent frameworks, langgraph, crewai, mcp]
 primary_keyword: agentic AI frameworks
 secondary_keywords: [best ai agent frameworks, langgraph vs crewai, openai agents sdk, microsoft agent framework, google adk]
 related_course: generative-ai-agents
-image_alt: "TopQ Academy cover titled ‘Top Agentic AI Frameworks Developers Should Know in 2026’, with an orange agent hub linked to surrounding tool nodes"
+image_alt: "TOPq Academy cover titled ‘Top Agentic AI Frameworks Developers Should Know in 2026’, with an orange agent hub linked to surrounding tool nodes"
 publish_order: 27
 published_at: 2026-12-04
 ---
@@ -155,7 +155,7 @@ Not always. Simple agents can be built with a provider SDK and a short loop. Fra
 
 Agent frameworks all automate the same core loop, but they differ in control, ecosystem and how they handle state and multiple agents. Learn the fundamentals by hand, master one flexible framework such as LangGraph, understand MCP, and you will be able to pick up any other framework quickly.
 
-**Build agents with expert guidance.** TopQ Academy's [Generative AI & AI Agents course](/courses/generative-ai-agents) uses Python and LangChain to teach tool calling, memory, multi-agent systems and workflow automation. [Talk to a counsellor](/contact) about the next batch.
+**Build agents with expert guidance.** TOPq Academy's [Generative AI & AI Agents course](/courses/generative-ai-agents) uses Python and LangChain to teach tool calling, memory, multi-agent systems and workflow automation. [Talk to a counsellor](/contact) about the next batch.
 
 ### References
 

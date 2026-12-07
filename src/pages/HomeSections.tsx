@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  *
- * TopQ Academy - homepage sections below the hero (loaded as their own chunk)
+ * TOPq Academy - homepage sections below the hero (loaded as their own chunk)
  * Rounded content bands with mountain "breather" gaps between them.
  */
 
@@ -60,7 +60,7 @@ export const HomeSections: React.FC<{ onOpenGuidance: (trackName?: string) => vo
 
     <MountainGap />
 
-    {/* Band 3b: The TopQ Advantage (stats + career advantages) */}
+    {/* Band 3b: The TOPq Academy Advantage (stats + career advantages) */}
     <Band>
       <TopQAdvantage />
     </Band>

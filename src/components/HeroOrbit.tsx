@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  *
- * TopQ Academy - HeroOrbit Component
+ * TOPq Academy - HeroOrbit Component
  * The hero's technology layer:
  *  - Two tilted elliptical orbits of real tech logos around the headline.
  *    Depth is faked from the orbit angle: cards on the far side shrink, blur

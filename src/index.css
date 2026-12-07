@@ -10,7 +10,7 @@
 }
 
 /* ==========================================================================
-   TopQ "Ascent" Design System
+   TOPq Academy "Ascent" Design System
    Ink & Paper surfaces · Iris + Glacier accent pair · Editorial typography
    ========================================================================== */
 
@@ -2415,8 +2415,9 @@
 
 /*
  * The writing page: lines draw left to right, one after another, then rest.
- * Each line is a bar sliding through a clipped slot (in → drawn → out the far
- * side), positioned to match the page's 20-unit grid; the nib is a dot.
+ * Each line is a full-size copy of the 20-unit page holding just that stroke;
+ * it slides through a clip around the line (hidden left → drawn → out right),
+ * so only transforms animate. Clip insets and travel are in units/20.
  */
 .nb-write {
   position: relative;
@@ -2424,47 +2425,39 @@
   flex-shrink: 0;
 }
 .nb-write svg { display: block; width: 100%; height: 100%; }
-.nb-slot {
-  position: absolute;
-  left: 34%;
-  width: 34.5%;
-  height: 7%;
-  border-radius: 999px;
-  overflow: hidden;
-}
-.nb-slot-1 { top: 42.75%; }
-.nb-slot-2 { top: 56.5%; }
-.nb-slot-3 { top: 70.25%; width: 23.25%; }
+.nb-lane { position: absolute; inset: 0; }
+.nb-lane-1 { clip-path: inset(41.5% 31% 49% 33.5%); }
+.nb-lane-2 { clip-path: inset(55.25% 31% 35.25% 33.5%); }
+.nb-lane-3 { clip-path: inset(69% 42.25% 21.5% 33.5%); }
 .nb-line {
-  display: block;
-  width: 100%;
-  height: 100%;
-  border-radius: inherit;
-  background: currentColor;
-  transform: translateX(-101%);
+  transform: translateX(-35.5%);
   animation: nb-write 3.6s cubic-bezier(0.65, 0, 0.35, 1) infinite;
 }
-.nb-slot-2 .nb-line { animation-delay: 0.35s; }
-.nb-slot-3 .nb-line { animation-delay: 0.7s; }
+.nb-lane-2 .nb-line { animation-delay: 0.35s; }
+.nb-lane-3 .nb-line {
+  transform: translateX(-24.25%);
+  animation-name: nb-write-short;
+  animation-delay: 0.7s;
+}
 .nb-nib {
   position: absolute;
-  left: 57.25%;
-  top: 69%;
-  width: 9.5%;
-  height: 9.5%;
-  border-radius: 50%;
-  background: var(--brand);
+  inset: 0;
+  fill: var(--brand);
   opacity: 0;
   animation: nb-nib 3.6s ease infinite;
 }
 @keyframes nb-write {
-  0% { transform: translateX(-101%); }
+  0% { transform: translateX(-35.5%); }
   22%, 78% { transform: translateX(0); }
-  92%, 100% { transform: translateX(101%); }
+  92%, 100% { transform: translateX(35.5%); }
+}
+@keyframes nb-write-short {
+  0% { transform: translateX(-24.25%); }
+  22%, 78% { transform: translateX(0); }
+  92%, 100% { transform: translateX(24.25%); }
 }
 @keyframes nb-nib {
-  /* -3 units of the 20-unit page: 158% of the 1.9-unit dot */
-  0%, 30% { opacity: 0; transform: translateX(-158%); }
+  0%, 30% { opacity: 0; transform: translateX(-15%); }
   42%, 70% { opacity: 1; transform: none; }
   55% { opacity: 0.3; }
   85%, 100% { opacity: 0; }
@@ -2666,7 +2659,7 @@
   color: var(--brand-ink);
   background: linear-gradient(135deg, var(--brand), var(--accent-2));
 }
-.nb-card-icon .nb-nib { background: var(--brand-ink); }
+.nb-card-icon .nb-nib { fill: var(--brand-ink); }
 .nb-card-list { padding: 0 0.35rem 0.35rem; display: grid; gap: 0.3rem; }
 .nb-card-item {
   display: grid;
@@ -2689,11 +2682,11 @@
   .nb-all,
   .nb-card-list > li,
   .nb-caret { animation: none; }
-  .nb-line { animation: none; transform: none; }
+  .nb-lane .nb-line { animation: none; transform: none; }
   .nb-nib { animation: none; opacity: 0; }
 }
 
-/* static TopQ mark in the hero until the 3D one has rendered (HeroSection), then a crossfade */
+/* static TOPq Academy mark in the hero until the 3D one has rendered (HeroSection), then a crossfade */
 .hero-logo-ph {
   width: 100%;
   height: 100%;

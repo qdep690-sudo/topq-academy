@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  *
- * TopQ Academy - Blog entry in the navigation
+ * TOPq Academy - Blog entry in the navigation
  *  - <NavBlogDesktop />: a pill with a slowly orbiting gradient border and a
  *    "page being written" icon. Hover or focus opens a preview of the latest
  *    guides, whose rows cascade in one after another.
@@ -39,21 +39,30 @@ function useLatest(active: boolean, n: number): { posts: BlogSummary[]; cats: Bl
 
 /**
  * A page whose three lines write themselves, then a pen-tip dot blinks.
- * The page outline is SVG; the lines and the nib are HTML bars that slide
- * through clipped slots (transform/opacity only), so the endless loop runs on
- * the compositor. Animating the SVG strokes (stroke-dashoffset) restyled and
- * repainted the navbar on every frame, on every page.
+ * Each line is its own full-size SVG layer that slides sideways through a
+ * clip around the line (in → drawn → out the far side); the nib is another
+ * layer. Moving a whole <svg> box is a transform the compositor runs, and the
+ * strokes render exactly as before. Animating the strokes themselves
+ * (stroke-dashoffset) restyled and repainted the navbar on every frame, on
+ * every page.
  */
+const LINES = ['M7.5 9.25h5.5', 'M7.5 12h5.5', 'M7.5 14.75h3.25'];
 export const WritingIcon: React.FC<{ className?: string }> = ({ className = '' }) => (
   <span aria-hidden="true" className={`nb-write ${className}`}>
     <svg viewBox="0 0 20 20" fill="none">
       <path d="M5 2.75h7l3.25 3.25v11.25H5z" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" />
       <path d="M12 2.75V6h3.25" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" />
     </svg>
-    <span className="nb-slot nb-slot-1"><span className="nb-line" /></span>
-    <span className="nb-slot nb-slot-2"><span className="nb-line" /></span>
-    <span className="nb-slot nb-slot-3"><span className="nb-line" /></span>
-    <span className="nb-nib" />
+    {LINES.map((d, i) => (
+      <span key={i} className={`nb-lane nb-lane-${i + 1}`}>
+        <svg viewBox="0 0 20 20" fill="none" className="nb-line">
+          <path d={d} stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+        </svg>
+      </span>
+    ))}
+    <svg viewBox="0 0 20 20" className="nb-nib">
+      <circle cx="12.4" cy="14.75" r="0.95" />
+    </svg>
   </span>
 );
 

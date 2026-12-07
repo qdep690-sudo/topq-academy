@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  * 
- * TopQ Academy - Student & Admin Login Page
+ * TOPq Academy - Student & Admin Login Page
  * Sleek black theme with high-contrast inputs and Supabase Auth.
  */
 
@@ -55,7 +55,7 @@ export const LoginPage: React.FC = () => {
         <div className="text-center space-y-2">
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-orange-500/10 text-orange-400 border border-orange-500/20">
             <Sparkles className="w-3.5 h-3.5" />
-            <span>TopQ Academy Portal</span>
+            <span>TOPq Academy Portal</span>
           </div>
           <h1 className="font-display text-3xl font-bold text-white tracking-tight">
             Welcome Back

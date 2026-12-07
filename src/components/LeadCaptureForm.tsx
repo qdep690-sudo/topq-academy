@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  *
- * TopQ Academy - LeadCaptureForm Component
+ * TOPq Academy - LeadCaptureForm Component
  * Split consultation panel: inverted editorial pitch on the left, the
  * preserved Supabase-backed enquiry form on the right.
  */
@@ -201,7 +201,7 @@ export const LeadCaptureForm: React.FC = () => {
                   </button>
 
                   <p className="text-[10px] text-center text-ink-faint">
-                    No spam. Free 1-on-1 consultation by TopQ Saraswathipuram mentors.
+                    No spam. Free 1-on-1 consultation by TOPq Academy Saraswathipuram mentors.
                   </p>
                 </form>
               )}

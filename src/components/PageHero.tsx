@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  *
- * TopQ Academy - PageHero Component
+ * TOPq Academy - PageHero Component
  * Shared editorial page header for interior routes, rendered directly
  * over the 3D mountain scene with a readability scrim.
  */

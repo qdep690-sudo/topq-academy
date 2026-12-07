@@ -9,7 +9,7 @@ tags: [llm, large language models, transformers, generative ai]
 primary_keyword: large language models explained
 secondary_keywords: [what is an llm, how llms work, llm tokens, context window, llm hallucination]
 related_course: generative-ai-agents
-image_alt: "TopQ Academy cover titled ‘Large Language Models (LLMs) Explained for Beginners’, with a neural network diagram with an orange highlighted path"
+image_alt: "TOPq Academy cover titled ‘Large Language Models (LLMs) Explained for Beginners’, with a neural network diagram with an orange highlighted path"
 publish_order: 26
 published_at: 2026-12-04
 ---
@@ -140,7 +140,7 @@ Only up to their training cut-off, unless the application provides fresh informa
 
 An LLM is a transformer network trained to predict the next token, scaled up until surprisingly general abilities emerge. Understanding tokens, context windows, sampling and hallucinations explains most of what you see these models do, and it is the foundation for building reliable applications on top of them.
 
-**Ready to build with LLMs?** TopQ Academy's [Generative AI & AI Agents course](/courses/generative-ai-agents) starts with how LLMs work and moves to prompt engineering, LLM APIs, RAG and agents, through hands-on projects. [Contact us](/contact) to join a batch online or in Mysuru.
+**Ready to build with LLMs?** TOPq Academy's [Generative AI & AI Agents course](/courses/generative-ai-agents) starts with how LLMs work and moves to prompt engineering, LLM APIs, RAG and agents, through hands-on projects. [Contact us](/contact) to join a batch online or in Mysuru.
 
 ### References
 

@@ -1,5 +1,5 @@
 /**
- * TopQ Academy - generate blog cover images (featured image + Open Graph).
+ * TOPq Academy - generate blog cover images (featured image + Open Graph).
  *
  *   node --experimental-strip-types scripts/blog-covers.ts            # all posts
  *   node --experimental-strip-types scripts/blog-covers.ts <slug> ... # some posts
@@ -291,7 +291,7 @@ async function main() {
     for (const p of posts) {
       const slug = path.basename(p.file, '.md');
       const category = String(p.meta.category ?? '');
-      const label = cats.find((c) => c.slug === category)?.name ?? 'TopQ Academy';
+      const label = cats.find((c) => c.slug === category)?.name ?? 'TOPq Academy';
       const file = path.join(tmp, `${slug}.html`);
       fs.writeFileSync(file, coverHtml(slug, String(p.meta.title ?? slug), category, label));
 

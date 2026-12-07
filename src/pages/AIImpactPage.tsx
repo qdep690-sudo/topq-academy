@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  *
- * TopQ Academy - Dedicated AI Impact Page (/aiimpact)
+ * TOPq Academy - Dedicated AI Impact Page (/aiimpact)
  */
 
 import React, { useState } from 'react';

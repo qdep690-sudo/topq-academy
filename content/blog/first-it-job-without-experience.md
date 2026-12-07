@@ -9,7 +9,7 @@ tags: [first job, freshers, it jobs, job search, career guide]
 primary_keyword: first IT job without experience
 secondary_keywords: [it jobs for freshers, how to get a job as a fresher, entry level it jobs india, fresher job tips]
 related_course: data-science-data-engineering
-image_alt: "TopQ Academy cover titled ‘How to Get Your First IT Job Without Experience’, with a rising career path of milestones ending at a flag"
+image_alt: "TOPq Academy cover titled ‘How to Get Your First IT Job Without Experience’, with a rising career path of milestones ending at a flag"
 publish_order: 3
 published_at: 2026-12-04
 ---
@@ -152,4 +152,4 @@ A first job that offers good learning, mentorship and relevant work can be worth
 
 Your first IT job comes from evidence, not experience alone. Choose realistic entry roles, build core and role-specific skills, create experience through projects, internships, freelance and open-source work, write a focused CV, apply through several channels and prepare thoroughly for interviews. Persistence and steady improvement do the rest.
 
-**Build job-ready skills with projects and mentors.** TopQ Academy's 12-week pathways in [Data Science & Data Engineering](/courses/data-science-data-engineering), [AI & ML Engineering](/courses/ai-ml-engineering) and [Generative AI & AI Agents](/courses/generative-ai-agents) are project-based, and our [Placement Desk](/placementdesk) offers mock interviews and resume reviews. [Contact us](/contact) to learn more.
+**Build job-ready skills with projects and mentors.** TOPq Academy's 12-week pathways in [Data Science & Data Engineering](/courses/data-science-data-engineering), [AI & ML Engineering](/courses/ai-ml-engineering) and [Generative AI & AI Agents](/courses/generative-ai-agents) are project-based, and our [Placement Desk](/placementdesk) offers mock interviews and resume reviews. [Contact us](/contact) to learn more.

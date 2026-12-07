@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  * 
- * TopQ Academy - Excel Export Modal
+ * TOPq Academy - Excel Export Modal
  * Allows downloading inquiries, enrollments, and leads in real .xlsx format
  * with date filters: Past 24 hours, 1 day ago, Past 1 week, and Custom date range.
  */

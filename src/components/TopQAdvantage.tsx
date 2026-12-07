@@ -2,8 +2,8 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  *
- * TopQ Academy - TopQAdvantage Component (#placement)
- * "The TopQ Advantage": headline outcome statistics and the four career
+ * TOPq Academy - TopQAdvantage Component (#placement)
+ * "The TOPq Academy Advantage": headline outcome statistics and the four career
  * advantages, as a standalone section on a warm off-white surface.
  * - Statistics count up when visible (and back down when scrolled past upwards)
  * - Icons, feature headings and the orange accent animate in on scroll
@@ -150,7 +150,7 @@ export const TopQAdvantage: React.FC = () => {
               Placement Support &amp; Career Outcomes
             </div>
             <h2 id="adv-title" className="mt-3 font-display text-4xl sm:text-5xl lg:text-[3.4rem] font-black leading-[1] tracking-[-0.04em]">
-              The TopQ <span className="text-aurora">Advantage</span>
+              The TOPq Academy <span className="text-aurora">Advantage</span>
             </h2>
             <span aria-hidden="true" className="adv-accent mt-4 block h-[3px] w-20 rounded-full bg-[var(--brand)] origin-left" />
           </Reveal>

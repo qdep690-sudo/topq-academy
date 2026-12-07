@@ -9,7 +9,7 @@ tags: [ai projects, certificates, portfolio, career advice, freshers]
 primary_keyword: AI projects vs certificates
 secondary_keywords: [are ai certificates worth it, projects or certifications, ai certification value, portfolio vs certificate]
 related_course: generative-ai-agents
-image_alt: "TopQ Academy cover titled ‘AI Projects vs Certificates: What Matters More?’, with a grid of checklist tiles with orange ticks"
+image_alt: "TOPq Academy cover titled ‘AI Projects vs Certificates: What Matters More?’, with a grid of checklist tiles with orange ticks"
 publish_order: 35
 published_at: 2026-12-04
 ---
@@ -151,4 +151,4 @@ No, but keep the section short and relevant. Put projects and skills first.
 
 Certificates show you completed learning; projects show you can do the work. For most AI roles, especially at entry level, well-built projects carry more weight in shortlisting and interviews. Use certificates strategically, especially recognised ones relevant to your target role, and always back them with projects you can demonstrate and explain.
 
-**Learn by building.** TopQ Academy's 12-week courses are project-based. In the [Generative AI & AI Agents course](/courses/generative-ai-agents) you build a document question-answering system, a RAG-based knowledge assistant and an AI agent for automated workflows. [Contact us](/contact) to learn more.
+**Learn by building.** TOPq Academy's 12-week courses are project-based. In the [Generative AI & AI Agents course](/courses/generative-ai-agents) you build a document question-answering system, a RAG-based knowledge assistant and an AI agent for automated workflows. [Contact us](/contact) to learn more.

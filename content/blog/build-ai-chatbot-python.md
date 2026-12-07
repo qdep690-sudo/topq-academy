@@ -9,7 +9,7 @@ tags: [chatbot, python, llm api, streamlit, tutorial]
 primary_keyword: build AI chatbot python
 secondary_keywords: [python chatbot tutorial, ai chatbot with python, streamlit chatbot, llm chatbot]
 related_course: generative-ai-agents
-image_alt: "TopQ Academy cover titled ‘How to Build an AI Chatbot Using Python’, with an orange agent hub linked to surrounding tool nodes"
+image_alt: "TOPq Academy cover titled ‘How to Build an AI Chatbot Using Python’, with an orange agent hub linked to surrounding tool nodes"
 publish_order: 12
 published_at: 2026-12-04
 ---
@@ -215,7 +215,7 @@ A basic chatbot is a good first step, but recruiters value projects that go furt
 
 Building a chatbot in Python teaches the foundations of Generative AI development: stateless APIs, conversation memory, prompt design, user interfaces, grounding and safety. Start with the terminal version, move to a web app, then ground it in real documents. Each stage is a step towards the RAG systems and agents that companies build.
 
-**Go from chatbot to production AI applications.** TopQ Academy's [Generative AI & AI Agents course](/courses/generative-ai-agents) covers LLM APIs, prompt engineering, RAG, vector databases, agents and deployment through hands-on projects. [Contact us](/contact) to join online or at our Mysuru campus.
+**Go from chatbot to production AI applications.** TOPq Academy's [Generative AI & AI Agents course](/courses/generative-ai-agents) covers LLM APIs, prompt engineering, RAG, vector databases, agents and deployment through hands-on projects. [Contact us](/contact) to join online or at our Mysuru campus.
 
 ### References
 

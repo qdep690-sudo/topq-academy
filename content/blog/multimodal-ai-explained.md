@@ -1,7 +1,7 @@
 ---
 title: "Multimodal AI Explained: Text, Image, Audio and Video Generation"
 short_title: Multimodal AI Explained
-seo_title: "Multimodal AI Explained: Text, Image, Audio & Video | TopQ"
+seo_title: "Multimodal AI Explained: Text, Image, Audio & Video | TOPq Academy"
 seo_description: Multimodal AI explained: how models understand and generate text, images, audio and video together, how it works, real uses in India and what to learn first.
 excerpt: Multimodal AI models work across text, images, audio and video at once, so you can show them a photo, speak to them or ask for a diagram. Here is how they work.
 category: generative-ai
@@ -9,7 +9,7 @@ tags: [multimodal ai, computer vision, speech, image generation, generative ai]
 primary_keyword: multimodal AI
 secondary_keywords: [what is multimodal ai, multimodal models, text to image, speech to text, vision language models]
 related_course: generative-ai-agents
-image_alt: "TopQ Academy cover titled ‘Multimodal AI Explained: Text, Image, Audio and Video Generation’, with a neural network diagram with an orange highlighted path"
+image_alt: "TOPq Academy cover titled ‘Multimodal AI Explained: Text, Image, Audio and Video Generation’, with a neural network diagram with an orange highlighted path"
 publish_order: 6
 published_at: 2026-12-04
 ---
@@ -126,7 +126,7 @@ Python, basic image and audio handling, how LLMs and prompts work, and one model
 
 Multimodal AI turns text, images, audio and video into a shared representation so one model can reason across them, and increasingly generate them too. It is making AI more natural to use and more useful in fields from agriculture to accessibility, while raising real questions about accuracy and misuse.
 
-**Build Generative AI projects that go beyond text.** TopQ Academy's [Generative AI & AI Agents course](/courses/generative-ai-agents) covers LLMs, prompt engineering, RAG and agents through practical projects. [Speak with a counsellor](/contact) about joining online or at our Mysuru campus.
+**Build Generative AI projects that go beyond text.** TOPq Academy's [Generative AI & AI Agents course](/courses/generative-ai-agents) covers LLMs, prompt engineering, RAG and agents through practical projects. [Speak with a counsellor](/contact) about joining online or at our Mysuru campus.
 
 ### References
 

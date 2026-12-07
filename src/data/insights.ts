@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  *
- * TopQ Academy - research figures for the "TopQ Intelligence" section
+ * TOPq Academy - research figures for the "TOPq Academy Intelligence" section
  * (homepage #ai-impact and /aiimpact).
  * Plain data (no JSX/React) so the build-time prerender script can check it.
  *
@@ -54,7 +54,7 @@ export const INSIGHTS: Insight[] = [
 
 /** Shown under the figures on the page. */
 export const INSIGHTS_NOTE =
-  'These figures are projections and estimates from the reports cited, not observed outcomes or TopQ Academy results.';
+  'These figures are projections and estimates from the reports cited, not observed outcomes or TOPq Academy results.';
 
 /** Sources featured in the statistics row, in display order. */
 export const FEATURED_ORGS = ['World Economic Forum', 'McKinsey Global Institute'];

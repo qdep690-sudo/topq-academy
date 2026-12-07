@@ -1,5 +1,5 @@
 /**
- * TopQ Academy - SEO routes for the blog, built from its data.
+ * TOPq Academy - SEO routes for the blog, built from its data.
  *
  * One function turns the published posts and categories into RouteSeo
  * entries (title, description, canonical, OG, breadcrumbs, structured data,
@@ -87,7 +87,7 @@ export function categoryRoute(c: BlogCategory, posts: BlogSummary[]): RouteSeo {
   const listed = posts.filter((p) => p.category === c.slug).sort(byNewest);
   return {
     path: categoryPath(c.slug),
-    title: c.seoTitle || `${c.name} | TopQ Academy Blog`,
+    title: c.seoTitle || `${c.name} | TOPq Academy Blog`,
     description: c.seoDescription || c.description || BLOG_INDEX.seoDescription,
     robots: INDEX,
     public: listed.length > 0,

@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  *
- * TopQ Academy - Certifications Component (#certifications)
+ * TOPq Academy - Certifications Component (#certifications)
  * "Industry-Recognized Certifications": third-party certification pathways
  * students can prepare for, shown as premium credential documents.
  *
@@ -12,7 +12,7 @@
  * Smaller screens / reduced motion: a swipeable row of credentials that
  * deal in on scroll.
  *
- * TopQ Academy does not issue these certifications; see the disclaimer.
+ * TOPq Academy does not issue these certifications; see the disclaimer.
  */
 
 import React, { useLayoutEffect, useRef } from 'react';
@@ -127,7 +127,7 @@ export const Certifications: React.FC = () => {
           </p>
           <p className="cert-disclaimer">
             Sample certificates shown for illustration. Certifications are issued by the respective providers;
-            TopQ Academy prepares you for them.
+            TOPq Academy prepares you for them.
           </p>
         </div>
 

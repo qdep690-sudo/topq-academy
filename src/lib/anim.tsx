@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  *
- * TopQ Academy - Reusable GSAP animation primitives
+ * TOPq Academy - Reusable GSAP animation primitives
  * - <Reveal>      scroll-triggered entrance (fade/rise), optional child stagger
  * - <SplitWords>  editorial word-by-word headline reveal
  * - <Counter>     count-up statistic when scrolled into view

@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  * 
- * TopQ Academy - SideDockNavigation Component
+ * TOPq Academy - SideDockNavigation Component
  * A side-docked navigation dot indicator highlighting the active curriculum zone
  * based on the scroll position, allowing users to jump directly between key sections.
  */
@@ -21,7 +21,7 @@ const NAV_SECTIONS: NavSection[] = [
   { id: 'gen-ai', label: 'Gen AI Matrix' },
   { id: 'ai-impact', label: 'AI Impact' },
   { id: 'tracks', label: 'Learning Tracks' },
-  { id: 'placement', label: 'TopQ Advantage' },
+  { id: 'placement', label: 'TOPq Academy Advantage' },
   { id: 'certifications', label: 'Certifications' },
   { id: 'alumni', label: 'Alumni Network' },
 ];

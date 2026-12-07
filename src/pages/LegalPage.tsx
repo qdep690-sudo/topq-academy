@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  *
- * TopQ Academy - legal pages (/privacy-policy, /terms)
+ * TOPq Academy - legal pages (/privacy-policy, /terms)
  * Content lives in src/data/legal.ts. Unpublished drafts are only reachable on
  * the dev server, where "[TO CONFIRM: ...]" markers are highlighted; in
  * production they are not routed at all.
@@ -41,7 +41,7 @@ export const LegalPage: React.FC<{ page: LegalPageData }> = ({ page }) => {
   return (
     <div className="text-left pb-10">
       <PageHero
-        kicker={page.lastUpdated ? `Last updated · ${page.lastUpdated}` : 'TopQ Academy · Legal'}
+        kicker={page.lastUpdated ? `Last updated · ${page.lastUpdated}` : 'TOPq Academy · Legal'}
         kickerIcon={ShieldCheck}
         titleLine1={page.titleLine1}
         titleLine2={page.titleLine2}

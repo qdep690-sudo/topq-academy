@@ -1,7 +1,7 @@
 ---
 title: "The Future of Artificial Intelligence in India: Opportunities for Students"
 short_title: Future of AI in India
-seo_title: "Future of AI in India: Opportunities for Students | TopQ Academy"
+seo_title: "Future of AI in India: Opportunities for Students | TOPq Academy"
 seo_description: "The future of AI in India for students: the IndiaAI Mission, sectors adopting AI, Indian-language AI, emerging roles and the skills to build now."
 excerpt: India is investing in AI compute, models and skills, and its industries are adopting AI fast. Here is where the opportunities are for students and how to prepare.
 category: generative-ai
@@ -9,7 +9,7 @@ tags: [ai in india, indiaai mission, careers, students, future of ai]
 primary_keyword: future of AI in India
 secondary_keywords: [ai opportunities in india, indiaai mission, ai careers for students india, scope of ai in india]
 related_course: ai-ml-engineering
-image_alt: "TopQ Academy cover titled ‘The Future of Artificial Intelligence in India: Opportunities for Students’, with a neural network diagram with an orange highlighted path"
+image_alt: "TOPq Academy cover titled ‘The Future of Artificial Intelligence in India: Opportunities for Students’, with a neural network diagram with an orange highlighted path"
 publish_order: 21
 published_at: 2026-12-04
 ---
@@ -127,7 +127,7 @@ Both. Machine learning fundamentals help you understand models; Generative AI sk
 
 India's AI future is being shaped by national investment, digital infrastructure, language diversity and fast industry adoption. For students, the opportunity is real but not automatic: it goes to those who build practical skills in Python, data, machine learning and Generative AI, and who demonstrate them through projects that solve real problems.
 
-**Start building those skills with mentors in Mysuru or online.** Explore TopQ Academy's [courses](/courses), from [AI & ML Engineering](/courses/ai-ml-engineering) to [Generative AI & AI Agents](/courses/generative-ai-agents), or [contact our counsellors](/contact) for a personalised plan.
+**Start building those skills with mentors in Mysuru or online.** Explore TOPq Academy's [courses](/courses), from [AI & ML Engineering](/courses/ai-ml-engineering) to [Generative AI & AI Agents](/courses/generative-ai-agents), or [contact our counsellors](/contact) for a personalised plan.
 
 ### References
 

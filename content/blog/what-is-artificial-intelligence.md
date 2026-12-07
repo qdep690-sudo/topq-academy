@@ -9,7 +9,7 @@ tags: [artificial intelligence, ai basics, machine learning, beginners]
 primary_keyword: what is artificial intelligence
 secondary_keywords: [artificial intelligence for beginners, types of ai, how ai works, ai examples]
 related_course: ai-ml-engineering
-image_alt: "TopQ Academy cover titled ‘What Is Artificial Intelligence? A Complete Beginner's Guide for 2026’, with a neural network diagram with an orange highlighted path"
+image_alt: "TOPq Academy cover titled ‘What Is Artificial Intelligence? A Complete Beginner's Guide for 2026’, with a neural network diagram with an orange highlighted path"
 publish_order: 46
 published_at: 2026-12-04
 ---
@@ -134,4 +134,4 @@ It depends on your starting point and the depth you want. A structured programme
 
 Artificial intelligence is best understood not as magic but as software that learns patterns from data. Once you see it that way, the path to learning it becomes clear: Python, data handling, core machine learning, then deep learning and Generative AI, all reinforced by building real projects.
 
-**Ready to learn AI with mentors and hands-on projects?** TopQ Academy's [AI & Machine Learning Engineering course](/courses/ai-ml-engineering) takes you from Python and statistics to training, evaluating and deploying models, online or at our Mysuru campus. Not sure where to begin? [Talk to our counsellors](/contact) and we will help you choose.
+**Ready to learn AI with mentors and hands-on projects?** TOPq Academy's [AI & Machine Learning Engineering course](/courses/ai-ml-engineering) takes you from Python and statistics to training, evaluating and deploying models, online or at our Mysuru campus. Not sure where to begin? [Talk to our counsellors](/contact) and we will help you choose.

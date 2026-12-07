@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  *
- * TopQ Academy - Google Analytics 4
+ * TOPq Academy - Google Analytics 4
  * Inert until GA4_MEASUREMENT_ID is set in src/data/analytics.ts: every call
  * below is then a no-op, nothing is loaded and no cookies are set.
  *

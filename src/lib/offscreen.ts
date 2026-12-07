@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  *
- * TopQ Academy - pause decorative animation in sections that are off screen
+ * TOPq Academy - pause decorative animation in sections that are off screen
  *
  * The homepage runs many endless CSS animations (pings, shimmers, node pulses,
  * card sweeps, flowing wires) and SVG SMIL motion. The browser keeps ticking

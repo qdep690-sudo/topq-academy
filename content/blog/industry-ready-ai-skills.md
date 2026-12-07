@@ -9,7 +9,7 @@ tags: [industry ready, ai skills, freshers, employability, software engineering]
 primary_keyword: industry-ready AI skills
 secondary_keywords: [job ready ai skills, what companies expect from freshers, practical ai skills, ai employability skills]
 related_course: generative-ai-agents
-image_alt: "TopQ Academy cover titled ‘Industry-Ready AI Skills: What Companies Expect from Freshers’, with a grid of checklist tiles with orange ticks"
+image_alt: "TOPq Academy cover titled ‘Industry-Ready AI Skills: What Companies Expect from Freshers’, with a grid of checklist tiles with orange ticks"
 publish_order: 5
 published_at: 2026-12-04
 ---
@@ -183,7 +183,7 @@ Internships, freelance or volunteer projects for real users, open-source contrib
 
 Being industry-ready in AI means bridging the gap between coursework and real systems: clean engineering, real data, sensible problem framing, rigorous evaluation, deployment, Generative AI application skills, responsible AI, collaboration and learning agility. Build these into every project and you will show employers you are ready to contribute from day one.
 
-**Build industry-ready skills through projects.** TopQ Academy's 12-week [Generative AI & AI Agents course](/courses/generative-ai-agents) covers LLM APIs, prompt engineering, RAG, vector databases, agents and deployment through hands-on projects, alongside our [AI & ML Engineering](/courses/ai-ml-engineering) and [Data Science & Data Engineering](/courses/data-science-data-engineering) pathways. [Contact us](/contact) to learn more.
+**Build industry-ready skills through projects.** TOPq Academy's 12-week [Generative AI & AI Agents course](/courses/generative-ai-agents) covers LLM APIs, prompt engineering, RAG, vector databases, agents and deployment through hands-on projects, alongside our [AI & ML Engineering](/courses/ai-ml-engineering) and [Data Science & Data Engineering](/courses/data-science-data-engineering) pathways. [Contact us](/contact) to learn more.
 
 ### References
 

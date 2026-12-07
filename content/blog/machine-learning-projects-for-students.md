@@ -9,7 +9,7 @@ tags: [machine learning projects, students, portfolio, final year project, pytho
 primary_keyword: machine learning projects for students
 secondary_keywords: [ml project ideas, machine learning final year projects, beginner ml projects, data science projects for students]
 related_course: ai-ml-engineering
-image_alt: "TopQ Academy cover titled ‘Best Machine Learning Projects for Students’, with a scatter plot with an orange trend line"
+image_alt: "TOPq Academy cover titled ‘Best Machine Learning Projects for Students’, with a scatter plot with an orange trend line"
 publish_order: 9
 published_at: 2026-12-04
 ---
@@ -171,7 +171,7 @@ Not for every role. For data science and analytics, strong classical ML projects
 
 The best machine learning projects for students solve real problems with real data, evaluate honestly and are presented clearly. Start with a beginner project to learn the workflow, then build intermediate and advanced projects connected to your interests and branch, and deploy at least one of them.
 
-**Build portfolio-ready ML projects with mentors.** TopQ Academy's 12-week [AI & Machine Learning Engineering course](/courses/ai-ml-engineering) includes projects such as a predictive analytics system, customer churn prediction and an image classification application. [Contact us](/contact) to learn more.
+**Build portfolio-ready ML projects with mentors.** TOPq Academy's 12-week [AI & Machine Learning Engineering course](/courses/ai-ml-engineering) includes projects such as a predictive analytics system, customer churn prediction and an image classification application. [Contact us](/contact) to learn more.
 
 ### References
 

@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  *
- * TopQ Academy - homepage section navigation
+ * TOPq Academy - homepage section navigation
  * Scrolls to a homepage section from anywhere: on "/" it scrolls directly;
  * elsewhere it routes home first and scrolls once the section has rendered.
  * A smooth scroll can be interrupted while a freshly rendered page is still
