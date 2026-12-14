@@ -9,11 +9,12 @@
  *   3. Modal registration experience.
  */
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { ArrowRight, Check, Compass, Cpu, FolderGit2, Briefcase, X } from 'lucide-react';
 import { Band } from '../components/Band';
 import { MasterclassRegistrationModal } from '../components/MasterclassRegistrationForm';
 import { Link } from '../lib/router';
+import { scrollToElement } from '../lib/smoothScroll';
 import { trackEvent } from '../lib/analytics';
 import {
   CAREER_GUIDANCE_SECTION,
@@ -27,6 +28,25 @@ const SUPPORT_ICONS = [Compass, Cpu, FolderGit2, Briefcase];
 
 export const WeekendMasterclassPage: React.FC = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
+
+  // Support deep-linked ad sitelinks such as ?action=register or ?section=career-support
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const hash = window.location.hash.replace(/^#/, '');
+
+    if (params.get('action') === 'register' || hash === 'register') {
+      setIsModalOpen(true);
+      return;
+    }
+
+    const sectionId = params.get('section');
+    if (sectionId) {
+      requestAnimationFrame(() => {
+        const target = document.getElementById(sectionId);
+        if (target) scrollToElement(target);
+      });
+    }
+  }, []);
 
   const openModal = (source: 'hero' | 'final_cta') => {
     trackEvent('masterclass_cta_click', { cta: source, link_location: MASTERCLASS_PATH });
@@ -202,7 +222,7 @@ export const WeekendMasterclassPage: React.FC = () => {
       {/* =================================================================== */}
       {/* 3. FINAL CTA                                                        */}
       {/* =================================================================== */}
-      <section aria-labelledby="mc-final-title" className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pt-20 pb-8 sm:pt-24 sm:pb-12 text-center">
+      <section id="register" aria-labelledby="mc-final-title" className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pt-20 pb-8 sm:pt-24 sm:pb-12 text-center">
         <h2
           id="mc-final-title"
           className="font-display text-3xl sm:text-5xl font-black tracking-tight leading-[1.08] text-ink"
