@@ -1,7 +1,7 @@
 ---
 title: "Multimodal AI Explained: Text, Image, Audio and Video Generation"
 short_title: Multimodal AI Explained
-seo_title: "Multimodal AI Explained: Text, Image, Audio & Video | TOPq Academy"
+seo_title: "Multimodal AI Explained: Text, Image & Audio | TOPq Academy"
 seo_description: Multimodal AI explained: how models understand and generate text, images, audio and video together, how it works, real uses in India and what to learn first.
 excerpt: Multimodal AI models work across text, images, audio and video at once, so you can show them a photo, speak to them or ask for a diagram. Here is how they work.
 category: generative-ai

@@ -60,7 +60,7 @@ Reach for an agent when the path genuinely depends on what happens along the way
 
 For larger workflows, teams often split the work between several specialised agents: a researcher that gathers information, a writer that drafts, a reviewer that checks the result. A coordinating agent or a fixed workflow passes work between them.
 
-Frameworks such as LangGraph model this as a graph of steps with shared state, which makes complex flows easier to test, retry and debug. Protocols such as the Model Context Protocol (MCP) give agents a standard way to connect to tools and data sources.
+Frameworks such as LangGraph model this as a graph of steps with shared state, which makes complex flows easier to test, retry and debug. Protocols such as the Model Context Protocol (MCP) give agents a standard way to connect to tools and data sources. For the broader picture of autonomous workflows, read [What is agentic AI?](/blog/what-is-agentic-ai)
 
 ## Where agents still go wrong
 
@@ -101,4 +101,4 @@ A small first project teaches most of the core ideas:
 
 ## Learn to build agents
 
-AI agents, tool calling and memory, followed by multi-agent systems and workflow automation, are core modules of the TOPq Academy Generative AI & AI Agents pathway. You build an agent that automates a real workflow as one of the course projects, online or at our Mysore campus.
+AI agents, tool calling and memory, followed by multi-agent systems and workflow automation, are core modules of the TOPq Academy [Generative AI & AI Agents pathway](/courses/generative-ai-agents) and our [Agentic AI & Multi-Agent programs](/genai). Start by following our tutorial to [build your first AI agent in Python](/blog/build-ai-agent-python), or [contact our Mysore team](/contact) to join online or campus batches.

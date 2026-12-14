@@ -1,7 +1,7 @@
 ---
 title: "What Is Agentic AI? A Beginner's Guide to Autonomous AI Systems"
 short_title: What Is Agentic AI?
-seo_title: "What Is Agentic AI? Beginner's Guide to Autonomous AI | TOPq Academy"
+seo_title: "What Is Agentic AI? Guide to Autonomous AI | TOPq Academy"
 seo_description: Agentic AI explained for beginners: how autonomous AI systems plan, use tools and act toward goals, levels of autonomy, real examples, risks and how to start.
 excerpt: Agentic AI describes systems that pursue a goal with some independence, planning steps, using tools and checking results. Here is what that means and how it works.
 category: agentic-ai

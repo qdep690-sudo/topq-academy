@@ -33,9 +33,9 @@ export interface InfoSection {
 export const ABOUT = {
   path: '/about',
   shortName: 'About',
-  seoTitle: 'About TOPq Academy | Our Approach to AI Training',
+  seoTitle: 'About TOPq Academy | AI Training Institute in Mysuru',
   seoDescription:
-    'About TOPq Academy, Mysuru (Mysore): project-based training in Generative AI, AI & ML engineering and data science, online or on campus, with placement support.',
+    'About TOPq Academy in Saraswathipuram, Mysore (Mysuru): mentor-led AI certification courses, capstone projects and career support online and on campus.',
   kicker: 'About TOPq Academy · Mysuru',
   // H1 names the page; the brand tagline sits under it as a supporting line
   titleLine1: 'About',
@@ -96,9 +96,9 @@ export const ABOUT = {
 export const CONTACT = {
   path: '/contact',
   shortName: 'Contact',
-  seoTitle: 'Contact TOPq Academy | Saraswathipuram, Mysore',
+  seoTitle: 'Contact TOPq Academy | Saraswathipuram, Mysore (Mysuru)',
   seoDescription:
-    'Contact TOPq Academy in Saraswathipuram, Mysore: call or WhatsApp +91 98455 40209, email us, or request a free 1-on-1 course guidance call.',
+    'Visit TOPq Academy at 1st Main, Saraswathipuram, Mysore (570009), call or WhatsApp +91 98455 40209, or book a free 1-on-1 AI course counselling session.',
   kicker: 'Contact · Mysore & Online',
   titleLine1: 'Talk to',
   titleLine2: 'TOPq Academy',
@@ -115,9 +115,9 @@ export const CONTACT = {
 export const COURSES_HUB = {
   path: '/courses',
   shortName: 'Courses',
-  seoTitle: 'AI, ML & Data Science Courses in Mysore | TOPq Academy',
+  seoTitle: 'Job-Oriented AI & Data Science Courses in Mysore | TOPq Academy',
   seoDescription:
-    'Compare TOPq Academy courses in Mysore and online: Generative AI & AI agents, AI & ML engineering, and data science & data engineering. 12 weeks each.',
+    'Compare job-oriented Artificial Intelligence courses in Mysore and online: Generative AI, AI & ML engineering, and Data Science for students & professionals.',
   kicker: 'Learning Pathways · Online & Mysore Campus',
   titleLine1: 'AI & Data Science',
   titleLine2: 'Courses',

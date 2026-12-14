@@ -109,9 +109,9 @@ const Company: React.FC<{ person: Alumnus }> = ({ person }) => {
   if (logo?.kind === 'wordmark') {
     return (
       <span className={`inline-flex items-center h-5 ${logo.chip ? 'aw-chip' : ''}`} title={company}>
-        <img src={logo.src} alt={company} width={logo.w} height={logo.h} className={`aw-wordmark ${logo.darkSrc ? 'dark:hidden' : ''}`} loading="lazy" decoding="async" draggable={false} />
+        <img src={logo.src} alt={`${company} company logo`} width={logo.w} height={logo.h} className={`aw-wordmark ${logo.darkSrc ? 'dark:hidden' : ''}`} loading="lazy" decoding="async" draggable={false} />
         {logo.darkSrc && (
-          <img src={logo.darkSrc} alt={company} width={logo.w} height={logo.h} className="aw-wordmark hidden dark:block" loading="lazy" decoding="async" draggable={false} />
+          <img src={logo.darkSrc} alt={`${company} company logo`} width={logo.w} height={logo.h} className="aw-wordmark hidden dark:block" loading="lazy" decoding="async" draggable={false} />
         )}
       </span>
     );

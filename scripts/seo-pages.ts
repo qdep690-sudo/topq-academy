@@ -137,17 +137,30 @@ const pathways = () =>
       `<p><a href="/courses">Compare all courses</a> · <a href="/blog">Career guides</a></p>`
   );
 
-const ecosystem = () => section('Enterprise Ecosystem We Prepare You For');
+const ecosystem = () =>
+  section(
+    'Enterprise Ecosystem We Prepare You For',
+    p(
+      'Our curricula align with production engineering stacks used across global and Indian technology enterprises including Accenture, Infosys, TCS, Wipro, Google, Meta, Intel, NVIDIA, Qualcomm, SAP, Bosch, Siemens, Samsung, Cisco, Dell, HP, Zoho, Paytm, Goldman Sachs, Uber and Atlassian.'
+    )
+  );
 // TopQAdvantage: heading plus the links under it (the page being viewed is left out)
 const advantage = (current: string) =>
   section(
     'The TOPq Academy Advantage',
-    `<p>${ADVANTAGE_LINKS.filter((l) => l.href !== current)
-      .map((l) => link(l.href, l.label))
-      .filter(Boolean)
-      .join(' · ')}</p>`
+    p('1-on-1 AI mentorship, production-ready GitHub AI portfolios, technical mock AI interviews and direct hiring partner referrals.') +
+      `<p>${ADVANTAGE_LINKS.filter((l) => l.href !== current)
+        .map((l) => link(l.href, l.label))
+        .filter(Boolean)
+        .join(' · ')}</p>`
   );
-const alumni = () => section('Meet the Minds Building the Future.');
+const alumni = () =>
+  section(
+    'Meet the Minds Building the Future.',
+    p(
+      'TOPq Academy learners and alumni work across technology and enterprise organizations including Deloitte, Infosys, Ecolab, Philips, AWS, Schneider Electric, IBM, Eli Lilly and emerging AI startups.'
+    ) + `<p><a href="/placementdesk">Explore Placement &amp; Internship Support</a> · <a href="/courses">Compare AI &amp; Data Courses</a></p>`
+  );
 
 const certifications = () =>
   section(
@@ -162,7 +175,12 @@ const faq = () =>
     FAQS.map((f) => `<h3>${esc(f.q)}</h3>${p(f.a)}`).join('')
   );
 
-const leadCapture = () => section('A little curiosity. A lot of possibility.');
+const leadCapture = () =>
+  section(
+    'A little curiosity. A lot of possibility.',
+    p('Tell us where you are today. Our lead faculty will help you map out your AI, Generative AI or Data Science learning roadmap. Campus: Saraswathipuram, Mysore · Online Batches Available.') +
+      `<p><a href="/contact">Contact TOPq Academy or book a free 1-on-1 guidance call</a> · <a href="/courses">Compare all courses</a></p>`
+  );
 
 const ul = (items: string[]) => `<ul>${items.map((i) => `<li>${esc(i)}</li>`).join('')}</ul>`;
 const publishedCourses = () => COURSES.filter((c) => c.published);

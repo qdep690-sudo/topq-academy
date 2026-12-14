@@ -184,6 +184,19 @@ for (const [label, key] of [
 registerRoutes(blogRoutes(summaries, blogData.categories));
 setBlogData(posts, summaries, blogData.categories);
 
+// Guard against duplicate <title> or meta description across all public routes.
+for (const [label, pick] of [
+  ['SEO title', (r: RouteSeo) => r.title.toLowerCase()],
+  ['meta description', (r: RouteSeo) => r.description.toLowerCase()],
+] as const) {
+  const seen = new Map<string, string>();
+  for (const r of allRoutes().filter((x) => x.public && x.robots.startsWith('index'))) {
+    const val = pick(r);
+    if (seen.has(val)) throw new Error(`prerender: routes "${seen.get(val)}" and "${r.path}" share the same ${label}: "${val}"`);
+    seen.set(val, r.path);
+  }
+}
+
 // Page-specific social images must be real files (public/ is copied into dist/ by Vite)
 // or https URLs.
 for (const route of allRoutes().filter((r) => r.public && r.ogImage)) {

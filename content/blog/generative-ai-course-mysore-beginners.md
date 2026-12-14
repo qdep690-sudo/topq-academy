@@ -2,12 +2,12 @@
 title: "Choosing a Generative AI Course as a Beginner in Mysore: What to Look For"
 short_title: Generative AI Course for Beginners
 seo_title: "Generative AI Course for Beginners in Mysore: What to Look For"
-seo_description: "What a good beginner Generative AI course should cover, from LLMs, prompting and APIs to RAG and agents, plus prerequisites and projects to expect."
+seo_description: "Looking for the best Generative AI course in Mysore for beginners? Learn what LLMs, prompting, RAG, AI agents & projects a job-oriented GenAI syllabus must cover."
 excerpt: New to Generative AI? Here is what a beginner-friendly Generative AI course should teach, what you need before starting, the projects to expect and how to judge courses in Mysuru and online.
 category: ai-courses
 tags: [generative ai course, beginners, mysore, llm, rag]
 primary_keyword: generative AI course for beginners
-secondary_keywords: [learn generative ai beginners, generative ai training mysore, what to learn in generative ai course, generative ai syllabus]
+secondary_keywords: [genai courses in mysore, best generative ai training institute in mysore, generative ai training mysore, llm and rag training in mysore]
 related_course: generative-ai-agents
 image_alt: "TOPq Academy cover titled ‘Choosing a Generative AI Course as a Beginner in Mysore: What to Look For’, with a grid of checklist tiles with orange ticks"
 publish_order: 45

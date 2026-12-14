@@ -2,12 +2,12 @@
 title: Why Engineering Students Should Learn Generative AI
 short_title: Why Engineering Students Need GenAI
 seo_title: Why Engineering Students Should Learn Generative AI Now
-seo_description: "Why engineering students should learn Generative AI in college: better learning, stronger projects, placement prospects and uses in every branch."
+seo_description: "Why AI training for engineering students in Mysore and across India matters: stronger college projects, RAG & LLM skills, internships and placements."
 excerpt: Generative AI is changing how engineers work in every branch. Here is why learning it during college gives you an edge in projects, internships and placements, and how to start.
 category: ai-courses
-tags: [engineering students, generative ai, college projects, placements, students]
+tags: [engineering students, generative ai, college projects, placements, students, mysore]
 primary_keyword: why engineering students should learn generative AI
-secondary_keywords: [generative ai for students, generative ai for engineers, genai skills for placements, generative ai college projects]
+secondary_keywords: [ai training for engineering students in mysore, generative ai for students, genai skills for placements, generative ai college projects]
 related_course: generative-ai-agents
 image_alt: "TOPq Academy cover titled ‘Why Engineering Students Should Learn Generative AI’, with a grid of checklist tiles with orange ticks"
 publish_order: 20

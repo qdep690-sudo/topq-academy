@@ -82,10 +82,10 @@ export const COURSES: Course[] = [
     titleLine2: 'Course in Mysuru',
     shortName: 'Generative AI & Agents',
     published: true,
-    seoTitle: 'Generative AI & AI Agents Course in Mysuru | TOPq Academy',
+    seoTitle: 'Generative AI, LLM & RAG Course in Mysore | TOPq Academy',
     seoDescription:
-      'Generative AI course in Mysuru (Mysore) and online: LLM APIs, prompt engineering, RAG, vector databases and AI agents, with hands-on GenAI projects.',
-    targets: ['Generative AI course in Mysuru', 'AI agents course'],
+      'Hands-on GenAI courses in Mysore (Mysuru) & online: master LLM APIs, prompt engineering, RAG, vector databases, and AI agents with real-world projects.',
+    targets: ['Generative AI courses in Mysore', 'GenAI courses in Mysore', 'LLM and RAG training in Mysore', 'AI Agents training in Mysore'],
     mode: MODE,
     duration: DURATION,
     overview: [
@@ -130,10 +130,10 @@ export const COURSES: Course[] = [
     titleLine2: 'Engineering Course in Mysore',
     shortName: 'AI & ML Engineering',
     published: true,
-    seoTitle: 'AI & Machine Learning Course in Mysore | TOPq Academy',
+    seoTitle: 'AI and Machine Learning Course in Mysore | TOPq Academy',
     seoDescription:
-      'AI and machine learning course in Mysore and online: Python, statistics, supervised and deep learning, model training, evaluation and deployment.',
-    targets: ['AI and machine learning course in Mysore', 'machine learning training'],
+      'Job-oriented AI and Machine Learning courses in Mysore & online: Python, statistics, deep learning, MLOps pipelines, model evaluation and cloud deployment.',
+    targets: ['AI and Machine Learning courses in Mysore', 'Artificial Intelligence courses in Mysore', 'AI certification courses in Mysore'],
     mode: MODE,
     duration: DURATION,
     overview: [
@@ -176,8 +176,8 @@ export const COURSES: Course[] = [
     published: true,
     seoTitle: 'Data Science & Data Engineering in Mysore | TOPq Academy',
     seoDescription:
-      'Data science training in Mysore and online, plus data engineering: Python, SQL, ETL pipelines, data warehousing, analytics and dashboards, with real projects.',
-    targets: ['Data Science training in Mysore', 'Data Engineering courses'],
+      'Data Science training institute in Mysore & online with Data Engineering: Python, SQL, ETL pipelines, Spark, Airflow, data warehousing and BI dashboards.',
+    targets: ['Data Science training institute in Mysore', 'Data Engineering courses in Mysore'],
     mode: MODE,
     duration: DURATION,
     overview: [

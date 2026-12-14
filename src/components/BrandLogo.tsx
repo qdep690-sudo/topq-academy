@@ -30,7 +30,7 @@ export const BrandMark: React.FC<BrandMarkProps> = ({ size = 36, className = '' 
     src={LOGO_SVG}
     width={size}
     height={size}
-    alt="TOPq Academy logo"
+    alt="TOPq Academy AI Training Institute logo"
     decoding="async"
     className={`shrink-0 ${className}`}
   />
@@ -69,7 +69,7 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
       src={src}
       width={Math.round(size * FULL_ASPECT)}
       height={size}
-      alt="TOPq Academy"
+      alt="TOPq Academy – AI & Data Science Training Institute in Mysore"
       decoding="async"
       className={extra}
       style={{ height: size, width: 'auto' }}

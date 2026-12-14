@@ -249,9 +249,9 @@ export const Footer: React.FC<FooterProps> = () => {
 
           {LINK_COLUMNS.map((col) => (
             <div key={col.title} className="space-y-3">
-              <h4 className="font-mono text-[10px] font-bold uppercase tracking-[0.22em] opacity-50">
+              <h2 className="font-mono text-[10px] font-bold uppercase tracking-[0.22em] opacity-50">
                 {col.title}
-              </h4>
+              </h2>
               <ul className="space-y-2">
                 {col.links.map((link) => (
                   <li key={link.label}>

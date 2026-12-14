@@ -99,43 +99,43 @@ export const ROUTES: RouteSeo[] = [
   {
     path: '/',
     // Brand + institute. "Courses in Mysore" belongs to /courses (no two pages on one query).
-    title: 'TOPq Academy | AI & Data Science Training Institute, Mysuru',
+    title: 'TOPq Academy | AI Training Institute in Mysore (Mysuru)',
     description:
-      'TOPq Academy is an AI and data science training institute in Mysuru (Mysore), teaching Generative AI, AI & ML engineering and data science online and on campus.',
+      'Looking for the best AI training institute in Mysore (Mysuru)? TOPq Academy offers hands-on Artificial Intelligence, Generative AI & Data Science training.',
     robots: INDEX,
     public: true,
-    primaryKeyword: 'AI training institute in Mysuru',
+    primaryKeyword: 'Best AI training institute in Mysore',
   },
   {
     path: '/genai',
-    title: 'Generative AI & Multi-Agent Engineering | TOPq Academy',
+    title: 'Agentic AI & Multi-Agent Courses in Mysore | TOPq Academy',
     description:
-      'Production Generative AI training: LangGraph agents, Model Context Protocol, fine-tuning small models, vLLM serving and LLM security. Online or in Mysore.',
+      'Agentic AI training in Mysore, Karnataka and online: AI agents with LangGraph, MCP, RAG, SLM fine-tuning, vLLM serving and zero-trust LLM security.',
     robots: INDEX,
     public: true,
     breadcrumb: 'Generative AI Programs',
-    // Advanced/production angle; "Generative AI course in Mysuru" belongs to /courses/generative-ai-agents.
-    primaryKeyword: 'Generative AI and multi-agent engineering training',
+    // Agentic AI & Karnataka production angle; "Generative AI, LLM & RAG course" belongs to /courses/generative-ai-agents.
+    primaryKeyword: 'Agentic AI courses in Mysore',
   },
   {
     path: '/aiimpact',
-    title: 'How AI Is Reshaping Tech Jobs | TOPq Academy',
+    title: 'AI Job Market Trends & Career Impact in India | TOPq Academy',
     description:
-      'Sourced research from the World Economic Forum, McKinsey and Indian job-market reports on how AI is changing tech jobs and the skills employers want.',
+      'Research from WEF, McKinsey and Indian hiring reports on how AI, Generative AI and AI agents are reshaping tech jobs and in-demand engineering skills.',
     robots: INDEX,
     public: true,
     breadcrumb: 'AI Impact',
-    primaryKeyword: 'AI impact on tech jobs',
+    primaryKeyword: 'AI job market trends and engineering skills in India',
   },
   {
     path: '/placementdesk',
-    title: 'Placement Assistance for AI & Data Careers | TOPq Academy',
+    title: 'AI Placement & Internship Support in Mysore | TOPq Academy',
     description:
-      'Placement assistance at TOPq Academy, Mysore: technical mock interviews, resume and GitHub reviews, and interview rounds with hiring partners.',
+      'Career support, AI internship opportunities and placement assistance in Mysore & online: mock interviews, GitHub reviews and 500+ hiring partner referrals.',
     robots: INDEX,
     public: true,
     breadcrumb: 'Placement Desk',
-    primaryKeyword: 'placement assistance for AI and data science courses',
+    primaryKeyword: 'AI internship opportunities in Mysore',
   },
   {
     path: ABOUT.path,

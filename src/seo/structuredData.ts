@@ -10,11 +10,12 @@
  * build-time prerender script.
  */
 
-import { ADDRESS_PARTS, EMAIL, FACEBOOK_URL, INSTAGRAM_URL, PHONE_E164 } from '../data/contact.ts';
+import { ACADEMY_SUMMARY, ADDRESS_PARTS, EMAIL, FACEBOOK_URL, INSTAGRAM_URL, PHONE_E164 } from '../data/contact.ts';
 import { COURSES, DURATION_ISO, coursePath } from '../data/courses.ts';
+import { FAQS } from '../data/faqs.ts';
 import { CONTACT, COURSES_HUB } from '../data/sitePages.ts';
 import { BLOG_INDEX } from '../data/blog.ts';
-import { DEFAULT_OG_IMAGE, SITE_NAME, SITE_URL, TAGLINE, absoluteUrl, breadcrumbTrail, type RouteSeo } from './routes.ts';
+import { SITE_NAME, SITE_URL, TAGLINE, absoluteUrl, breadcrumbTrail, type RouteSeo } from './routes.ts';
 
 const ORG_ID = `${SITE_URL}/#organization`;
 const WEBSITE_ID = `${SITE_URL}/#website`;
@@ -31,7 +32,8 @@ function organization(): JsonLd {
     '@type': ['EducationalOrganization', 'LocalBusiness'],
     '@id': ORG_ID,
     name: SITE_NAME,
-    alternateName: ['TopQ Academy', 'TopQ'],
+    alternateName: ['TopQ Academy', 'TOPQ Academy', 'TopQ'],
+    description: ACADEMY_SUMMARY,
     url: `${SITE_URL}/`,
     logo: `${SITE_URL}/logo-512.png`,
     image: `${SITE_URL}/og-image.png`,
@@ -46,6 +48,11 @@ function organization(): JsonLd {
       postalCode: ADDRESS_PARTS.postalCode,
       addressCountry: ADDRESS_PARTS.country,
     },
+    areaServed: [
+      { '@type': 'City', name: 'Mysore', alternateName: 'Mysuru' },
+      { '@type': 'State', name: 'Karnataka' },
+      { '@type': 'Country', name: 'India' },
+    ],
     hasMap: CONTACT.mapsUrl,
     contactPoint: [
       {
@@ -56,7 +63,30 @@ function organization(): JsonLd {
         areaServed: 'IN',
       },
     ],
-    knowsAbout: ['Generative AI', 'AI agents', 'Machine learning', 'MLOps', 'Data science', 'Data engineering'],
+    knowsAbout: [
+      'Artificial Intelligence',
+      'Generative AI',
+      'Agentic AI',
+      'AI agents',
+      'Large Language Models',
+      'Retrieval-Augmented Generation (RAG)',
+      'Prompt Engineering',
+      'Machine learning',
+      'MLOps',
+      'Data science',
+      'Data engineering',
+    ],
+    hasOfferCatalog: {
+      '@type': 'OfferCatalog',
+      name: 'AI, Machine Learning & Data Science Training Programs',
+      itemListElement: COURSES.filter((c) => c.published).map((c) => ({
+        '@type': 'Course',
+        name: `${c.titleLine1} ${c.titleLine2}`,
+        description: c.seoDescription,
+        url: absoluteUrl(coursePath(c)),
+        provider: { '@id': ORG_ID },
+      })),
+    },
     sameAs: [INSTAGRAM_URL, FACEBOOK_URL].filter(Boolean),
   };
 }
@@ -155,16 +185,23 @@ function blogCategoryPage(route: RouteSeo): JsonLd {
  * ratings are left out until the academy publishes them; Google's Course
  * rich result also needs `offers`, so add it here once fees are public.
  */
-function course(route: RouteSeo): JsonLd | null {
+function course(route: RouteSeo): JsonLd[] {
   const c = COURSES.find((x) => x.slug === route.course);
-  if (!c) return null;
-  return {
+  if (!c) return [];
+  const fullName = `${c.titleLine1} ${c.titleLine2}`;
+  const courseNode: JsonLd = {
     '@type': 'Course',
-    name: c.shortName,
+    '@id': `${absoluteUrl(route.path)}#course`,
+    name: fullName,
+    alternateName: c.shortName,
+    courseCode: c.slug,
     description: c.seoDescription,
     url: absoluteUrl(route.path),
     inLanguage: 'en-IN',
     timeRequired: DURATION_ISO,
+    educationalCredentialAwarded: 'TOPq Academy Professional Certificate',
+    ...(c.technologies.length ? { about: c.technologies } : {}),
+    ...(c.careers.length ? { occupationalCategory: c.careers } : {}),
     // module titles supplied by the academy (src/data/courses.ts)
     ...(c.curriculum.length ? { teaches: c.curriculum.map((m) => m.title) } : {}),
     provider: { '@type': 'EducationalOrganization', '@id': ORG_ID, name: SITE_NAME, url: `${SITE_URL}/` },
@@ -188,6 +225,24 @@ function course(route: RouteSeo): JsonLd | null {
       },
     ],
   };
+  const pageNode = webPage('WebPage', route, fullName, {
+    about: { '@id': ORG_ID },
+    mainEntity: { '@id': `${absoluteUrl(route.path)}#course` },
+  });
+  const faq = faqPage(c.faqs);
+  return [pageNode, courseNode, ...(faq ? [faq] : [])];
+}
+
+function faqPage(items: { q: string; a: string }[]): JsonLd | null {
+  if (!items.length) return null;
+  return {
+    '@type': 'FAQPage',
+    mainEntity: items.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  };
 }
 
 const webPage = (type: string, route: RouteSeo, name: string, extra: JsonLd = {}): JsonLd => ({
@@ -201,8 +256,29 @@ const webPage = (type: string, route: RouteSeo, name: string, extra: JsonLd = {}
   ...extra,
 });
 
-/** About / Contact / Courses hub. */
+/** Static marketing routes (/genai, /aiimpact, /placementdesk) and About / Contact / Courses hub. */
 function sitePage(route: RouteSeo): JsonLd[] {
+  switch (route.path) {
+    case '/genai': {
+      const listed = COURSES.filter((c) => c.published);
+      return [
+        webPage('WebPage', route, route.title, {
+          about: { '@id': ORG_ID },
+          mainEntity: {
+            '@type': 'ItemList',
+            numberOfItems: listed.length,
+            itemListElement: listed.map((c, i) => ({ '@type': 'ListItem', position: i + 1, url: absoluteUrl(coursePath(c)), name: `${c.titleLine1} ${c.titleLine2}` })),
+          },
+        }),
+      ];
+    }
+    case '/aiimpact':
+      return [webPage('WebPage', route, route.title, { about: { '@id': ORG_ID } })];
+    case '/placementdesk': {
+      const faq = faqPage(FAQS);
+      return [webPage('WebPage', route, route.title, { about: { '@id': ORG_ID } }), ...(faq ? [faq] : [])];
+    }
+  }
   switch (route.page) {
     case 'about':
       return [webPage('AboutPage', route, `About ${SITE_NAME}`, { about: { '@id': ORG_ID }, mainEntity: { '@id': ORG_ID } }), organization()];
@@ -212,10 +288,11 @@ function sitePage(route: RouteSeo): JsonLd[] {
       const listed = COURSES.filter((c) => c.published);
       return [
         webPage('CollectionPage', route, `${COURSES_HUB.titleLine1} ${COURSES_HUB.titleLine2}`, {
+          about: { '@id': ORG_ID },
           mainEntity: {
             '@type': 'ItemList',
             numberOfItems: listed.length,
-            itemListElement: listed.map((c, i) => ({ '@type': 'ListItem', position: i + 1, url: absoluteUrl(coursePath(c)), name: c.shortName })),
+            itemListElement: listed.map((c, i) => ({ '@type': 'ListItem', position: i + 1, url: absoluteUrl(coursePath(c)), name: `${c.titleLine1} ${c.titleLine2}` })),
           },
         }),
       ];
@@ -229,16 +306,16 @@ function sitePage(route: RouteSeo): JsonLd[] {
 export function structuredDataFor(route: RouteSeo): JsonLd | null {
   if (!route.public || !route.robots.startsWith('index')) return null;
   if (route.path === '/') return { '@context': 'https://schema.org', '@graph': [organization(), website()] };
-  const extra = route.course
+  const extra: JsonLd[] = route.course
     ? course(route)
     : route.post
-      ? blogPosting(route)
+      ? [blogPosting(route)].filter((x): x is JsonLd => x !== null)
       : route.blogIndex
-        ? blog(route)
+        ? [blog(route)]
         : route.blogCategoryPage
-          ? blogCategoryPage(route)
-          : null;
-  const graph = [breadcrumb(route), ...(extra ? [extra] : []), ...sitePage(route)];
+          ? [blogCategoryPage(route)]
+          : [];
+  const graph = [breadcrumb(route), ...extra, ...sitePage(route)];
   return { '@context': 'https://schema.org', '@graph': graph };
 }
 

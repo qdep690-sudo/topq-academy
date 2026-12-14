@@ -84,4 +84,4 @@ Because titles vary, read the responsibilities, not the title. Words such as "in
 
 ## Pathways at TOPq Academy
 
-TOPq Academy runs a 12-week pathway for each direction: AI & Machine Learning Engineering, Data Science & Data Engineering, and Generative AI & AI Agents. If you are unsure which suits your background, our counsellors can talk it through with you before you enrol.
+TOPq Academy runs a 12-week pathway for each direction: [AI & Machine Learning Engineering](/courses/ai-ml-engineering), [Data Science & Data Engineering](/courses/data-science-data-engineering), and [Generative AI & AI Agents](/courses/generative-ai-agents), online or at our Mysore campus. You can [compare all courses](/courses) or [talk to our counsellors](/contact) before you enrol.

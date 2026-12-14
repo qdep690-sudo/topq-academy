@@ -60,7 +60,7 @@ Most real business applications of Generative AI are some form of RAG, so this i
 
 ## Step 5: AI agents and tool calling
 
-An AI agent is an LLM that can decide to call tools (a search, a database query, an internal API) and use the results to finish a task. Learn function calling, how agents keep memory across steps, and frameworks such as LangChain and LangGraph that structure multi-step and multi-agent workflows. Our guide to AI agents covers this in more detail.
+An AI agent is an LLM that can decide to call tools (a search, a database query, an internal API) and use the results to finish a task. Learn function calling, how agents keep memory across steps, and frameworks such as LangChain and LangGraph that structure multi-step and multi-agent workflows. Our [guide to AI agents](/blog/what-are-ai-agents) covers this in more detail, and you can also read [What is RAG?](/blog/what-is-rag) to ground responses in your own documents.
 
 ## Step 6: Evaluation, safety and deployment
 
@@ -98,4 +98,4 @@ How long the roadmap takes depends on where you start and how many hours you can
 
 ## Learning with TOPq Academy
 
-The TOPq Academy Generative AI & AI Agents pathway follows this roadmap over 12 weeks, from LLM fundamentals and prompt engineering to RAG, vector databases, AI agents, multi-agent workflows and deployment, with the three projects above built along the way. Batches run online and at our Mysore campus.
+The TOPq Academy [Generative AI & AI Agents pathway](/courses/generative-ai-agents) follows this roadmap over 12 weeks, from LLM fundamentals and prompt engineering to RAG, vector databases, AI agents, multi-agent workflows and deployment, with the three projects above built along the way. Explore our [Agentic AI & Multi-Agent Engineering programs](/genai). Batches run online and at our Mysore campus—[contact us](/contact) for syllabus guidance.
