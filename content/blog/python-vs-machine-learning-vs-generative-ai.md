@@ -141,4 +141,4 @@ Python is the standard for AI and data work. JavaScript/TypeScript is useful for
 
 Python, machine learning and Generative AI are layers, not alternatives. For most learners the best order is Python first, then machine learning fundamentals, then Generative AI, with shortcuts only when your background or goal justifies them. Build a project at each layer, and connect them for a portfolio that shows real understanding.
 
-**Learn the layers in the right order.** TOPq Academy's [AI & Machine Learning Engineering course](/courses/ai-ml-engineering) starts with Python for AI and builds up to deep learning and deployment, and our [Generative AI & AI Agents course](/courses/generative-ai-agents) covers LLMs, RAG and agents. [Talk to us](/contact) to find your starting point.
+**Learn the layers in the right order.** TOPq Academy's [AI & Machine Learning Engineering course](/courses/ai-ml-engineering) in Mysore and live online starts with Python for AI and builds up to deep learning and deployment, and our [Generative AI & AI Agents course](/courses/generative-ai-agents) covers LLMs, RAG and agents. [Talk to us](/contact) to find your starting point.

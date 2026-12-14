@@ -108,9 +108,9 @@ export const BLOG_INDEX = {
   titleLine1: 'AI Insights &',
   titleLine2: 'Career Guides',
   shortName: 'Blog',
-  seoTitle: 'AI, GenAI & Data Science Guides | TOPq Academy Blog',
+  seoTitle: 'AI, GenAI & Data Science Blog in Mysore | TOPq Academy',
   seoDescription:
-    'Practical guides from TOPq Academy, Mysore on Generative AI, Agentic AI, LLM/RAG, Machine Learning, Data Science, AI internships and careers in Karnataka.',
+    'Guides from TOPq Academy, Mysore (Mysuru) on Generative AI, Agentic AI, LLM/RAG, Machine Learning, Data Science, AI internships and careers in Karnataka.',
   intro:
     'Practical, no-hype guides on Generative AI, AI agents, machine learning and data careers: how the technology works, which skills matter and how to get started.',
 };

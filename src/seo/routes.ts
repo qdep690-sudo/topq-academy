@@ -119,13 +119,13 @@ export const ROUTES: RouteSeo[] = [
   },
   {
     path: '/aiimpact',
-    title: 'AI Job Market Trends & Career Impact in India | TOPq Academy',
+    title: 'AI Job Market & Careers in Mysore & India | TOPq Academy',
     description:
-      'Research from WEF, McKinsey and Indian hiring reports on how AI, Generative AI and AI agents are reshaping tech jobs and in-demand engineering skills.',
+      'Research from WEF, McKinsey and Indian hiring reports on how AI, Generative AI and AI agents are creating tech careers for learners in Mysore and India.',
     robots: INDEX,
     public: true,
     breadcrumb: 'AI Impact',
-    primaryKeyword: 'AI job market trends and engineering skills in India',
+    primaryKeyword: 'AI job market and careers in Mysore and India',
   },
   {
     path: '/placementdesk',

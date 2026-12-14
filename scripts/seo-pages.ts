@@ -269,7 +269,7 @@ const PAGES: Record<string, () => string> = {
       'What the World Economic Forum, McKinsey Global Institute and recent Indian job-market reports say about how AI is changing tech work, with a link to every source.'
     ) +
     insights() +
-    `<p><a href="/courses">Compare AI &amp; data courses</a> · <a href="/blog/ai-engineer-vs-ml-engineer-vs-data-scientist">Which AI career fits you?</a> · <a href="/blog">All career guides</a></p>` +
+    `<p><a href="/courses">Compare AI &amp; data courses in Mysore</a> · <a href="/placementdesk">Placement &amp; internship support in Mysore</a> · <a href="/blog/ai-engineer-vs-ml-engineer-vs-data-scientist">Which AI career fits you?</a> · <a href="/blog">All career guides</a></p>` +
     leadCapture(),
 
   // PlacementDeskPage

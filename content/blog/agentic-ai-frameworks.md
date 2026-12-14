@@ -155,7 +155,7 @@ Not always. Simple agents can be built with a provider SDK and a short loop. Fra
 
 Agent frameworks all automate the same core loop, but they differ in control, ecosystem and how they handle state and multiple agents. Learn the fundamentals by hand, master one flexible framework such as LangGraph, understand MCP, and you will be able to pick up any other framework quickly.
 
-**Build agents with expert guidance.** TOPq Academy's [Generative AI & AI Agents course](/courses/generative-ai-agents) uses Python and LangChain to teach tool calling, memory, multi-agent systems and workflow automation. [Talk to a counsellor](/contact) about the next batch.
+**Build agents with expert guidance.** TOPq Academy's [Generative AI & AI Agents course](/courses/generative-ai-agents) uses Python and LangChain to teach tool calling, memory, multi-agent systems and workflow automation in Mysore and live online. [Talk to a counsellor](/contact) about the next batch.
 
 ### References
 

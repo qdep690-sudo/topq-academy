@@ -153,7 +153,7 @@ Yes. Strong SQL, Python and a well-built pipeline project are a good foundation 
 
 Data engineering builds the pipelines, warehouses and quality checks that make analytics and AI possible. As organisations rely more on data and AI, the need for people who can deliver reliable, well-governed data continues to grow. Start with SQL and Python, learn ETL, modelling and orchestration, and prove your skills with a working pipeline.
 
-**Learn data engineering with real pipelines.** TOPq Academy's 12-week [Data Science & Data Engineering course](/courses/data-science-data-engineering) covers SQL and databases, data cleaning, ETL and data pipelines, and data warehousing and cloud concepts, with an ETL pipeline project for business data. [Contact us](/contact) to learn more.
+**Learn data engineering with real pipelines.** TOPq Academy's 12-week [Data Science & Data Engineering course](/courses/data-science-data-engineering) in Mysore and live online covers SQL and databases, data cleaning, ETL and data pipelines, and data warehousing and cloud concepts, with an ETL pipeline project for business data. [Contact us](/contact) to learn more.
 
 ### References
 

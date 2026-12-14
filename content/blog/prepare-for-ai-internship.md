@@ -162,4 +162,4 @@ Be reliable, communicate clearly, ask good questions, document your work and del
 
 Preparing for an AI internship is about focus: revise Python, data and ML fundamentals, deepen the skills your target role needs, polish one strong project and practise interviews under realistic conditions. Once you start, communicate often, ask questions and document your work. Six disciplined weeks can make a real difference.
 
-**Prepare with mentors and mock interviews.** TOPq Academy's 12-week [AI & Machine Learning Engineering course](/courses/ai-ml-engineering) builds the fundamentals internship interviews test, and our [Placement Desk](/placementdesk) offers technical mock interviews and resume and GitHub reviews. [Contact us](/contact) to learn more.
+**Prepare with mentors and mock interviews.** TOPq Academy's 12-week [AI & Machine Learning Engineering course](/courses/ai-ml-engineering) in Mysore and live online builds the fundamentals internship interviews test, and our [Placement Desk](/placementdesk) offers technical mock interviews and resume and GitHub reviews. [Contact us](/contact) to learn more.

@@ -73,9 +73,9 @@ export const LEGAL_PAGES: LegalPage[] = [
     titleLine1: 'Privacy',
     titleLine2: 'Policy',
     shortName: 'Privacy Policy',
-    seoTitle: 'Privacy Policy | TOPq Academy',
+    seoTitle: 'Privacy Policy | TOPq Academy Mysore',
     seoDescription:
-      'How TOPq Academy collects, uses and protects the personal information you share through our enquiry forms, student accounts and website.',
+      'How TOPq Academy in Mysore collects, uses and protects the personal information you share through our enquiry forms, student accounts and website.',
     intro:
       'This Privacy Policy explains what personal information TOPq Academy ("TOPq Academy", "we", "us") collects through topqacademy.com, how we use it, who we share it with and the choices you have.',
     sections: [
@@ -186,9 +186,9 @@ export const LEGAL_PAGES: LegalPage[] = [
     titleLine1: 'Terms &',
     titleLine2: 'Conditions',
     shortName: 'Terms & Conditions',
-    seoTitle: 'Terms & Conditions | TOPq Academy',
+    seoTitle: 'Terms & Conditions | TOPq Academy Mysore',
     seoDescription:
-      'Terms for using the TOPq Academy website and for enquiries and enrolment in our Generative AI, AI & ML, and Data Science programs.',
+      'Terms for using topqacademy.com and for enquiries and enrolment in TOPq Academy Mysore and online Generative AI, AI & ML, and Data Science programs.',
     intro:
       'These Terms and Conditions apply to your use of topqacademy.com and to enquiries and enrolment in TOPq Academy programs. By using the website or submitting a form, you agree to them.',
     sections: [

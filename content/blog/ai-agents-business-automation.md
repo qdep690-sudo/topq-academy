@@ -163,7 +163,7 @@ Choose one well-defined process, collect examples of real cases and their correc
 
 AI agents bring language understanding and decision-making to business automation, handling the emails, documents and exceptions that rule-based tools cannot. The companies that benefit most start narrow, combine fixed workflow steps with agent reasoning, keep humans in control of risky actions and measure results on real cases.
 
-**Learn to build agents for real workflows.** TOPq Academy's [Generative AI & AI Agents course](/courses/generative-ai-agents) covers tool calling, memory, multi-agent systems and workflow automation, with an AI agent for automated workflows as a project. [Contact us](/contact) to learn more.
+**Learn to build agents for real workflows.** TOPq Academy's [Generative AI & AI Agents course](/courses/generative-ai-agents) covers tool calling, memory, multi-agent systems and workflow automation, with an AI agent for automated workflows as a project at our Mysore campus and live online. [Contact us](/contact) to learn more.
 
 ### References
 

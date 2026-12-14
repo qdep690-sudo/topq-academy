@@ -209,4 +209,4 @@ Say so honestly, explain what you do know, and describe how you would approach f
 
 Fresher AI interviews reward clear understanding rather than memorised definitions. Master the fundamentals in Python, statistics and machine learning, add solid Generative AI knowledge, and prepare to explain your projects in depth. Practise aloud until your explanations are simple and confident.
 
-**Practise with mock interviews.** TOPq Academy's [Placement Desk](/placementdesk) runs technical mock interviews and resume reviews, and our [AI & ML Engineering course](/courses/ai-ml-engineering) builds the fundamentals interviewers test. [Contact us](/contact) to learn more.
+**Practise with mock interviews.** TOPq Academy's [Placement Desk](/placementdesk) runs technical mock interviews and resume reviews, and our [AI & ML Engineering course](/courses/ai-ml-engineering) in Mysore and live online builds the fundamentals interviewers test. [Contact us](/contact) to learn more.

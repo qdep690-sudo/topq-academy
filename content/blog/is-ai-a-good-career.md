@@ -129,7 +129,7 @@ Data analysis is often the most accessible entry point. Generative AI applicatio
 
 AI is a good career option in India for people who enjoy problem-solving, programming and continuous learning, and who are willing to build real skills rather than rely on hype. Demand is spreading across industries and supported by national investment, but entry-level competition is real. Test your interest with a small project, choose a role that fits your strengths, and build depth.
 
-**Explore AI careers with guidance.** TOPq Academy's 12-week pathways in [AI & ML Engineering](/courses/ai-ml-engineering), [Generative AI & AI Agents](/courses/generative-ai-agents) and [Data Science & Data Engineering](/courses/data-science-data-engineering) combine fundamentals with hands-on projects. [Speak to a counsellor](/contact) about which path suits you.
+**Explore AI careers with guidance.** TOPq Academy's 12-week pathways in Mysore and live online—[AI & ML Engineering](/courses/ai-ml-engineering), [Generative AI & AI Agents](/courses/generative-ai-agents) and [Data Science & Data Engineering](/courses/data-science-data-engineering)—combine fundamentals with hands-on projects. [Speak to a counsellor](/contact) about which path suits you.
 
 ### References
 

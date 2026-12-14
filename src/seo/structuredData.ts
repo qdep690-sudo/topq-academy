@@ -32,7 +32,7 @@ function organization(): JsonLd {
     '@type': ['EducationalOrganization', 'LocalBusiness'],
     '@id': ORG_ID,
     name: SITE_NAME,
-    alternateName: ['TopQ Academy', 'TOPQ Academy', 'TopQ'],
+    alternateName: ['TopQ Academy', 'TOPQ Academy', 'TOPq Academy Mysore', 'TOPq Academy Mysuru'],
     description: ACADEMY_SUMMARY,
     url: `${SITE_URL}/`,
     logo: `${SITE_URL}/logo-512.png`,
@@ -50,6 +50,7 @@ function organization(): JsonLd {
     },
     areaServed: [
       { '@type': 'City', name: 'Mysore', alternateName: 'Mysuru' },
+      { '@type': 'AdministrativeArea', name: 'Mysuru District' },
       { '@type': 'State', name: 'Karnataka' },
       { '@type': 'Country', name: 'India' },
     ],
@@ -270,13 +271,14 @@ function sitePage(route: RouteSeo): JsonLd[] {
             itemListElement: listed.map((c, i) => ({ '@type': 'ListItem', position: i + 1, url: absoluteUrl(coursePath(c)), name: `${c.titleLine1} ${c.titleLine2}` })),
           },
         }),
+        organization(),
       ];
     }
     case '/aiimpact':
-      return [webPage('WebPage', route, route.title, { about: { '@id': ORG_ID } })];
+      return [webPage('WebPage', route, route.title, { about: { '@id': ORG_ID } }), organization()];
     case '/placementdesk': {
       const faq = faqPage(FAQS);
-      return [webPage('WebPage', route, route.title, { about: { '@id': ORG_ID } }), ...(faq ? [faq] : [])];
+      return [webPage('WebPage', route, route.title, { about: { '@id': ORG_ID } }), ...(faq ? [faq] : []), organization()];
     }
   }
   switch (route.page) {
@@ -295,6 +297,7 @@ function sitePage(route: RouteSeo): JsonLd[] {
             itemListElement: listed.map((c, i) => ({ '@type': 'ListItem', position: i + 1, url: absoluteUrl(coursePath(c)), name: `${c.titleLine1} ${c.titleLine2}` })),
           },
         }),
+        organization(),
       ];
     }
     default:

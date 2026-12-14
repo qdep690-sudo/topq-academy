@@ -166,4 +166,4 @@ A strong portfolio project often takes two to six weeks of part-time work, inclu
 
 An AI portfolio is your proof of skill as a fresher. Choose three or four projects aligned to your target role, solve real problems with real data, evaluate honestly, deploy your work, write clear READMEs and practise explaining every decision. That combination turns a GitHub link into an interview invitation.
 
-**Build portfolio-ready projects with mentor feedback.** TOPq Academy's courses, including [Generative AI & AI Agents](/courses/generative-ai-agents), are built around hands-on projects such as RAG assistants and AI agents. Our [Placement Desk](/placementdesk) offers resume and GitHub reviews. [Contact us](/contact) to learn more.
+**Build portfolio-ready projects with mentor feedback.** TOPq Academy's courses in Mysore and live online, including [Generative AI & AI Agents](/courses/generative-ai-agents), are built around hands-on projects such as RAG assistants and AI agents. Our [Placement Desk](/placementdesk) offers resume and GitHub reviews. [Contact us](/contact) to learn more.

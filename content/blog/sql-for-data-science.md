@@ -228,7 +228,7 @@ In many roles, yes, especially when data lives in warehouses. It is often the fi
 
 SQL is the language of data. It lets you extract, combine and summarise large datasets efficiently, it is tested in most data interviews, and it remains essential even as AI tools learn to write queries. Master filtering, aggregation, joins, CTEs and window functions, practise on real questions, and combine SQL with Python for complete data science workflows.
 
-**Learn SQL as part of a complete data pathway.** TOPq Academy's 12-week [Data Science & Data Engineering course](/courses/data-science-data-engineering) covers SQL and database fundamentals with PostgreSQL, data cleaning, analysis, dashboards and ETL pipelines. [Contact us](/contact) to learn more.
+**Learn SQL as part of a complete data pathway.** TOPq Academy's 12-week [Data Science & Data Engineering course](/courses/data-science-data-engineering) at our Mysore campus and live online covers SQL and database fundamentals with PostgreSQL, data cleaning, analysis, dashboards and ETL pipelines. [Contact us](/contact) to learn more.
 
 ### References
 

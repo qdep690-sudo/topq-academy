@@ -141,4 +141,4 @@ Python with Jupyter, scikit-learn, a deep learning framework, Hugging Face, an L
 
 The best AI toolkit for an engineering student is small and deliberate: an assistant to learn with, notebooks to experiment in, coding help you use critically, and the frameworks real AI teams build with. Master these and you will be a stronger engineer, not just a faster one.
 
-**Want structured, hands-on practice with these tools?** TOPq Academy's [Generative AI & AI Agents course](/courses/generative-ai-agents) uses Python, LLM APIs, LangChain and vector databases to build real projects, and our [AI & ML Engineering course](/courses/ai-ml-engineering) covers scikit-learn and deep learning. [Talk to a counsellor](/contact) to pick the right starting point.
+**Want structured, hands-on practice with these tools?** TOPq Academy's [Generative AI & AI Agents course](/courses/generative-ai-agents) uses Python, LLM APIs, LangChain and vector databases to build real projects, and our [AI & ML Engineering course](/courses/ai-ml-engineering) covers scikit-learn and deep learning at our Mysore campus and online. [Talk to a counsellor](/contact) to pick the right starting point.

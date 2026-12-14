@@ -3,40 +3,40 @@
     "slug": "generative-ai",
     "name": "AI & Generative AI",
     "description": "How artificial intelligence and Generative AI work, the tools worth learning and where they are used, explained for students and beginners.",
-    "seo_title": "AI & Generative AI Guides for Beginners | TOPq Academy Blog",
-    "seo_description": "Beginner-friendly guides to artificial intelligence and Generative AI: LLMs, prompt engineering, multimodal AI, AI tools and how AI is changing work in India.",
+    "seo_title": "Generative AI & LLM Guides | TOPq Academy Mysore",
+    "seo_description": "Beginner-friendly Generative AI and LLM guides from TOPq Academy in Mysore: ChatGPT, Gemini, Claude, prompt engineering, multimodal AI and AI in India.",
     "sort_order": 10
   },
   {
     "slug": "agentic-ai",
     "name": "Agentic AI & AI Agents",
     "description": "Tutorials and explainers on AI agents, agentic AI frameworks, RAG, LangChain, LangGraph and multi-agent systems.",
-    "seo_title": "Agentic AI Tutorials: AI Agents, RAG & LangGraph | TOPq Academy",
-    "seo_description": "Learn agentic AI step by step: what AI agents are, how to build one in Python, RAG, LangChain, LangGraph, multi-agent systems and agent frameworks.",
+    "seo_title": "Agentic AI, AI Agents & RAG Guides | TOPq Academy Mysore",
+    "seo_description": "Learn Agentic AI from TOPq Academy, Mysore: how AI agents work, building agents in Python, RAG, LangChain, LangGraph, MCP and multi-agent systems.",
     "sort_order": 20
   },
   {
     "slug": "ai-careers",
     "name": "AI Careers & Internships",
     "description": "Roadmaps, skills, internships, portfolios and interview preparation for students and freshers starting a career in AI.",
-    "seo_title": "AI Careers, Jobs & Internships for Freshers | TOPq Academy Blog",
-    "seo_description": "AI career guides for students and freshers in India: AI jobs, roadmaps, skills, internships, portfolios and interview questions, with practical next steps.",
+    "seo_title": "AI Careers & Internships in Mysore & India | TOPq Academy",
+    "seo_description": "AI career guides for students and freshers in Mysore and across India: AI jobs, roadmaps, skills, internships, portfolios and interview preparation.",
     "sort_order": 30
   },
   {
     "slug": "data-science",
     "name": "ML, Data Science & Data Engineering",
     "description": "Machine learning, data science and data engineering explained, with roadmaps, SQL, Python and project ideas.",
-    "seo_title": "Machine Learning & Data Science Guides | TOPq Academy Blog",
-    "seo_description": "Practical guides to machine learning, data science and data engineering: concepts, Python and SQL roadmaps, first models and project ideas for students.",
+    "seo_title": "ML, Data Science & Engineering Guides | TOPq Academy Mysore",
+    "seo_description": "Practical Machine Learning, Data Science and Data Engineering guides from TOPq Academy, Mysore: Python, SQL roadmaps, first ML models and student projects.",
     "sort_order": 40
   },
   {
     "slug": "ai-courses",
     "name": "AI Courses & Training",
     "description": "How to choose AI training, what to look for in a course, and how to build industry-ready skills through hands-on practice.",
-    "seo_title": "Choosing AI Courses & Training in Mysore | TOPq Academy Blog",
-    "seo_description": "How to choose an AI, Generative AI or ML course in Mysore and Karnataka: curriculum, projects, online vs offline and building industry-ready skills.",
+    "seo_title": "Choosing AI Courses & Training in Mysore | TOPq Academy",
+    "seo_description": "How to choose AI, Generative AI, ML and Data Science training in Mysore (Mysuru) and Karnataka: syllabus checklists, projects, online vs offline batches.",
     "sort_order": 50
   }
 ]

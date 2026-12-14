@@ -163,7 +163,7 @@ Not necessarily, but domain knowledge is a strong advantage. Many ML practitione
 
 Machine learning is transforming healthcare (imaging, risk prediction, operations, research) and finance (fraud detection, credit, compliance, document processing). Both sectors demand more than accuracy: explainability, fairness, privacy, validation and human oversight. Learning to build ML systems that meet these standards prepares you for some of the most meaningful applied AI work.
 
-**Build applied ML skills.** TOPq Academy's 12-week [AI & Machine Learning Engineering course](/courses/ai-ml-engineering) covers data preprocessing, supervised and unsupervised learning, model evaluation, deep learning and deployment through hands-on projects. [Contact us](/contact) to learn more.
+**Build applied ML skills.** TOPq Academy's 12-week [AI & Machine Learning Engineering course](/courses/ai-ml-engineering) in Mysore and live online covers data preprocessing, supervised and unsupervised learning, model evaluation, deep learning and deployment through hands-on projects. [Contact us](/contact) to learn more.
 
 ### References
 

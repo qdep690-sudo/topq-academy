@@ -179,7 +179,7 @@ Yes. Python is one of the most beginner-friendly languages, and many people from
 
 Python is the foundation of AI and machine learning work. Learn core Python properly, then NumPy, Pandas, visualisation and Scikit-learn in that order, before moving to deep learning and Generative AI libraries. Build small projects at every stage and develop good coding habits from the start.
 
-**Learn Python for AI with structured guidance.** TOPq Academy's 12-week [AI & Machine Learning Engineering course](/courses/ai-ml-engineering) starts with Python programming for AI and uses NumPy, Pandas, Scikit-learn and TensorFlow or PyTorch through hands-on projects. [Contact us](/contact) to learn more.
+**Learn Python for AI with structured guidance.** TOPq Academy's 12-week [AI & Machine Learning Engineering course](/courses/ai-ml-engineering) at our Mysore campus and live online starts with Python programming for AI and uses NumPy, Pandas, Scikit-learn and TensorFlow or PyTorch through hands-on projects. [Contact us](/contact) to learn more.
 
 ### References
 

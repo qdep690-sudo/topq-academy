@@ -143,4 +143,4 @@ Generative AI fundamentals first: LLMs, prompting, APIs and RAG. Agents build di
 
 Generative AI creates; AI agents act. An agent wraps a generative model in tools, memory and a decision loop so it can work toward goals across several steps. Understanding the difference helps you choose the right design, explain the risks and build systems that are as simple as possible but no simpler.
 
-**Learn both, in the right order.** TOPq Academy's [Generative AI & AI Agents course](/courses/generative-ai-agents) moves from LLMs and prompt engineering to RAG, tool calling, memory and multi-agent workflows. [Contact us](/contact) to find your batch.
+**Learn both, in the right order.** TOPq Academy's [Generative AI & AI Agents course](/courses/generative-ai-agents) moves from LLMs and prompt engineering to RAG, tool calling, memory and multi-agent workflows in Mysore and live online. [Contact us](/contact) to find your batch.
