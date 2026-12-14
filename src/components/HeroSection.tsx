@@ -17,6 +17,8 @@
 
 import React, { Suspense, lazy, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ArrowRight } from 'lucide-react';
+import { Link } from '../lib/router';
+import { MASTERCLASS_PATH } from '../data/masterclass';
 import { Reveal, SplitWords, gsap, prefersReducedMotion } from '../lib/anim';
 import { HeroOrbit } from './HeroOrbit';
 import { HERO_ROLES, HeroCareerTags, HeroStats, useRoleCycle } from './HeroExtras';
@@ -448,6 +450,10 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onExploreTracks }) => 
                 <span>Explore Programs</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
+              <Link href={MASTERCLASS_PATH} data-hero-copy className="hero-btn hero-btn--ghost pointer-events-auto">
+                <span>Weekend Masterclass</span>
+                <ArrowRight className="w-4 h-4" />
+              </Link>
             </Reveal>
 
             {/* Proof points: three separate cards (ring · network · checklist), arriving one after another */}

@@ -38,6 +38,7 @@ import { BrandLogo } from './BrandLogo';
 import { useGoHome, useGoToSection } from '../lib/sectionNav';
 import { NavBlogDesktop, NavBlogDrawer, NavBlogMobile, blogInNav } from './NavBlog';
 import { NavCoursesDesktop, NavCoursesDrawerLinks, coursesInNav } from './NavCourses';
+import { MASTERCLASS_PATH } from '../data/masterclass';
 
 interface NavbarProps {
   isDark: boolean;
@@ -69,6 +70,7 @@ const HOME_LINKS: Extract<NavItem, { kind: 'section' }>[] = [
 
 /** Site pages listed in the menu drawer (the bar keeps About & Contact in the footer). */
 const PAGE_LINKS: Extract<NavItem, { kind: 'page' }>[] = [
+  { kind: 'page', path: MASTERCLASS_PATH, label: 'Weekend Masterclass', icon: Sparkles, tag: 'GenAI & Agentic AI weekend session in Mysore' },
   { kind: 'page', path: '/placementdesk', label: 'Placement Desk', icon: Briefcase, tag: 'Mock interviews, resume reviews & referrals' },
   { kind: 'page', path: '/about', label: 'About TOPq Academy', icon: Info, tag: 'Who we are and how we teach' },
   { kind: 'page', path: '/contact', label: 'Contact & Campus', icon: MapPin, tag: 'Call, WhatsApp or visit us in Mysore' },
@@ -192,7 +194,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           </a>
 
           {/* Homepage sections (other pages live in the menu drawer) */}
-          <nav aria-label="Main" className="hidden lg:flex items-center gap-6 xl:gap-8 text-[0.8125rem] font-semibold">
+          <nav aria-label="Main" className="hidden lg:flex items-center gap-4 xl:gap-6 text-[0.8125rem] font-semibold">
             {HOME_LINKS.map((link) => {
               const active = activeSection === link.id;
               if (link.id === 'tracks' && coursesInNav()) {
@@ -223,9 +225,26 @@ export const Navbar: React.FC<NavbarProps> = ({
                 </a>
               );
             })}
+            <a
+              href={MASTERCLASS_PATH}
+              onClick={(e) => {
+                e.preventDefault();
+                setIsMobileMenuOpen(false);
+                navigate(MASTERCLASS_PATH);
+              }}
+              aria-current={currentPath === MASTERCLASS_PATH ? 'page' : undefined}
+              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full whitespace-nowrap text-xs font-bold border transition-all ${
+                currentPath === MASTERCLASS_PATH
+                  ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-accent'
+                  : 'border-[var(--accent)]/35 bg-[var(--accent-soft)] text-ink hover:border-[var(--accent)] hover:text-accent'
+              }`}
+            >
+              <span className="w-1.5 h-1.5 rounded-full bg-[var(--brand)] animate-pulse" aria-hidden="true" />
+              <span>Weekend Masterclass</span>
+            </a>
             {blogInNav() && (
               <>
-                <span aria-hidden="true" className="h-5 w-px bg-[var(--line-strong)] -mx-3" />
+                <span aria-hidden="true" className="h-5 w-px bg-[var(--line-strong)] -mx-1" />
                 <NavBlogDesktop />
               </>
             )}
@@ -389,6 +408,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 {PAGE_LINKS.map((item) => {
                   const Icon = item.icon;
                   const current = currentPath === item.path;
+                  const isMasterclass = item.path === MASTERCLASS_PATH;
                   return (
                     <a
                       key={item.path}
@@ -399,15 +419,22 @@ export const Navbar: React.FC<NavbarProps> = ({
                       }}
                       aria-current={current ? 'page' : undefined}
                       className={`w-full flex items-center justify-between p-3.5 rounded-2xl surface-tint transition-all text-left group ${
-                        current ? 'border-[var(--accent)]' : 'hover:border-[var(--accent)]'
-                      }`}
+                        current || isMasterclass ? 'border-[var(--accent)]' : 'hover:border-[var(--accent)]'
+                      } ${isMasterclass ? 'bg-[var(--accent-soft)]' : ''}`}
                     >
                       <div className="flex items-center gap-3">
                         <div className="w-9 h-9 rounded-xl bg-[var(--accent-soft)] text-accent flex items-center justify-center">
                           <Icon className="w-4 h-4" />
                         </div>
                         <div>
-                          <div className="text-sm font-bold text-ink group-hover:text-accent transition-colors">{item.label}</div>
+                          <div className="text-sm font-bold text-ink group-hover:text-accent transition-colors flex items-center gap-2">
+                            <span>{item.label}</span>
+                            {isMasterclass && (
+                              <span className="px-1.5 py-0.5 rounded-full bg-[var(--brand)] text-[var(--brand-ink)] font-mono text-[9px] font-bold uppercase tracking-wider">
+                                Mysore
+                              </span>
+                            )}
+                          </div>
                           <div className="text-[10px] text-ink-faint font-medium">{item.tag}</div>
                         </div>
                       </div>

@@ -1500,7 +1500,7 @@
   line-height: 1.7;
   color: rgba(245, 241, 234, 0.6);
 }
-.hero-actions { margin-top: clamp(1.25rem, 3vh, 1.75rem); display: flex; justify-content: center; }
+.hero-actions { margin-top: clamp(1.25rem, 3vh, 1.75rem); display: flex; flex-wrap: wrap; justify-content: center; gap: 0.75rem; }
 .hero-btn {
   display: inline-flex;
   align-items: center;
@@ -1513,12 +1513,21 @@
   font-weight: 700;
   letter-spacing: -0.005em;
   cursor: pointer;
-  transition: background 0.25s ease, transform 0.25s ease;
+  transition: background 0.25s ease, border-color 0.25s ease, color 0.25s ease, transform 0.25s ease;
 }
 .hero-btn svg { transition: transform 0.25s ease; }
 .hero-btn:hover { background: #ff7f33; transform: translateY(-1px); }
 .hero-btn:hover svg { transform: translateX(3px); }
 .hero-btn:focus-visible { outline: 2px solid #ffb547; outline-offset: 3px; }
+.hero-btn--ghost {
+  background: rgba(245, 241, 234, 0.08);
+  color: #f5f1ea;
+  border: 1px solid rgba(255, 138, 61, 0.45);
+}
+.hero-btn--ghost:hover {
+  background: rgba(255, 106, 19, 0.16);
+  border-color: #ff8a3d;
+}
 
 .hero-fact-unit { color: #ff7a1f; }
 

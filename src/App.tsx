@@ -30,6 +30,7 @@ import { findLegalPage } from './data/legal';
 import { BLOG_INDEX, categoryFromPath, isBlogPath, slugFromPath } from './data/blog';
 import { hydrateBlogFromPage, loadBlogIndex, loadBlogPost } from './lib/blogStore';
 import { ABOUT, ADMISSIONS, CONTACT, COURSES_HUB, TRAINERS_PAGE } from './data/sitePages';
+import { MASTERCLASS_PATH } from './data/masterclass';
 import { initAnalytics, trackPageView } from './lib/analytics';
 
 // Pages
@@ -40,6 +41,9 @@ import { lazyPage } from './lib/lazyPage';
 
 
 const GenAIPage = lazyPage(() => import('./pages/GenAIPage').then((m) => m.GenAIPage));
+const WeekendMasterclassPage = lazyPage(() =>
+  import('./pages/WeekendMasterclassPage').then((m) => m.WeekendMasterclassPage)
+);
 const AIImpactPage = lazyPage(() => import('./pages/AIImpactPage').then((m) => m.AIImpactPage));
 const PlacementDeskPage = lazyPage(() => import('./pages/PlacementDeskPage').then((m) => m.PlacementDeskPage));
 const DashboardPage = lazyPage(() => import('./pages/DashboardPage').then((m) => m.DashboardPage));
@@ -101,6 +105,8 @@ const preloadRoute = (path: string): Promise<unknown> | void => {
   switch (path) {
     case '/genai':
       return GenAIPage.preload();
+    case MASTERCLASS_PATH:
+      return WeekendMasterclassPage.preload();
     case '/aiimpact':
       return AIImpactPage.preload();
     case '/placementdesk':
@@ -150,7 +156,7 @@ function AppContent() {
       // Data Saver / 2G: don't spend the visitor's data on pages they may never open
       const conn = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
       if (conn?.saveData || /(^|-)2g$/.test(conn?.effectiveType ?? '')) return;
-      for (const p of ['/genai', '/aiimpact', '/placementdesk', BLOG_INDEX.path, COURSES_HUB.path]) void Promise.resolve(preloadRoute(p)).catch(() => {});
+      for (const p of ['/genai', MASTERCLASS_PATH, '/aiimpact', '/placementdesk', BLOG_INDEX.path, COURSES_HUB.path]) void Promise.resolve(preloadRoute(p)).catch(() => {});
       if (COURSES.some((c) => c.published || import.meta.env.DEV)) void CoursePage.preload().catch(() => {});
     };
     const t = window.setTimeout(() => {
@@ -268,6 +274,8 @@ function AppContent() {
       case '/tracks':
       case '/curriculum': // curriculum section was retired; keep old links landing on the programs page
         return <GenAIPage />;
+      case MASTERCLASS_PATH:
+        return <WeekendMasterclassPage />;
       case '/aiimpact':
         return <AIImpactPage />;
       case '/placementdesk':

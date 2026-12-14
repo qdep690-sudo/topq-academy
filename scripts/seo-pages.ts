@@ -42,6 +42,13 @@ import {
 import { liveCategories } from '../src/seo/blogRoutes.ts';
 import { renderMarkdown } from '../src/lib/markdown.ts';
 import { ABOUT, ADMISSIONS, CONTACT, COURSES_HUB, TRAINERS, TRAINERS_PAGE } from '../src/data/sitePages.ts';
+import {
+  CAREER_GUIDANCE_SECTION,
+  FOR_YOU_ITEMS,
+  MASTERCLASS_META,
+  MASTERCLASS_PATH,
+  NOT_FOR_YOU_ITEMS,
+} from '../src/data/masterclass.ts';
 
 const esc = (s: string) =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -71,6 +78,7 @@ function nav(): string {
     li(link('/')),
     publicRoute(COURSES_HUB.path) ? `<li>${link(COURSES_HUB.path)}${courses ? `<ul>${courses}</ul>` : ''}</li>` : '',
     li(link('/genai')),
+    li(link(MASTERCLASS_PATH, 'Weekend AI Masterclass')),
     li(link('/placementdesk')),
     li(link('/aiimpact', 'AI Job Market Research')),
     li(link(BLOG_INDEX.path, 'Blog & Career Guides')),
@@ -241,12 +249,35 @@ const trainersPage = () =>
   hero(TRAINERS_PAGE.kicker, `${TRAINERS_PAGE.titleLine1} ${TRAINERS_PAGE.titleLine2}`, TRAINERS_PAGE.intro) +
   TRAINERS.map((t) => `<article><h2>${esc(t.name)}</h2>${p(t.role)}${p(t.bio)}${ul(t.expertise)}</article>`).join('');
 
+// WeekendMasterclassPage (src/pages/WeekendMasterclassPage.tsx)
+const weekendMasterclassPage = () =>
+  hero(
+    MASTERCLASS_META.heroLabel,
+    `${MASTERCLASS_META.heroHeadlineLine1} ${MASTERCLASS_META.heroHeadlineLine2}`,
+    MASTERCLASS_META.heroDescription,
+    MASTERCLASS_META.heroSubline
+  ) +
+  section(
+    MASTERCLASS_META.qualificationHeading,
+    `<article><h3>This Masterclass Is For You If:</h3>${ul(FOR_YOU_ITEMS)}</article>` +
+      `<article><h3>This Masterclass Is Not For You If:</h3>${ul(NOT_FOR_YOU_ITEMS)}</article>` +
+      p(MASTERCLASS_META.qualificationClosing)
+  ) +
+  section(
+    CAREER_GUIDANCE_SECTION.heading,
+    p(CAREER_GUIDANCE_SECTION.intro) +
+      ul(CAREER_GUIDANCE_SECTION.highlights.map((h) => `${h.title}: ${h.desc}`)) +
+      `<p>${CAREER_GUIDANCE_SECTION.links.map((l) => `<a href="${l.href}">${esc(l.label)}</a>`).join(' · ')}</p>`
+  ) +
+  section(MASTERCLASS_META.finalHeadline);
+
 const PAGES: Record<string, () => string> = {
   [ABOUT.path]: aboutPage,
   [CONTACT.path]: contactPage,
   [COURSES_HUB.path]: coursesHubPage,
   [ADMISSIONS.path]: admissionsPage,
   [TRAINERS_PAGE.path]: trainersPage,
+  [MASTERCLASS_PATH]: weekendMasterclassPage,
   // HomePage + HeroSection
   '/': () =>
     `<header>${p(HERO_KICKER.join(' · '))}` +

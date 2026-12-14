@@ -63,6 +63,7 @@ const LINK_COLUMNS: { title: string; links: { label: string; href: string }[] }[
       { label: 'GenAI & Agents', href: publishedCourseHref('GenAI & Agents') ?? '/genai' },
       { label: 'AI & ML Engineer', href: publishedCourseHref('AI & ML Engineer') ?? '#tracks' },
       { label: 'Data Science & Data Engineer', href: publishedCourseHref('Data Science & Data Engineer') ?? '#tracks' },
+      { label: 'Weekend AI Masterclass', href: '/weekend-masterclass' },
       { label: 'All Courses', href: '/courses' },
       // drafts until the academy supplies the details (src/data/sitePages.ts)
       ...(ADMISSIONS.published ? [{ label: 'Fees & Admissions', href: ADMISSIONS.path }] : []),

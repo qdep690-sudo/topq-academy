@@ -15,6 +15,7 @@ import { LEGAL_PAGES, legalLastModified } from '../data/legal.ts';
 import { BLOG_INDEX } from '../data/blog.ts';
 import type { OgImage } from '../data/ogImage.ts';
 import { ABOUT, ADMISSIONS, CONTACT, COURSES_HUB, TRAINERS_PAGE } from '../data/sitePages.ts';
+import { MASTERCLASS_META } from '../data/masterclass.ts';
 
 export const SITE_URL = 'https://topqacademy.com';
 export const SITE_NAME = 'TOPq Academy';
@@ -116,6 +117,15 @@ export const ROUTES: RouteSeo[] = [
     breadcrumb: 'Generative AI Programs',
     // Agentic AI & Karnataka production angle; "Generative AI, LLM & RAG course" belongs to /courses/generative-ai-agents.
     primaryKeyword: 'Agentic AI courses in Mysore',
+  },
+  {
+    path: MASTERCLASS_META.path,
+    title: MASTERCLASS_META.seoTitle,
+    description: MASTERCLASS_META.seoDescription,
+    robots: INDEX,
+    public: true,
+    breadcrumb: MASTERCLASS_META.shortName,
+    primaryKeyword: 'Weekend AI masterclass in Mysore',
   },
   {
     path: '/aiimpact',

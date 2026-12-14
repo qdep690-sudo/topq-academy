@@ -14,6 +14,7 @@ import { ACADEMY_SUMMARY, ADDRESS_PARTS, EMAIL, FACEBOOK_URL, INSTAGRAM_URL, PHO
 import { COURSES, DURATION_ISO, coursePath } from '../data/courses.ts';
 import { FAQS } from '../data/faqs.ts';
 import { CONTACT, COURSES_HUB } from '../data/sitePages.ts';
+import { MASTERCLASS_META, MASTERCLASS_PATH, MASTERCLASS_SCHEDULE } from '../data/masterclass.ts';
 import { BLOG_INDEX } from '../data/blog.ts';
 import { SITE_NAME, SITE_URL, TAGLINE, absoluteUrl, breadcrumbTrail, type RouteSeo } from './routes.ts';
 
@@ -257,9 +258,59 @@ const webPage = (type: string, route: RouteSeo, name: string, extra: JsonLd = {}
   ...extra,
 });
 
-/** Static marketing routes (/genai, /aiimpact, /placementdesk) and About / Contact / Courses hub. */
+function masterclassEvent(): JsonLd | null {
+  if (!MASTERCLASS_SCHEDULE.startDateIso) return null;
+  const url = absoluteUrl(MASTERCLASS_PATH);
+  return {
+    '@type': 'EducationEvent',
+    '@id': `${url}#event`,
+    name: `${MASTERCLASS_META.heroHeadlineLine1} ${MASTERCLASS_META.heroHeadlineLine2}`,
+    description: MASTERCLASS_META.seoDescription,
+    url,
+    startDate: MASTERCLASS_SCHEDULE.startDateIso,
+    ...(MASTERCLASS_SCHEDULE.endDateIso ? { endDate: MASTERCLASS_SCHEDULE.endDateIso } : {}),
+    eventAttendanceMode: 'https://schema.org/MixedEventAttendanceMode',
+    eventStatus: 'https://schema.org/EventScheduled',
+    organizer: { '@id': ORG_ID },
+    location: [
+      {
+        '@type': 'Place',
+        name: `${SITE_NAME} campus`,
+        address: {
+          '@type': 'PostalAddress',
+          streetAddress: ADDRESS_PARTS.street,
+          addressLocality: ADDRESS_PARTS.locality,
+          addressRegion: ADDRESS_PARTS.region,
+          postalCode: ADDRESS_PARTS.postalCode,
+          addressCountry: ADDRESS_PARTS.country,
+        },
+      },
+      { '@type': 'VirtualLocation', url },
+    ],
+    ...(MASTERCLASS_SCHEDULE.feeInr
+      ? {
+          offers: {
+            '@type': 'Offer',
+            price: MASTERCLASS_SCHEDULE.feeInr,
+            priceCurrency: 'INR',
+            url,
+          },
+        }
+      : {}),
+  };
+}
+
+/** Static marketing routes (/genai, /weekend-masterclass, /aiimpact, /placementdesk) and About / Contact / Courses hub. */
 function sitePage(route: RouteSeo): JsonLd[] {
   switch (route.path) {
+    case MASTERCLASS_PATH: {
+      const event = masterclassEvent();
+      return [
+        webPage('WebPage', route, MASTERCLASS_META.seoTitle, { about: { '@id': ORG_ID } }),
+        ...(event ? [event] : []),
+        organization(),
+      ];
+    }
     case '/genai': {
       const listed = COURSES.filter((c) => c.published);
       return [
